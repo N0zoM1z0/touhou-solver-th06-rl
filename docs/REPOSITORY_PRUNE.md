@@ -1,4 +1,8 @@
-# Retired architecture
+# Historical repository-prune record
+
+This file records why a former architecture was removed. It is not an active
+research checkpoint or next-step document. Current authority is `AGENTS.md`,
+`START_HERE.md`, the online/offline safety contract, and `paper/main.tex`.
 
 The active tree intentionally excludes:
 
@@ -28,6 +32,8 @@ Git history preserves those experiments. Do not restore them into the runtime
 or training path without a new predeclared experiment showing why the minimal
 system cannot answer the research question.
 
-The retained active surface is original-Wine setup/control, coherent physical
-capture, observed-hazard geometry, immutable corpus storage/audit, a generic
-episode loader, reactive smoke policy, and uniform shield exploration.
+At the prune checkpoint, the retained surface was original-Wine setup/control,
+coherent physical capture, observed-hazard geometry, immutable corpus
+storage/audit, a generic episode loader, reactive smoke policy, and uniform
+shield exploration. Later evidence-gated learner modules are recorded in the
+paper and must not be inferred from this historical snapshot.

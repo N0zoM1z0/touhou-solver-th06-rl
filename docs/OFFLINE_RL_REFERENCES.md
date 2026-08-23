@@ -48,16 +48,20 @@ native-safe actions, episode-grouped validation, and full Wine canary/final
 evaluation. Any formula implemented here is independently written and covered
 by repository tests.
 
-## Active use order
+## Current use boundary
 
 None of the cached RL implementations is an active learner dependency. The
-first fitted model is transparent behavior cloning written and tested in this
-repository. IQL is the first value-learning candidate only after the causal
-decision-row and representation gates pass. CQL is not a parallel hyperparameter
-arm; it is admitted only if the IQL experiment demonstrates unsupported-action
-overestimation. SPIBB, fitted evaluation, and doubly robust OPE remain references
-for a later measured support problem and cannot replace complete original-Wine
-evaluation.
+repository has completed multiple supervised factual-risk experiments, most
+recently L2q-v2; none established episode-stable relative action value or
+authorized a learned policy. The next unstarted experiment is a factual
+temporal-target/mediator factorization, not value learning.
+
+IQL remains the first value-learning candidate only after a portable
+representation/action gate passes wholly fresh complete episodes. CQL is not a
+parallel hyperparameter arm; it is admitted only if IQL demonstrates
+unsupported-action overestimation. SPIBB, fitted evaluation, and doubly robust
+OPE remain references for a later measured support problem and cannot replace
+complete original-Wine evaluation.
 
 The cache does not establish that pure offline learning will suffice, that
 long-horizon OPE will have usable variance, or that adaptive collection is

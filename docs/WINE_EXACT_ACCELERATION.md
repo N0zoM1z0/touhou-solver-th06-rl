@@ -122,9 +122,10 @@ and player position immediately diverged. The controller currently polls the
 frame counter before entering `NtSuspendProcess`, leaving a scheduler-sensitive
 window with no native root handshake. Normal-priority serial L2k episodes also
 contained rare gaps, so changing process nice alone is not proof of repair.
-Exact parallel collection remains disabled; current action-exposure work uses
-one serial worker rather than adding handshake complexity before learner
-feasibility is established.
+Exact parallel collection remains disabled. The completed action-exposure
+inventory used one serial worker. The current unstarted temporal-target
+factorization needs no new Wine collection; any later evidence-producing
+collection remains serial unless a new unchanged-criterion differential passes.
 
 Only the exact bound policy/commit/pool may then collect a predeclared schedule
 of complete natural-RNG routes. Changing the policy requires a new gate:

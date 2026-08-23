@@ -8,6 +8,7 @@ experiment identifier, for example:
 work_log/20260821T130000Z-l1-stage4-bc-v1/
   session.json
   events.jsonl
+  analysis.md       # optional local synthesis
 ```
 
 `session.json` binds the log to the repository commit, preregistration path and
@@ -17,6 +18,7 @@ decision. Per-process stdout, Wine traces, corpora, audits, fitted models, and
 result ledgers remain in their declared ignored artifact locations.
 
 Work logs are navigation and operational context, not scientific authority.
-Claims must cite the immutable corpus, audit, model, and result hashes. The
-directory is intentionally ignored because machine logs and generated evidence
-must not be committed.
+`analysis.md`, when present, is a local convenience summary under the same
+ignored directory; it does not become a tracked result. Claims must be recorded
+in `paper/main.tex` and cite immutable corpus, audit, model, and result hashes.
+The complete directory is intentionally ignored and must not be force-added.

@@ -91,6 +91,21 @@ matrix. Train and validation inventories retain complete-episode run/manifest
 hashes, and validation rows are constructed only after the train fit artifact
 is written.
 
+Later L2n--L2q products preserve the same raw authority. A same-root admissible
+action surface contains portable features for every recorded shield action,
+but only the uniformly assigned factual action receives an h12 outcome label.
+L2p history contains exactly the declared consecutive causal roots preceding
+the assignment and drops, rather than pads, any broken, HIT-crossing,
+ineligible, or non-unit prefix. L2q current-object tokens are deterministic
+bounded projections of already-instantiated AABBs and lasers from the factual
+group-start root. They contain no future birth or alternate successor.
+
+A future temporal-target product may derive action-end, control-dead-end,
+override, and HIT-offset labels from the executed window. Those realized facts
+remain target/diagnostic arrays separated from actor features. A generic loader
+must be able to omit them without losing the physical episode, and an exported
+actor must never require them.
+
 Decision-row HIT totals must sum exactly to the raw complete-episode HIT total.
 Rows with no policy intervention are context inside an interval, not new
 behavior-policy samples. A policy invocation with no publication remains an

@@ -124,16 +124,19 @@ frames. The authoritative metric is physical HIT count over complete routes;
 NMNB completion rate is the goal metric. Report infra failures separately from
 gameplay HITs.
 
-The active learner ladder is strictly sequential: causal decision-row audit,
-one frozen serial complete-episode inventory with unchanged retail-clock
-semantics from the declared uniform-shield mixture, action-frequency/reactive
-controls, current-observation
-behavior cloning, one short-history ablation, and only then one offline value
-method. Deep Sets, recurrent encoders, CQL after IQL, survival critics,
-ensembles, active collection, learned dynamics/MPC, or real-Wine branch
-acquisition are deferred until a named simpler experiment fails for the reason
-the added mechanism addresses. Exact-prefix branching is not available unless
-a serial factual and input-delivery digest gate first proves it.
+The learner ladder remains evidence-gated. The causal decision-row audit,
+serial complete-episode inventories, behavior-cloning controls, randomized
+action exposure, bounded probability models, fixed causal history, and bounded
+observed-object representation have already been tested. The latest L2q result
+improved state-danger representation but did not establish episode-stable
+relative action value. The next unstarted boundary is a preregistered factual
+temporal target/mediator factorization on the immutable corpus. Realized future
+lifecycle may be an auxiliary label but never an actor input. IQL, CQL,
+survival critics, ensembles, active collection, learned dynamics/MPC, and
+real-Wine branch acquisition remain blocked until a preceding supervised gate
+and wholly fresh confirmation justify them. Exact-prefix branching is not
+available unless a serial factual and input-delivery digest gate first proves
+it.
 
 ## Repository and attribution
 
