@@ -1,6 +1,7 @@
 # Replay loadout scope: combined header byte versus runtime fields
 
-Status: recorder adapter defect fixed; fresh Marisa capture required.
+Status: recorder adapter defect fixed and original-Wine canary passed; fresh
+complete Marisa pair required.
 
 ## Observation
 
@@ -47,9 +48,26 @@ and continue storing `character` and `shot_type` separately in the portable
 corpus metadata. All four mappings (`Reimu-A`, `Reimu-B`, `Marisa-A`,
 `Marisa-B`) are covered by the focused pre-run test.
 
+## Original-Wine canary
+
+A clean-code 15-second diagnostic at commit `3fb7dc4` passed the corrected
+scope boundary:
+
+- artifact: `artifacts/wine-replay-silentselene-th06-75506-20260823T134736Z`;
+- report SHA-256:
+  `c4f9da179dca05bade5a5a7057e701ed68d1df5a3998824f4368ccb409a1207f`;
+- 863 passive factual roots, all in Stage 1;
+- recorded scope `difficulty=3, character=1, shot_type=0, stage=1`;
+- zero HIT, Bomb, capture, cleanup, or residual-process failures;
+- termination was the declared `external-replay-time-limit`.
+
+The audit correctly rejects this intentionally incomplete route with
+`stage-trajectory-incomplete`, `route-stage-coverage`, and
+`episode-dataset-admission-failed`. It is diagnostic evidence only and is not
+listed in the tracked admissions inventory.
+
 ## Next falsifier
 
-Run a short original-Wine Marisa-A diagnostic. It must pass the first factual
-root with runtime `(character=1, shot_type=0)` and may stop only at the declared
-diagnostic time limit. Then discard it from learning evidence and collect a
-fresh clean, complete serial pair for the preregistered `75506` episode.
+Collect a fresh clean, complete serial pair for the preregistered `75506`
+episode. Each member must independently pass the complete-route passive replay
+audit, and their v3 paired differential must pass before feature derivation.
