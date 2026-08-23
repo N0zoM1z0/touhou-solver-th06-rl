@@ -1,0 +1,136 @@
+{
+  "schema": "th06-rl-l2r-factual-temporal-mediator-prereg-v1",
+  "experiment_id": "l2r-factual-temporal-mediator-v1",
+  "decision": "Can predicted factual lifecycle timing separate state danger from episode-stable relative action risk under the randomized h12 intention-and-shield regime?",
+  "rationale": "The L2q object encoder improved state-danger representation but not episode-stable action attribution. Across the frozen h12 corpus every observed HIT follows a control dead-end, while some final-offset dead-ends are right-censored without a HIT. A single marginal label therefore aliases action retention, shield exhaustion, and collision. This gate makes those factual timings explicit without conditioning the actor on realized future facts.",
+  "hypotheses": {
+    "H1_factorization": "A fixed predicted-mediator model improves marginal h12 HIT Brier score over the same causal encoder trained only on the physical-HIT offset hazard in at least four of six development episodes.",
+    "H2_action": "The factorized centered model improves marginal h12 HIT Brier score over its action-ablated factorized pair in at least four episodes, and the factual randomized assignment lies in the preregistered lower tail of exact same-root action reassignments.",
+    "H3_auxiliary_limit": "Action-end and control-dead-end hazard metrics are mechanistic diagnostics only. They cannot pass the gate without both marginal-HIT and action-attribution gates.",
+    "H4_causal_cut": "Only the 16 roots before assignment, the current paused-root physical observation, and the assigned action enter prediction. Realized action-end, dead-end, and HIT offsets are labels only.",
+    "H5_stopping_rule": "Failure stops h12 relative-action ranking on this corpus. Passing freezes this exact specification for fresh complete-episode confirmation; neither outcome admits value learning or an online learned policy immediately."
+  },
+  "data": {
+    "source_experiment_id": "l2m-stage4-intention-hazard-v1",
+    "reuse_without_mutation": true,
+    "reuses_previously_evaluated_validation_as_development": true,
+    "independent_confirmation": false,
+    "split_unit": "complete-physical-episode",
+    "train_episode_count": 12,
+    "development_episode_count": 6
+  },
+  "estimand": {
+    "treatment": "uniformly randomized intended movement at one factual group-start root",
+    "executor": "recorded h12 lease with per-root observed-hazard revalidation and deterministic fallback",
+    "primary_outcome": "marginal probability of at least one physical HIT before the h12 factual window ends",
+    "interpretation": "intention-to-treat risk of the complete dynamic intention-and-shield regime",
+    "not_estimand": "effect of physically retaining one action for 12 roots or an alternate unexecuted successor"
+  },
+  "targets": {
+    "action_end": "first observed offset whose physically executed action differs from the randomized intended action",
+    "control_dead_end": "first observed offset carrying the recorder's control-dead-end fact",
+    "physical_hit": "factual first HIT offset in the observed h12 window",
+    "censoring": "Each first-event hazard is observed through its event or the factual row end. HIT rows end at HIT plus one; no-HIT rows are observed through all 12 offsets.",
+    "marginalization": "Marginal HIT probability equals one minus the product of predicted per-offset HIT survival probabilities. Predicted cumulative mediator probabilities may enter the HIT head; realized mediator offsets may not."
+  },
+  "fit": {
+    "horizon_decision_roots": 12,
+    "history_length_decision_roots": 16,
+    "history_hidden_width": 16,
+    "object_hidden_width": 16,
+    "object_token_cap": 72,
+    "latent_width": 32,
+    "offset_width": 8,
+    "models": [
+      "factorized_centered",
+      "marginal_primary",
+      "factorized_state_only"
+    ],
+    "primary_loss": "right-censored-physical-hit-discrete-hazard-log-score",
+    "auxiliary_action_end_weight": 0.25,
+    "auxiliary_control_dead_end_weight": 0.25,
+    "epochs": 40,
+    "batch_size": 2048,
+    "optimizer": "adamw",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "seed": 20260890,
+    "threads": 32,
+    "torch_version": "2.8.0+cpu",
+    "dataset_workers": 8,
+    "max_rows_per_split": 100000,
+    "maximum_parameter_count": 20000,
+    "require_zero_token_truncation": true,
+    "shared_initialization": true,
+    "shared_minibatch_order": true,
+    "validation_early_stopping": false
+  },
+  "evaluation": {
+    "bootstrap_samples": 5000,
+    "bootstrap_seed": 20260900,
+    "assignment_randomization_samples": 2000,
+    "assignment_randomization_seed": 20260901,
+    "calibration_bins": 10,
+    "use": "reused-unblinded-development-only"
+  },
+  "gate": {
+    "minimum_development_episodes_favoring": 4,
+    "maximum_development_assignment_randomization_p": 0.1,
+    "maximum_calibration_in_the_large_absolute": 0.005,
+    "maximum_expected_calibration_error": 0.01,
+    "maximum_saturated_fraction": 0.001,
+    "auxiliary_accuracy_alone_can_pass": false,
+    "fresh_complete_episode_confirmation_required": true,
+    "online_wine_admitted": false,
+    "value_learning_admitted": false
+  },
+  "representation_contract": {
+    "history": "Exactly 16 consecutive, pre-assignment, portable factual roots with no padding across a HIT or eligibility gap.",
+    "current_root": "Portable scalar state, same-root admissible action surfaces, and bounded already-instantiated physical-object tokens only.",
+    "action_centering": "The action latent is mean-zero over the recorded same-root shield-admissible set before combination with state context.",
+    "factorized": "Action-end hazard feeds predicted cumulative probability to dead-end; both predicted cumulative probabilities feed HIT hazard.",
+    "primary_control": "Identical encoder and HIT hazard with mediator inputs fixed to zero and no auxiliary losses.",
+    "state_control": "Identical factorized graph with the centered action latent fixed to zero.",
+    "forbidden": "realized future lifecycle, future births, alternate successors or outcomes, propensity as a feature, stage, boss, spell, ECL, RNG, source identity, run identity, and absolute frame"
+  },
+  "interpretation": {
+    "pass": "Freeze this one specification and power a separate serial, complete-episode, fresh confirmation. Do not deploy it or begin value learning.",
+    "failure": "Stop treating this h12 corpus as evidence for relative action ranking. Preserve its state-danger and lifecycle evidence, then reformulate collection around longer-lived factual interventions or expert occupancy before any critic.",
+    "development_limit": "All six development episodes have been viewed by earlier gates, so no result from this run is independent confirmation."
+  },
+  "online_wine": false,
+  "fits_model": true,
+  "runs_learned_policy": false,
+  "non_goals": [
+    "no Wine run, corpus mutation, learned gameplay, canary, policy promotion, critic, IQL, CQL, OPE, survival objective, or reward shaping",
+    "no target-horizon, encoder, token-cap, seed, loss-weight, optimizer, epoch-budget, or threshold sweep after development is read",
+    "no future mediator teacher forcing, post-treatment filtering, alternate successor, or unexecuted transition",
+    "no claim that h12 HIT reduction and complete-route NMNB probability rank policies identically"
+  ],
+  "paths": {
+    "artifact_root": "artifacts/l2r-factual-temporal-mediator-v1",
+    "experiment_plan": "artifacts/l2r-factual-temporal-mediator-v1/experiment-plan.json",
+    "experiment_result": "artifacts/l2r-factual-temporal-mediator-v1/experiment-result.json",
+    "source_l2m_result": "artifacts/l2m-stage4-intention-hazard-v1/experiment-result.json",
+    "source_l2q_result": "artifacts/l2q-history-object-centered-hazard-v2/experiment-result.json",
+    "source_l2m_collection_ledger": "artifacts/l2m-stage4-intention-hazard-v1/collection-ledger.json",
+    "source_l2l_collection_ledger": "artifacts/l2l-stage4-action-exposure-v1/collection-ledger.json",
+    "history_dataset_module": "src/th06_rl/action_intention_history.py",
+    "primitive_dataset_module": "src/th06_rl/factual_primitive_dataset.py",
+    "object_intention_dataset_module": "src/th06_rl/action_intention_objects.py",
+    "temporal_mediator_module": "src/th06_rl/temporal_mediator_hazard.py",
+    "experiment_runner": "scripts/run_l2r_factual_temporal_mediator.py"
+  },
+  "sha256_bindings": {
+    "source_l2m_result": "2da49e9ea003e94f4d2c133eaf5e81d5e99748774da0d89525a3a352e2c0b910",
+    "source_l2q_result": "9f02b9f2aac9518e9460b0d4fd731095722c75658815623992d27bfd764b280c",
+    "source_l2m_collection_ledger": "ba0692e64c71d6577ba3af4a15e68ecaf7d8c6903abd777706a0a006b39f14af",
+    "source_l2l_collection_ledger": "7de4a3366f3dee253f2017396136076007e07425d58084374252ae79ab429051",
+    "history_dataset_module": "1167db1c5857a69647234cdef1976b444c7aef340f26d19746e36e359ba357a4",
+    "primitive_dataset_module": "9dab93607edd088a1c521484d97435e4fd3627483a28172373e8cba47f29ed57",
+    "object_intention_dataset_module": "85d81fb2cdd52e67da864401a899fab1bb55017f49c55e78411a227a29a9d2ad",
+    "temporal_mediator_module": "05c3943f981f3867dfccb90da39fac53bdfb3b874da43780c45534226d78b6d5",
+    "experiment_runner": "ccb65618d2e88675c0cab7cfec7d5d35b61d451fccfde51584d2084525289963"
+  }
+}
