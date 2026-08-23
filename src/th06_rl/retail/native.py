@@ -130,6 +130,7 @@ PLAYER_BULLET_STATE_OFFSET = 0x14E
 PLAYER_BULLET_TYPE_OFFSET = 0x150
 PLAYER_BULLET_LASER_INDEX_OFFSET = 0x152
 PLAYER_BULLET_SPAWN_POSITION_OFFSET = 0x154
+PLAYER_BULLET_TYPE_LASER = 3
 PLAYER_FIRE_TIMER_OFFSET = 0x75A8
 PLAYER_BOMB_ACTIVE_OFFSET = 0x75C8
 
@@ -484,12 +485,24 @@ def _decode_player_attack(
             sprite_width,
             sprite_height,
         )
+        # Player::UpdatePlayerBullets derives a Marisa-B laser's source
+        # size.y directly from twice its orb y. At the top edge, focus/orb
+        # interpolation legitimately takes that signed size through zero.
+        # Preserve it exactly: TH06 collision code also consumes the signed
+        # source value. Ordinary player bullets retain positive geometry.
+        valid_size = (
+            0.0 < size_x <= 4096.0
+            and (
+                -4096.0 <= size_y <= 4096.0
+                if bullet_type == PLAYER_BULLET_TYPE_LASER
+                else 0.0 < size_y <= 4096.0
+            )
+        )
         if (
             state not in (1, 2)
             or bullet_type not in (0, 1, 2, 3)
             or not all(math.isfinite(value) for value in numbers)
-            or not 0.0 < size_x <= 4096.0
-            or not 0.0 < size_y <= 4096.0
+            or not valid_size
             or not -32768 <= damage <= 32767
             or not -1_000_000 <= timer_previous <= 1_000_000
             or not -1_000_000 <= timer <= 1_000_000
@@ -497,7 +510,13 @@ def _decode_player_attack(
             or not -1_000_000 <= anm_timer <= 1_000_000
             or not -1 <= anm_script < 0x1000
         ):
-            raise RuntimeError(f"invalid player bullet state at slot {slot}")
+            raise RuntimeError(
+                f"invalid player bullet state at slot {slot}: "
+                f"state={state}, type={bullet_type}, position=({x!r},{y!r}), "
+                f"size=({size_x!r},{size_y!r}), velocity=({vx!r},{vy!r}), "
+                f"damage={damage}, timer=({timer_previous},{timer}), "
+                f"anm=({anm_script},{anm_previous},{anm_timer})"
+            )
         shots.append(PlayerShot(
             slot=slot,
             x=x,

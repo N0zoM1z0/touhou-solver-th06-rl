@@ -117,7 +117,11 @@ class Laser:
 
 @dataclass(frozen=True)
 class PlayerShot:
-    """One occupied source ``PlayerBullet`` slot at the frame boundary."""
+    """One occupied source ``PlayerBullet`` slot at the frame boundary.
+
+    ``half_height`` retains the signed source value. TH06 type-3 player lasers
+    can cross zero while their owning orb interpolates above the playfield.
+    """
 
     slot: int
     x: float
