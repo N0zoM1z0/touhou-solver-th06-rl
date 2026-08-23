@@ -1,0 +1,158 @@
+{
+  "schema": "th06-rl-l2o-bounded-action-centered-prereg-v1",
+  "experiment_id": "l2o-bounded-action-centered-hazard-v1",
+  "decision": "Can a bounded current-observation learner separate factual h12 state danger from a reproducible mean-zero randomized-action deviation, without labeling any unexecuted action?",
+  "rationale": "L2n found broad multi-action support and a valid factual target, but showed that L2m conflated state enrichment with weak actual-assignment alignment. L2o therefore makes the state/action decomposition structural rather than post-hoc: v(s) owns state danger and the centered u branch can change only the chosen action relative to the mean score of the exact current observed-shield set.",
+  "hypotheses": {
+    "H1_bounded_probability": "A sigmoid probability learner trained with an unweighted proper score removes L2m's clipping boundary while preserving the physical-HIT estimand.",
+    "H2_centered_action": "At least one frozen finite-family candidate improves development Brier over its paired state-only branch, favors the centered model in at least four of six complete episodes, and places the factual randomized assignment in the lower 10% tail of uniform within-row action reassignments.",
+    "H3_comparator": "The identical uncentered architecture reveals whether explicit mean-zero action attribution helps or merely discards useful state-risk capacity; it is reported but is not silently substituted for the centered hypothesis.",
+    "H4_probability_fit": "A selected centered candidate is calibrated in the large within 0.005, has ECE at most 0.01, and saturates at most 0.1% of development rows.",
+    "H5_boundary": "If no candidate has joint action-alignment evidence, fixed portable history becomes the next admitted development hypothesis. If action evidence exists but probability gates alone fail, current-observation probability fitting remains unresolved and history is not yet admitted."
+  },
+  "data": {
+    "source_experiment_id": "l2m-stage4-intention-hazard-v1",
+    "source_diagnosis_id": "l2n-intention-boundary-diagnosis-v1",
+    "reuse_without_mutation": true,
+    "reuses_previously_evaluated_validation_as_development": true,
+    "independent_confirmation": false,
+    "split_unit": "complete-physical-episode",
+    "train_episode_count": 12,
+    "development_episode_count": 6
+  },
+  "candidate_family": {
+    "finite_before_development": true,
+    "selection_metric": "lowest-development-centered-brier-among-joint-gate-passes",
+    "reason": "This is a bounded development family, not eight confirmatory tests. Width 0 checks linear recoverability; widths 16 and 32 test only small nonlinear current-root interactions; two proper scores test the known rare-event optimization boundary; paired seeds expose optimizer variance. Fresh complete episodes are mandatory after selection.",
+    "candidates": [
+      {
+        "id": "linear-log-s30",
+        "hidden_width": 0,
+        "loss_name": "bernoulli-log",
+        "seed": 20260830
+      },
+      {
+        "id": "relu16-log-s30",
+        "hidden_width": 16,
+        "loss_name": "bernoulli-log",
+        "seed": 20260830
+      },
+      {
+        "id": "relu16-log-s31",
+        "hidden_width": 16,
+        "loss_name": "bernoulli-log",
+        "seed": 20260831
+      },
+      {
+        "id": "relu32-log-s30",
+        "hidden_width": 32,
+        "loss_name": "bernoulli-log",
+        "seed": 20260830
+      },
+      {
+        "id": "relu32-log-s31",
+        "hidden_width": 32,
+        "loss_name": "bernoulli-log",
+        "seed": 20260831
+      },
+      {
+        "id": "relu16-brier-s30",
+        "hidden_width": 16,
+        "loss_name": "brier",
+        "seed": 20260830
+      },
+      {
+        "id": "relu32-brier-s30",
+        "hidden_width": 32,
+        "loss_name": "brier",
+        "seed": 20260830
+      },
+      {
+        "id": "relu32-brier-s31",
+        "hidden_width": 32,
+        "loss_name": "brier",
+        "seed": 20260831
+      }
+    ]
+  },
+  "fit": {
+    "target": "physical-hit-during-randomized-h12-intention-before-next-assignment",
+    "models": [
+      "centered",
+      "uncentered",
+      "state_only"
+    ],
+    "centered_logit": "v(s)+u(s,a)-mean-over-current-admissible-u(s,a')",
+    "uncentered_logit": "v(s)+u(s,a)",
+    "state_only_logit": "v(s)",
+    "output_link": "sigmoid",
+    "epochs": 40,
+    "batch_size": 4096,
+    "optimizer": "adamw",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "threads": 32,
+    "torch_version": "2.8.0+cpu",
+    "dataset_workers": 8,
+    "max_rows_per_split": 100000,
+    "shared_initialization": true,
+    "shared_minibatch_order": true,
+    "validation_early_stopping": false
+  },
+  "evaluation": {
+    "bootstrap_samples": 5000,
+    "bootstrap_seed": 20260840,
+    "assignment_randomization_samples": 2000,
+    "assignment_randomization_seed": 20260841,
+    "calibration_bins": 10,
+    "use": "reused-unblinded-development-only"
+  },
+  "gate": {
+    "minimum_development_episodes_favoring_centered": 4,
+    "maximum_development_assignment_randomization_p": 0.1,
+    "maximum_calibration_in_the_large_absolute": 0.005,
+    "maximum_expected_calibration_error": 0.01,
+    "maximum_saturated_fraction": 0.001,
+    "fresh_complete_episode_confirmation_required": true,
+    "online_wine_admitted": false,
+    "value_learning_admitted": false
+  },
+  "interpretation": {
+    "joint_gate_pass": "Freeze the lowest-development-Brier centered candidate, including architecture, loss, seed, normalization, and optimization budget, for a separately preregistered fresh complete-episode confirmation. No online canary or value learning is admitted yet.",
+    "action_only_pass": "The current observation contains candidate action evidence, but the bounded probability fit is not ready. Refine only the train-only probability learner before considering history.",
+    "no_action_evidence": "The finite bounded centered current-observation family failed its development boundary. Admit one fixed portable history experiment; do not reinterpret this as proof that the randomized intention has no effect.",
+    "alternative_actions": "Every admissible alternative is scored only through portable features derived from the same captured root. Only the factual uniformly assigned action receives the physical-HIT label; no alternative successor, reward, or label exists."
+  },
+  "online_wine": false,
+  "fits_model": true,
+  "runs_learned_policy": false,
+  "non_goals": [
+    "no corpus mutation, Wine run, online policy, canary, critic, IQL, CQL, OPE, reward shaping, or gameplay claim",
+    "no counterfactual successor or outcome and no use of stage, boss, spell, ECL, RNG, source, run identity, propensity, lifecycle offset, or future fact as an actor feature",
+    "no validation early stopping, open-ended hyperparameter sweep, post-hoc threshold change, or promotion from the already viewed six development episodes",
+    "physical HIT remains the only target; control dead end, intended-action release, shield-set identity, and assignment propensity remain diagnostics"
+  ],
+  "paths": {
+    "artifact_root": "artifacts/l2o-bounded-action-centered-hazard-v1",
+    "experiment_plan": "artifacts/l2o-bounded-action-centered-hazard-v1/experiment-plan.json",
+    "experiment_result": "artifacts/l2o-bounded-action-centered-hazard-v1/experiment-result.json",
+    "work_log_root": "work_log",
+    "source_l2m_preregistration": "experiments/l2m-stage4-intention-hazard-v1.json",
+    "source_l2m_result": "artifacts/l2m-stage4-intention-hazard-v1/experiment-result.json",
+    "source_l2m_collection_ledger": "artifacts/l2m-stage4-intention-hazard-v1/collection-ledger.json",
+    "source_l2l_collection_ledger": "artifacts/l2l-stage4-action-exposure-v1/collection-ledger.json",
+    "source_l2n_result": "artifacts/l2n-intention-boundary-diagnosis-v1/experiment-result.json",
+    "learner_module": "src/th06_rl/action_centered_hazard.py",
+    "experiment_runner": "scripts/run_l2o_bounded_action_centered_hazard.py"
+  },
+  "sha256_bindings": {
+    "source_l2m_preregistration": "d5dd32ba911476817a14bdc3709f80ee9dfbb5ee57cb20c3aac8b0740f087fc0",
+    "source_l2m_result": "2da49e9ea003e94f4d2c133eaf5e81d5e99748774da0d89525a3a352e2c0b910",
+    "source_l2m_collection_ledger": "ba0692e64c71d6577ba3af4a15e68ecaf7d8c6903abd777706a0a006b39f14af",
+    "source_l2l_collection_ledger": "7de4a3366f3dee253f2017396136076007e07425d58084374252ae79ab429051",
+    "source_l2n_result": "54fec047707b649495f6a592b237eeef7720da01e857e7544c0057d9dc616737",
+    "learner_module": "60b1f657e8ade5d6e4cc68bd61da5eccd64af8f6850f41112a1fe53dacc49efb",
+    "experiment_runner": "1b88e29ef006d5340b250dc3ebd804eb00d204e731b53e0c8440ba9de064daf9"
+  }
+}

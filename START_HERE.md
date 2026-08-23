@@ -271,6 +271,24 @@ Current checkpoint:
     separately frozen bounded action-centered hazard hypothesis that separates
     state risk from mean-zero admissible-set action deviation. It does not
     admit IQL, history, export, a Wine canary, or a gameplay claim.
+26. run the finite offline L2o development family frozen in
+    `experiments/l2o-bounded-action-centered-hazard-v1.json`. It reuses the
+    immutable L2m train split and treats the already viewed six validation
+    episodes explicitly as development, never confirmation. Every candidate
+    fits the same three intrinsically bounded sigmoid variants: state danger
+    `v(s)`, uncentered `v(s)+u(s,a)`, and centered
+    `v(s)+u(s,a)-mean_{a' in A(s)}u(s,a')`. Only the factual uniformly assigned
+    action receives the h12 physical-HIT label. Other actions in the exact
+    recorded shield set contribute portable same-root features to the centered
+    mean and never receive a successor, reward, or label. The finite family is
+    eight tiny linear/ReLU-16/ReLU-32, log-score/Brier, paired-seed candidates;
+    there is no validation early stopping or open-ended sweep. A joint pass may
+    only freeze one complete learner specification for fresh complete-episode
+    confirmation. Action evidence with failed probability gates retains the
+    current-observation hypothesis; absence of action evidence across the
+    frozen family admits one fixed-history development experiment. L2o never
+    runs Wine and cannot admit export, a canary, IQL, value learning, or a
+    gameplay claim.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has

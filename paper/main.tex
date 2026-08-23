@@ -2121,6 +2121,46 @@ centering and never successors.  This directly tests action attribution before
 history or value learning.  Already viewed L2m validation may guide development
 but cannot promote the result; fresh complete episodes remain mandatory.
 
+L2o freezes that development hypothesis before fitting.  For a recorded root
+$s$, exact observed-shield set $A(s)$, and factual randomized intention $a$, its
+three paired logits are
+\begin{align}
+  z_{\mathrm{state}}(s) &= v(s),\\
+  z_{\mathrm{uncentered}}(s,a) &= v(s)+u(s,a),\\
+  z_{\mathrm{centered}}(s,a) &=
+    v(s)+u(s,a)-\frac{1}{|A(s)|}\sum_{a'\in A(s)}u(s,a'),
+\end{align}
+and every probability is obtained through a sigmoid.  The centered action
+component is therefore mean zero by construction at each captured root; it
+cannot improve merely by reproducing an action-independent danger feature.
+Only the factual assigned action contributes an h12 physical-HIT label.  The
+other admissible actions contribute portable current-root geometry to the
+centering operation but have no outcome or successor.
+
+Because the six L2m validation episodes have already been inspected, L2o calls
+them development episodes and forbids promotion from them.  Its finite family
+is declared in
+\path{experiments/l2o-bounded-action-centered-hazard-v1.json}: one linear and
+small width-16/32 ReLU branches, unweighted Bernoulli log score or bounded
+sigmoid Brier, and two fixed optimization seeds where declared, for eight
+candidate specifications total.  Every candidate uses the identical centered,
+uncentered, and state-only controls with shared initialization and minibatch
+order, 40 fixed epochs, no development early stopping, and at most 802
+parameters.  This deliberately permits faster architectural development while
+bounding researcher degrees of freedom.
+
+A development candidate must improve centered Brier over state-only, favor the
+centered model in at least four of six whole episodes, place the factual
+assignment in the lower 10\% tail of exact within-root uniform reassignments,
+pass fixed calibration limits, and avoid probability saturation.  The paired
+uncentered result is always reported.  The lowest centered Brier among joint
+passes may only freeze one architecture, loss, seed, normalization, and budget
+for fresh complete-episode confirmation.  If action alignment passes but only
+probability gates fail, current-observation probability fitting remains the
+boundary.  If no candidate has action evidence, one fixed portable history
+experiment becomes admissible.  In neither case does L2o admit Wine inference,
+IQL, value learning, or a gameplay claim.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It
@@ -2414,8 +2454,11 @@ and clipping as the main cause.  It localized the weak, heterogeneous increment
 to rare positives after action release and control dead end, while exact
 reassignment showed that the full surface also contains action-independent
 state enrichment.  The next frozen hypothesis is a bounded state baseline plus
-mean-zero admissible-set action deviation; history and value learning remain
-later.
+mean-zero admissible-set action deviation.  L2o freezes this as an eight-member
+bounded development family over the immutable corpus, with the old six
+validation episodes demoted to development and fresh complete episodes required
+after any selection.  History is admitted only if the whole centered family
+lacks action evidence; value learning remains later.
 No learned policy has run online, exact-prefix branching is not established,
 and this checkpoint makes no policy-improvement, NMNB, or transfer claim.
 

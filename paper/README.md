@@ -19,3 +19,8 @@ the causal decision-epoch learner unit, and gives every candidate representation
 algorithm, objective, and collection mechanism an explicit admission gate.
 Speculative candidates are not active implementation merely because they are
 listed in the paper.
+
+The active open learner experiment is L2o: a finite bounded action-centered
+h12 hazard development family over the immutable L2m corpus. Its reused six-
+episode split is development-only; any selected candidate still requires fresh
+complete-episode confirmation before online inference or value learning.
