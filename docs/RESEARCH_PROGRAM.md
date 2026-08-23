@@ -155,6 +155,12 @@ action-effect evidence. The exact first gate is now frozen in
 finite family, while two complete replays from player-disjoint Cactu and
 KPnyanko are development validation.
 
+Collection is evidence-gated rather than counted by downloaded files. The
+tracked inventory currently admits paired canonical features for SOC Reimu-B,
+Reimu-A, and Marisa-A. SOC Marisa-B remains the final training episode before
+the two player-disjoint development-validation episodes. No fit starts on the
+partial split.
+
 ### RQ3: What portable history is needed to infer latent pattern phase?
 
 Candidate history is derived from witnessed physical events: stable-slot

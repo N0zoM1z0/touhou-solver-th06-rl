@@ -1,7 +1,7 @@
 # Replay loadout scope: combined header byte versus runtime fields
 
-Status: recorder adapter defect fixed and original-Wine canary passed; fresh
-complete Marisa pair required.
+Status: closed. Recorder adapter defect fixed; original-Wine Marisa-A canary
+and complete paired admission passed.
 
 ## Observation
 
@@ -66,8 +66,24 @@ The audit correctly rejects this intentionally incomplete route with
 `episode-dataset-admission-failed`. It is diagnostic evidence only and is not
 listed in the tracked admissions inventory.
 
-## Next falsifier
+## Complete paired result
 
-Collect a fresh clean, complete serial pair for the preregistered `75506`
-episode. Each member must independently pass the complete-route passive replay
-audit, and their v3 paired differential must pass before feature derivation.
+Two fresh serial `75506` executions at clean commit `183ca72` independently
+completed all six stages with zero HIT, zero Bomb, and zero audit integrity
+errors. The canonical run `20260823T134853Z-240066800` recorded 79,362 roots;
+the paired run `20260823T143022Z-913717200` recorded 79,365. Their fixed v3
+differential passed with 79,338 shared roots (99.9698% of the smaller stream),
+9,058 shared action changes (99.9779% of the smaller change set), and zero
+portable-physical or action-witness mismatch. One raw forensic snapshot
+difference is outside the portable projection.
+
+The canonical feature artifact contains 78,915 causal rows, exactly conserving
+the canonical audit's eligible successor links, in 63 segments with 9,062
+action changes. The exact relative paths and hashes are recorded in
+`config/expert_replay_bc_admissions_v1.json` and verified by
+`scripts/verify_expert_replay_bc_admissions.py`.
+
+The evidence closes the mapping defect for Marisa-A without a role-specific
+special case. The next preregistered source is `75507` Marisa-B, which also
+exercises combined loadout byte `3`; any failure is handled under the same
+generic recorder and paired-admission contracts.

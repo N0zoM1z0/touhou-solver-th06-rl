@@ -74,6 +74,11 @@ its cross-player/all-shot episodes is now the active work. Its feature artifact
 must be hash-bound to a passing two-playback differential. Parallel collection,
 value learning, export, and Wine control remain blocked.
 
+The portable admissions inventory now contains three of the four frozen SOC
+training episodes: Reimu-B `75505`, Reimu-A `75508`, and Marisa-A `75506`.
+Marisa-B `75507` is the next serial pair; the fixed cross-player BC fit remains
+blocked until all four train and both declared validation episodes are admitted.
+
 ## Goal hierarchy
 
 - hard validity: original Wine, complete route, zero Bomb, passing infra;

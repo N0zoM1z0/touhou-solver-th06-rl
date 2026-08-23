@@ -308,5 +308,6 @@ permits pipeline debugging but stamps the result ineligible for evidence.
 
 `config/expert_replay_bc_admissions_v1.json` records the exact portable
 inventory as collection proceeds. It currently binds the admitted `75505`
-Reimu-B and `75508` Reimu-A train pairs and their derived feature manifests.
-It contains relative paths only, so it doubles as the restore checklist.
+Reimu-B, `75508` Reimu-A, and `75506` Marisa-A train pairs and their derived
+feature manifests. It contains relative paths only, so it doubles as the
+restore checklist.

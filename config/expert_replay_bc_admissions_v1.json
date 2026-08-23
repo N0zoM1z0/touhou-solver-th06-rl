@@ -77,6 +77,43 @@
         "segments": 66,
         "action_changes": 9931
       }
+    },
+    {
+      "source_id": "silentselene-th06-75506",
+      "source_sha256": "dbd7dff008192f68d1420245815e12e98194c349cb0aed9c3e07d9eb60a7ab19",
+      "role": "train",
+      "player": "SOC",
+      "shot_type": "marisa-a",
+      "capture_repository_commit": "183ca72369526d18e940dc041a1f89e16409f4e3",
+      "canonical": {
+        "run_dir": "corpora/expert-replays/silentselene-th06-75506/20260823T134853Z-240066800",
+        "artifact_dir": "artifacts/wine-replay-silentselene-th06-75506-20260823T134847Z",
+        "report_sha256": "18e11133537e7932cb433009781f251c27a6b6f8065e266f5efb7be0ba593db8",
+        "audit_sha256": "98220f04e480c90d1e6fd27fdf40df454402549dc0e961bbe13c5619e7d6869c"
+      },
+      "paired": {
+        "run_dir": "corpora/expert-replays/silentselene-th06-75506/20260823T143022Z-913717200",
+        "artifact_dir": "artifacts/wine-replay-silentselene-th06-75506-20260823T143016Z",
+        "report_sha256": "c1b1a85e3e8095382ede64afd2eed61ba43e04a7ad60437671671d5f6931d950",
+        "audit_sha256": "e394c3e1653b19807b70ecd63f0f7d24203d1d72f79ac3ca26d1a52a67868be0"
+      },
+      "differential": {
+        "path": "artifacts/replay-differential-75506-v17-20260823.json",
+        "sha256": "2bfddd3f633aba768c39e536be3dfb6846717de7dab84c49a008b3514af65d57",
+        "shared_roots": 79338,
+        "shared_root_fraction_of_smaller": 0.9996975882664247,
+        "shared_action_changes": 9058,
+        "shared_action_change_fraction_of_smaller": 0.9997792494481236,
+        "physical_mismatches": 0,
+        "action_witness_mismatches": 0
+      },
+      "feature": {
+        "path": "artifacts/expert-replay-bc-v1/features/silentselene-th06-75506-20260823T134853Z-240066800-paired-v2",
+        "manifest_sha256": "cf0de698c338e69ded29453e40dabb67b9f8d8dfa1aa249f01ba6b91c7e62d0b",
+        "rows": 78915,
+        "segments": 63,
+        "action_changes": 9062
+      }
     }
   ]
 }
