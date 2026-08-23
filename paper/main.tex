@@ -2056,6 +2056,28 @@ admitted.  The next experiment-selection input is a read-only conditional
 action-support, hit-offset, control-dead-end timing, and loss decomposition on
 this immutable inventory.
 
+L2n freezes that post-hoc diagnosis in
+\path{experiments/l2n-intention-boundary-diagnosis-v1.json}.  It reuses the
+immutable L2m fit and 12/6 complete-episode inventories without fitting a model
+or running Wine.  The design has exactly three moving parts.  First, it reports
+the exact recorded admissible-set identity, size, uniform propensity, assigned
+action counts, positives, and frozen full-minus-state loss.  Second, it traces
+the assigned action through its first nonintended execution, override,
+control-dead-end, HIT offset, and dead-end-to-HIT lag while decomposing raw and
+clipped Brier loss.  Third, with the held-out outcomes and frozen scorer fixed,
+it performs 5,000 assignments drawn uniformly from every validation row's
+exact recorded observed-shield set and locates the realized action-loss delta
+within that distribution.
+
+Alternative actions in the third check produce only portable current-root
+action geometry for the frozen scorer.  They produce no successor or outcome
+and cannot widen the shield.  Exact source Brier reproduction within
+$10^{-12}$ is mandatory.  L2n validation has already been viewed through L2m,
+so all decomposition and randomization statistics are explicitly descriptive:
+no threshold promotes a learner, and no fit, history, IQL, export, canary, or
+gameplay claim is admitted.  The result may select at most one separately
+frozen probability-model, representation, or target hypothesis.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It
@@ -2343,7 +2365,8 @@ reliably beat the frozen prevalence constant, confirming factual h12 HIT-risk
 learnability.  Its incremental action Brier interval crossed zero with only
 three of six favorable episodes, and its raw surface clipped 13.94\% of
 validation rows.  The formal decision is reject; read-only conditional
-support/lifecycle/loss decomposition is next, and value learning remains later.
+support/lifecycle/loss decomposition is frozen as L2n, and value learning
+remains later.
 No learned policy has run online, exact-prefix branching is not established,
 and this checkpoint makes no policy-improvement, NMNB, or transfer claim.
 

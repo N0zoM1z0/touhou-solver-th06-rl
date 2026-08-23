@@ -250,6 +250,17 @@ Current checkpoint:
     `reject-h12-action-intention-hazard`; no export, Wine canary, value learner,
     or gameplay claim is admitted. The next boundary is read-only conditional
     action-support/lifecycle/loss decomposition on this inventory, not IQL.
+25. run only the frozen post-hoc L2n diagnosis in
+    `experiments/l2n-intention-boundary-diagnosis-v1.json`. It reuses the
+    immutable L2m 12/6 train/validation inventories and frozen fit without a
+    new model or Wine run. Its three outputs are exact admissible-set support,
+    factual action-release/override/control-dead-end/HIT timing with frozen
+    full-minus-state loss, and 5,000 held-out action reassignments drawn
+    uniformly from each row's recorded observed-shield set. Alternative
+    actions are evaluated only as portable current-root features; no successor
+    is generated. Because L2m validation is already unblinded, L2n is
+    descriptive and cannot promote a candidate. Source reproduction at
+    `1e-12` is mandatory; otherwise it stops without interpretation.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has

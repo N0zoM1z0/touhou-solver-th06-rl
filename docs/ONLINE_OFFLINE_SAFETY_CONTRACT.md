@@ -151,6 +151,14 @@ future transitions are audit/evaluation provenance, never model inputs. The
 two pilot episodes are train-only, and the six new validation episodes are
 learner-loaded only after the single train fit is serialized.
 
+The post-hoc L2n diagnosis may score each action in the exact recorded
+group-start observed-shield set by recomputing portable current-root/action
+geometry. This is a feature-surface and randomization check only: it never
+constructs or labels an alternate successor, never changes the factual L2m
+outcome, and never widens the shield set. Admissible-set identity, propensity,
+override, control-dead-end timing, and HIT offset remain diagnostic provenance
+and are forbidden actor inputs.
+
 It may not add prior outcome, propensity, lifecycle label, absolute frame,
 source identity, raw engine fields, or future fact, and it never widens the
 observed shield. One offline expected-HIT value method follows only after a

@@ -1,0 +1,84 @@
+{
+  "schema": "th06-rl-l2n-intention-boundary-prereg-v1",
+  "experiment_id": "l2n-intention-boundary-diagnosis-v1",
+  "decision": "Why did the frozen L2m full model learn factual h12 HIT risk but fail reproducible incremental randomized-action value over state-only?",
+  "data": {
+    "source_experiment_id": "l2m-stage4-intention-hazard-v1",
+    "reuse_without_mutation": true,
+    "reuses_previously_evaluated_validation": true,
+    "independent_confirmation": false,
+    "split_unit": "complete-physical-episode",
+    "train_episode_count": 12,
+    "validation_episode_count": 6
+  },
+  "diagnosis": {
+    "exposure_roots": 12,
+    "dataset_workers": 4,
+    "max_rows_per_split": 100000,
+    "bootstrap_samples": 5000,
+    "train_bootstrap_seed": 20260827,
+    "validation_bootstrap_seed": 20260828,
+    "assignment_randomization_samples": 5000,
+    "assignment_randomization_seed": 20260829,
+    "source_reproduction_tolerance": 1e-12,
+    "moving_parts": [
+      "conditional-admissible-set-support",
+      "lifecycle-and-frozen-loss-decomposition",
+      "heldout-uniform-assignment-randomization"
+    ]
+  },
+  "hypotheses": {
+    "H1_conditional_support": "The aggregate action increment may be diluted by singleton or sparse admissible-set strata. Exact recorded shield-set identities, assignment propensities, set sizes, action counts, positives, and frozen loss deltas are reported without inferring unavailable actions.",
+    "H2_lifecycle_mediation": "The increment may be localized by intended-action release, shield override, control-dead-end offset, HIT offset, or dead-end-to-HIT lag. These are factual mediators and outcomes, not actor inputs or rewards.",
+    "H3_probability_boundary": "The unconstrained direct-Brier surface may obtain or lose its full-minus-state delta through clipping. Raw and clipped loss deltas and underflow counts are reported separately.",
+    "H4_heldout_assignment_alignment": "With the frozen fit and held-out outcomes fixed, the actually randomized actions may align with lower Brier more strongly than assignments resampled uniformly from each row's exact recorded admissible set. This is a post-hoc randomization diagnostic, not independent confirmation or a policy estimate.",
+    "H5_unresolved_representation": "If multi-action support is broad but held-out assignment alignment is absent or lifecycle-localized, this diagnosis cannot distinguish a weak or absent h12 action effect from an insufficient current-root representation. That choice requires a separately frozen experiment."
+  },
+  "gate": {
+    "descriptive_only": true,
+    "source_l2m_reproduction_required": true,
+    "fresh_confirmation_required_for_promotion": true,
+    "new_fit_admitted": false,
+    "online_wine_admitted": false,
+    "history_admitted": false,
+    "value_learning_admitted": false
+  },
+  "interpretation": {
+    "source_reproduction_failure": "Stop: the diagnostic does not describe the frozen L2m result.",
+    "otherwise": "Report all three decompositions and select at most one new falsifiable learner or target hypothesis. No post-hoc threshold promotes a model.",
+    "randomization_statistic": "Frozen full-minus-state-only Brier under actual versus per-row uniform reassignment over the exact observed-shield set; lower-tail p is descriptive because validation is already unblinded.",
+    "alternative_action_features": "Portable current-root/action geometry only; no alternate successor or outcome is generated."
+  },
+  "non_goals": [
+    "no Wine run, corpus mutation, new fit, calibration transform, policy, critic, OPE, IQL, history, MLP, object encoder, reward, or threshold sweep",
+    "no counterfactual successor and no use of stage, boss, spell, ECL, RNG, source, run identity, or future facts as model inputs",
+    "no causal claim from exact admissible-set summaries alone and no promotion from already evaluated validation episodes",
+    "physical HIT remains the only cost; control dead end, override, propensity, admissible-set identity, and offsets are diagnostics only"
+  ],
+  "online_wine": false,
+  "fits_model": false,
+  "paths": {
+    "artifact_root": "artifacts/l2n-intention-boundary-diagnosis-v1",
+    "experiment_plan": "artifacts/l2n-intention-boundary-diagnosis-v1/experiment-plan.json",
+    "experiment_result": "artifacts/l2n-intention-boundary-diagnosis-v1/experiment-result.json",
+    "source_l2m_preregistration": "experiments/l2m-stage4-intention-hazard-v1.json",
+    "source_l2m_result": "artifacts/l2m-stage4-intention-hazard-v1/experiment-result.json",
+    "source_l2m_fit": "artifacts/l2m-stage4-intention-hazard-v1/fit-artifact.json",
+    "source_l2m_collection_ledger": "artifacts/l2m-stage4-intention-hazard-v1/collection-ledger.json",
+    "source_l2l_result": "artifacts/l2l-stage4-action-exposure-v1/experiment-result.json",
+    "source_l2l_collection_ledger": "artifacts/l2l-stage4-action-exposure-v1/collection-ledger.json",
+    "diagnosis_module": "src/th06_rl/action_intention_diagnostics.py",
+    "diagnosis_runner": "scripts/diagnose_l2n_intention_boundaries.py",
+    "work_log_root": "work_log"
+  },
+  "sha256_bindings": {
+    "source_l2m_preregistration": "d5dd32ba911476817a14bdc3709f80ee9dfbb5ee57cb20c3aac8b0740f087fc0",
+    "source_l2m_result": "2da49e9ea003e94f4d2c133eaf5e81d5e99748774da0d89525a3a352e2c0b910",
+    "source_l2m_fit": "ae1ab6d46189ee36e05b53fc834d9dcaecf33be372fb83c1359907f107223f7e",
+    "source_l2m_collection_ledger": "ba0692e64c71d6577ba3af4a15e68ecaf7d8c6903abd777706a0a006b39f14af",
+    "source_l2l_result": "b58f1f249e0800832a1abf16f7b3e57749432584f61f2fdc7bda6df9fb793d78",
+    "source_l2l_collection_ledger": "7de4a3366f3dee253f2017396136076007e07425d58084374252ae79ab429051",
+    "diagnosis_module": "02fa972cb8a75c43ea552fc3e5c0f54000c00151e2488772dae21c0439822293",
+    "diagnosis_runner": "1ee7422788cf3a84163c4bdead0f8a8e748b87edb8777bf9d73e065fbe61b43c"
+  }
+}

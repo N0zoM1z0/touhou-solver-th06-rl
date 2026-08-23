@@ -239,8 +239,15 @@ split, gates, and stopping rule. Failed or partial waves remain quarantined. A
 future native root handshake is a separate infrastructure hypothesis, not a
 prerequisite for serial learner feasibility.
 
-The immediate offline boundary is now read-only conditional action-support,
-hit-offset, control-dead-end timing, and loss attribution on the immutable L2m
-inventory. A later learner must use a bounded probability surface, but its
-representation and objective are not selected until that decomposition
-distinguishes weak action effect from representation or estimation failure.
+L2n freezes the immediate offline boundary as a post-hoc, read-only diagnosis
+over the immutable L2m inventory and fit. It has exactly three moving parts:
+exact conditional admissible-set support; factual action-release, override,
+control-dead-end, HIT-offset, and frozen-loss decomposition; and 5,000 held-out
+assignment replays sampled uniformly from each row's recorded observed-shield
+set. The replay changes only portable current-root/action features supplied to
+the already frozen scorer and never constructs a successor or outcome. Source
+Brier reproduction at `1e-12` is required. Since the validation episodes are
+already unblinded, every L2n statistic is descriptive and cannot promote a
+model. A later learner must use a bounded probability surface, but its
+representation and objective are not selected until L2n distinguishes weak
+action alignment from lifecycle, support, clipping, or representation failure.
