@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
+import subprocess
+import sys
 
 from scripts.run_wine_replay import (
     _controller_completion,
@@ -16,6 +19,19 @@ def test_replay_runner_needs_no_gameplay_policy() -> None:
     assert args.corpus_root.name == args.source_id
     assert not hasattr(args, "policy_plugin")
     assert not hasattr(args, "policy_state")
+
+
+def test_direct_entrypoint_resolves_repository_imports(tmp_path) -> None:
+    repository = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, str(repository / "scripts/run_wine_replay.py"), "--help"],
+        cwd=tmp_path,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
 
 
 def test_replay_completion_and_trace_are_machine_auditable(tmp_path) -> None:

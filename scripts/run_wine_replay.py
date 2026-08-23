@@ -18,8 +18,9 @@ from typing import Any
 
 
 REPOSITORY = Path(__file__).resolve().parents[1]
-if str(REPOSITORY / "src") not in sys.path:
-    sys.path.insert(0, str(REPOSITORY / "src"))
+for import_root in (REPOSITORY, REPOSITORY / "src"):
+    if str(import_root) not in sys.path:
+        sys.path.insert(0, str(import_root))
 
 from scripts.run_wine_retail import (  # noqa: E402
     FULL_UNLOCK_SCORE_SHA256,
