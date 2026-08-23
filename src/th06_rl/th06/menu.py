@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable
 
 from .background_input import KEY_MASKS
-from ..retail.native import read_menu_state
+from ..retail.native import read_menu_state, read_supervisor_state
 
 
 STATE_PRE_INPUT = 1
@@ -15,7 +15,12 @@ STATE_MAIN_MENU = 2
 STATE_DIFFICULTY_SELECT = 7
 STATE_CHARACTER_SELECT = 9
 STATE_SHOT_SELECT = 11
+STATE_REPLAY_LOAD = 12
+STATE_REPLAY_ANIM = 13
+STATE_REPLAY_SELECT = 15
 STATE_PRACTICE_LVL_SELECT = 17
+SUPERVISOR_GAMEPLAY = 2
+SUPERVISOR_GAMEPLAY_REINIT = 3
 BACKGROUND_MENU_TIMEOUT = 15.0
 # Maximum wait for the authoritative Supervisor to sample a published edge. A
 # background TH06 instance can be throttled to roughly four updates/second, so
@@ -412,3 +417,90 @@ def start_reimu_a_route(
         maintain_activity=maintain_activity,
     )
     time.sleep(1.0)
+
+
+def start_replay(
+    process,
+    keyboard,
+    *,
+    stage: int = 1,
+    maintain_activity: Callable[[], object] | None = None,
+) -> None:
+    """Start the first valid replay entry at one recorded Stage.
+
+    The host runner stages the selected file as ``replay/th6_01.rpy``.  TH06
+    enumerates numbered slots in ascending order, so cursor zero is then the
+    requested file even when later user slots exist.  This function owns menu
+    input only; replay playback supplies every gameplay input internally.
+    """
+    if not 1 <= stage <= 6:
+        raise ValueError("replay stage must be in 1..6")
+    _enter_main_menu(
+        process,
+        keyboard,
+        maintain_activity=maintain_activity,
+    )
+    _set_cursor(
+        process,
+        keyboard,
+        STATE_MAIN_MENU,
+        target=3,
+        length=8,
+        maintain_activity=maintain_activity,
+    )
+    _settled_tap(
+        process,
+        keyboard,
+        "shoot",
+        maintain_activity=maintain_activity,
+    )
+    _wait_timer(
+        process,
+        STATE_REPLAY_ANIM,
+        40,
+        maintain_activity=maintain_activity,
+    )
+    _set_cursor(
+        process,
+        keyboard,
+        STATE_REPLAY_ANIM,
+        target=0,
+        length=1,
+        maintain_activity=maintain_activity,
+    )
+    _settled_tap(
+        process,
+        keyboard,
+        "shoot",
+        maintain_activity=maintain_activity,
+    )
+    _wait_timer(
+        process,
+        STATE_REPLAY_SELECT,
+        40,
+        maintain_activity=maintain_activity,
+    )
+    _set_cursor(
+        process,
+        keyboard,
+        STATE_REPLAY_SELECT,
+        target=stage - 1,
+        length=7,
+        maintain_activity=maintain_activity,
+    )
+    _tap(
+        process,
+        keyboard,
+        "shoot",
+        maintain_activity=maintain_activity,
+    )
+    deadline = time.monotonic() + BACKGROUND_MENU_TIMEOUT
+    last = (-1, -1)
+    while time.monotonic() < deadline:
+        _maintain_activity(maintain_activity)
+        last = read_supervisor_state(process)
+        if last[1] in (SUPERVISOR_GAMEPLAY, SUPERVISOR_GAMEPLAY_REINIT):
+            keyboard.release_all()
+            return
+        time.sleep(0.02)
+    raise MenuNavigationError(f"replay gameplay did not start; supervisor={last}")

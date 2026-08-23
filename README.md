@@ -32,6 +32,8 @@ forbidden actor inputs.
 Read [START_HERE.md](START_HERE.md), then
 [docs/RESEARCH_PROGRAM.md](docs/RESEARCH_PROGRAM.md). Replay acquisition and
 use are documented in [docs/REPLAY_CORPUS.md](docs/REPLAY_CORPUS.md).
+Migration and backup boundaries are documented in
+[docs/RESEARCH_ASSET_MIGRATION.md](docs/RESEARCH_ASSET_MIGRATION.md).
 The h12 stop decision is recorded in
 [docs/decisions/2026-08-23-h12-temporal-mediator.md](docs/decisions/2026-08-23-h12-temporal-mediator.md).
 

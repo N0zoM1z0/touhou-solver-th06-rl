@@ -166,6 +166,79 @@ def test_complete_physical_episode_passes_with_only_generic_streams(tmp_path) ->
     }
 
 
+def test_passive_external_replay_has_its_own_capture_contract(tmp_path) -> None:
+    replay_sha = "a" * 64
+    recorder = CorpusRecorder(
+        tmp_path,
+        RunMetadata(
+            "test",
+            "exe",
+            "native",
+            "original-replay-manager-passive-v1",
+            3,
+            0,
+            0,
+            1,
+            {
+                "algorithm": "external-replay-passive-capture-v1",
+                "factual_state_schema": OFFLINE_FACT_SCHEMA,
+                "source_id": "public-replay-test",
+                "source_sha256": replay_sha,
+                "menu_input_publication": True,
+                "battle_input_publication": False,
+                "input_hook_removed_before_capture": True,
+                "behavior_probability_semantics": (
+                    "schema-placeholder-not-a-causal-propensity"
+                ),
+                "external_claim_is_authority": False,
+                "predicts_future_births": False,
+            },
+            episode_unit="route",
+            expected_stages=(1, 2, 3, 4, 5, 6),
+        ),
+    )
+    evidence = replace(
+        _evidence(),
+        phase_id="stage:1",
+        shield_actions=(),
+        baseline_action=None,
+        locally_admissible_actions=(),
+        proposed_action=None,
+        published_action=None,
+        behavior_probabilities=(),
+        policy_id="external-replay:public-replay-test",
+        policy_generation=0,
+        policy_sha256=replay_sha,
+        reason="external-replay-passive",
+    )
+    for stage in range(1, 7):
+        recorder.record(
+            replace(_snapshot(10), stage=stage, replay_or_demo=True),
+            replace(evidence, phase_id=f"stage:{stage}"),
+        )
+        recorder.record(
+            replace(_snapshot(11), stage=stage, replay_or_demo=True),
+            replace(evidence, phase_id=f"stage:{stage}"),
+        )
+    run_dir = recorder.close(
+        {
+            "termination_reason": "route-complete",
+            "capture_termination_reason": "external-replay-route-complete",
+            "stage_completed": True,
+            "physical_hits": 0,
+            "bombs": 0,
+            "policy_failures": 0,
+            "policy_last_error": None,
+        }
+    )
+
+    report = audit(run_dir)
+
+    assert report["capture_mode"] == "external-replay-passive"
+    assert report["scope"]["observed_stages"] == [1, 2, 3, 4, 5, 6]
+    assert report["integrity_errors"] == []
+
+
 def test_new_overlapping_bullet_is_unknown_dynamics_outcome(tmp_path) -> None:
     bullet = Bullet(
         x=192.0,

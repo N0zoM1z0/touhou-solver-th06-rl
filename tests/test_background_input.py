@@ -17,7 +17,15 @@ from th06_rl.th06.background_input import (
     keys_to_input_mask,
 )
 import th06_rl.th06.menu as menu
-from th06_rl.th06.menu import BACKGROUND_TAP_SECONDS, _settled_tap, _tap
+from th06_rl.th06.menu import (
+    BACKGROUND_TAP_SECONDS,
+    STATE_MAIN_MENU,
+    STATE_REPLAY_ANIM,
+    STATE_REPLAY_SELECT,
+    _settled_tap,
+    _tap,
+    start_replay,
+)
 
 
 def test_call_site_hook_keeps_one_complete_instruction() -> None:
@@ -180,3 +188,57 @@ def test_settled_bridge_tap_waits_for_real_press_and_release_edges(
     )
 
     assert published == [0x20, 0]
+
+
+def test_replay_navigation_owns_only_menu_input(monkeypatch) -> None:
+    calls = []
+
+    class Keyboard:
+        def release_all(self):
+            calls.append(("release",))
+
+    monkeypatch.setattr(
+        menu,
+        "_enter_main_menu",
+        lambda *_args, **_kwargs: calls.append(("enter",)),
+    )
+    monkeypatch.setattr(
+        menu,
+        "_set_cursor",
+        lambda _process, _keyboard, state, target, length, **_kwargs: calls.append(
+            ("cursor", state, target, length)
+        ),
+    )
+    monkeypatch.setattr(
+        menu,
+        "_settled_tap",
+        lambda _process, _keyboard, key, **_kwargs: calls.append(("settled", key)),
+    )
+    monkeypatch.setattr(
+        menu,
+        "_wait_timer",
+        lambda _process, state, minimum, **_kwargs: calls.append(
+            ("timer", state, minimum)
+        ),
+    )
+    monkeypatch.setattr(
+        menu,
+        "_tap",
+        lambda _process, _keyboard, key, **_kwargs: calls.append(("tap", key)),
+    )
+    monkeypatch.setattr(menu, "read_supervisor_state", lambda _process: (2, 2))
+
+    start_replay(object(), Keyboard(), stage=1)
+
+    assert calls == [
+        ("enter",),
+        ("cursor", STATE_MAIN_MENU, 3, 8),
+        ("settled", "shoot"),
+        ("timer", STATE_REPLAY_ANIM, 40),
+        ("cursor", STATE_REPLAY_ANIM, 0, 1),
+        ("settled", "shoot"),
+        ("timer", STATE_REPLAY_SELECT, 40),
+        ("cursor", STATE_REPLAY_SELECT, 0, 7),
+        ("tap", "shoot"),
+        ("release",),
+    ]

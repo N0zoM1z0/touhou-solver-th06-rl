@@ -517,12 +517,33 @@ def audit(
     else:
         dataset_admission["error"] = "episode contains no factual frames"
 
-    shield_parity = _audit_dense_shield_parity(
-        run_dir, manifest, objects, native_library
+    passive_replay = (
+        online_contract.get("algorithm") == "external-replay-passive-capture-v1"
+    )
+    shield_parity = (
+        None
+        if passive_replay
+        else _audit_dense_shield_parity(run_dir, manifest, objects, native_library)
     )
     player_parity = _audit_player_successors(run_dir, manifest, objects)
     integrity_errors = []
-    if not (
+    if passive_replay:
+        if not (
+            expected.get("input_backend") == "original-replay-manager-passive-v1"
+            and online_contract.get("battle_input_publication") is False
+            and online_contract.get("menu_input_publication") is True
+            and online_contract.get("input_hook_removed_before_capture") is True
+            and online_contract.get("behavior_probability_semantics")
+            == "schema-placeholder-not-a-causal-propensity"
+            and online_contract.get("external_claim_is_authority") is False
+            and online_contract.get("predicts_future_births") is False
+            and isinstance(online_contract.get("source_id"), str)
+            and bool(online_contract.get("source_id"))
+            and isinstance(online_contract.get("source_sha256"), str)
+            and len(online_contract.get("source_sha256")) == 64
+        ):
+            integrity_errors.append("passive-replay-contract-invalid")
+    elif not (
         online_contract.get("algorithm") == "observed-shield4-paused-publication-v1"
         and online_contract.get("shield_contract") == "observed-hazard-kinematics-v1"
         and online_contract.get("publication_epoch")
@@ -539,7 +560,7 @@ def audit(
         integrity_errors.append("storage-incomplete")
     if manifest.get("stage_trajectory_complete") is not True:
         integrity_errors.append("stage-trajectory-incomplete")
-    if bomb_events:
+    if bomb_events or outcome.get("bombs", 0):
         integrity_errors.append("bomb-observed")
     if scope_pollution:
         integrity_errors.append("scope-pollution")
@@ -572,6 +593,9 @@ def audit(
     return {
         "schema_version": "th06-rl-infra-audit-v2",
         "run_id": manifest.get("run_id"),
+        "capture_mode": (
+            "external-replay-passive" if passive_replay else "shielded-policy"
+        ),
         "scope": {
             **{
                 key: expected[key]

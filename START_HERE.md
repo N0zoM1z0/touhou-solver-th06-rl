@@ -13,8 +13,10 @@ research program from old experiment names, one-off scripts, or commit order.
 4. `docs/IMMUTABLE_WINE_DATA_PLANE.md` — raw and derived data authority.
 5. `docs/REPLAY_CORPUS.md` — reproducible external-replay acquisition and
    original-Wine verification.
-6. `paper/main.tex` — concise research argument and evidence synthesis.
-7. `docs/HISTORICAL_EVIDENCE.md` and `experiments/` — historical evidence and
+6. `docs/RESEARCH_ASSET_MIGRATION.md` — which ignored inputs can be rebuilt
+   and which original measurements must be backed up.
+7. `paper/main.tex` — concise research argument and evidence synthesis.
+8. `docs/HISTORICAL_EVIDENCE.md` and `experiments/` — historical evidence and
    immutable preregistrations, not active commands.
 
 Safety rules outrank experiment prose. A committed preregistration plus its

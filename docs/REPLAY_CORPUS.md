@@ -18,6 +18,11 @@ propensity and cannot provide alternate-action outcomes, OPE, or value-learning
 targets. Replay playback is not DAgger because no expert is queried on
 learner-induced states.
 
+The raw schema currently carries `behavior_probability = 1.0` because that
+field is structurally required for every frame. Passive replay metadata marks
+it as a schema placeholder, not a known causal propensity; learners must not
+reinterpret it as randomized action support.
+
 ## Where the files come from
 
 The initial finite source set comes from the public
@@ -94,11 +99,56 @@ PTY, selects `Replay` and Stage 1 using menu-only control, records battle facts
 without publishing movement, then restores the exact prior slot during
 cleanup. Never leave an unknown replay overwriting a user's slot.
 
-Until that runner reports an admitted artifact, manual playback is diagnostic
-only. To inspect manually, copy one verified local file to an unused numbered
-slot, start original TH06 1.02h under the ordinary Wine setup, choose Replay,
-choose that slot, and choose Stage 1. Do not use thprac, REA, translated/static
-patches, headless execution, or a modified executable to create evidence.
+After the one-time setup in `docs/PORTABLE_WINE_RUNTIME.md`, verify and capture
+one source at normal speed with:
+
+```bash
+.venv/bin/python scripts/run_wine_replay.py \
+  silentselene-th06-75508 \
+  --download-if-missing
+```
+
+Useful explicit path overrides are:
+
+```bash
+.venv/bin/python scripts/run_wine_replay.py \
+  silentselene-th06-75508 \
+  --game-dir /path/to/original/th06 \
+  --wine-prefix /path/to/isolated/wine-prefix \
+  --replay-root /path/to/reconstructed/replays \
+  --corpus-root /path/to/durable/expert-corpus
+```
+
+The host script refuses a dirty worktree or shared live Wine prefix. It checks
+the manifest and original executable, resets the known retail configuration,
+backs up `th6_01.rpy`, launches only the game without a PTY, runs the separate
+Windows passive recorder, audits the completed corpus, stops the exact process
+tree, and restores or removes the temporary slot. Its ignored artifact
+contains `report.json`, capture/audit reports, and logs. Admission is recorded
+as `original-wine-verified-expert-occupancy` only if all six stages, zero HIT,
+zero Bomb, corpus integrity, cleanup, and return-code checks pass.
+
+Repeat the same command into a new artifact directory before learner use. Then
+compare the two ignored reports mechanically:
+
+```bash
+.venv/bin/python scripts/compare_wine_replay_runs.py \
+  artifacts/wine-replay-silentselene-th06-75508-<first>/report.json \
+  artifacts/wine-replay-silentselene-th06-75508-<second>/report.json \
+  --output artifacts/replay-differential-75508.json
+```
+
+The comparison requires two distinct physical episode IDs; equal replay,
+manifest, code, executable, recorder, configured-game, Windows-Python, and Wine
+identities; and an identical normalized factual/action digest. A comparison
+failure is an infrastructure result and blocks learner use rather than being
+smoothed away.
+
+Manual playback remains diagnostic only. To inspect manually, copy one
+verified local file to an unused numbered slot, start original TH06 1.02h under
+the ordinary Wine setup, choose Replay, choose that slot, and choose Stage 1.
+Do not use thprac, REA, translated/static patches, headless execution, or a
+modified executable to create evidence.
 
 ## Original-Wine admission gate
 
@@ -117,6 +167,21 @@ For each replay digest, the passive runner must establish:
 A desync, HIT, Bomb, version rejection, missing stage, manual intervention, or
 infra failure rejects that playback. It does not justify editing the trajectory
 or relabelling the public claim.
+
+To reconstruct downloads on another machine, only the repository and network
+are needed. Admitted corpora and Wine reports are original measurements and
+cannot be reconstructed from `.rpy` bytes alone; copy their complete ignored
+run directories to durable storage before migration. Preserve at least:
+
+```text
+corpora/expert-replays/<source-id>/<run-id>/
+artifacts/wine-replay-<source-id>-<timestamp>/
+```
+
+After copying, rerun `scripts/audit_run.py` on every corpus run and compare the
+source/manifest/report SHA-256 values. Never copy a lone model artifact without
+its raw corpus and provenance report. The broader rebuild-versus-backup
+checklist is in `RESEARCH_ASSET_MIGRATION.md`.
 
 ## Corpus grouping and splits
 
