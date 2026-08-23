@@ -2308,6 +2308,58 @@ or encoders remain blocked; the next experiment must instead state one factual
 target or mediator hypothesis motivated by lifecycle and HIT timing.  L2q does
 not run Wine and cannot admit value learning by itself.
 
+L2q-v2 completed from preregistration commit
+\path{519b3b1f6ad80cc879f65bafa566020a285c052b}.  The zero-truncation loader
+retained 25,036/25,707 train rows and 141/147 positives, plus
+12,571/12,881 development rows and 71/74 positives.  Maximum learning-row set
+sizes were 48 and 52, respectively.  The immutable result has SHA-256
+\texttt{9f02b9f2aac9518e9460b0d4fd731095722c75658815623992d27bfd764b280c}.
+
+Zero of three candidates passed the joint gate.  Nevertheless, the object
+representation result is positive and stable within this development split.
+All three history--object centered models beat their exact object-ablated
+history controls in four of six complete episodes, with Brier deltas
+$-4.00\times10^{-5}$, $-3.81\times10^{-5}$, and
+$-2.27\times10^{-5}$.  All passed calibration, boundedness, zero saturation,
+numerical centering, and exact assignment randomization with
+$p=0.00750$, $0.03148$, and $0.09845$.  Thus current instantiated geometry is
+incremental state/history information; the scalar summary was not sufficient.
+
+The missing gate is identified relative action value.  History--object
+centered minus history--object state-only Brier was
+$-2.97\times10^{-5}$, $-5.13\times10^{-6}$, and
+$+7.86\times10^{-6}$, with only 3/6, 2/6, and 3/6 episode directions
+favorable.  The same action deltas on train were approximately
+$-2.35\times10^{-4}$, $-2.59\times10^{-4}$, and
+$-2.67\times10^{-4}$, so action-head fit did not transfer like the object
+ablation did.  Every uncentered comparator also beat its centered pair by
+$1.63\times10^{-5}$ to $7.69\times10^{-5}$.  This is evidence that an
+unidentified action branch can improve state-danger fit, not a reason to call
+that improvement action value; exact centering exposed the distinction.
+
+Lifecycle decomposition again supplies the boundary.  The width-16 action
+delta was $-4.94\times10^{-4}$ on 2,556 action-ended rows containing 66/71
+positives and favored full in all six episodes.  It reversed to
+$+8.89\times10^{-5}$ on 10,015 action-retained rows containing five positives
+and favored full in only one episode.  Both width-32 seeds repeated the
+retained-row reversal: $+4.40\times10^{-5}$ and
+$+5.71\times10^{-5}$, again one of six favorable.  The earlier immutable
+factual diagnosis independently found that all 74 original development
+positives followed a control dead end and that HIT offsets span roots 3--11.
+The aggregate exact-assignment signal is therefore concentrated in a later
+action-end/dead-end/HIT mediator path rather than a stable current-action
+effect while the intention remains executable.
+
+The formal decision is
+\texttt{history-object-centered-family-failed-no-value-learning}.  No fresh
+confirmation or Wine policy is admitted.  More widths, seeds, token caps,
+pooling rules, histories, or generic object encoders are stopped.  A later
+experiment, if preregistered, should factor the factual discrete-time action-
+end/control-dead-end and HIT-offset hazards, using realized future lifecycle
+only as auxiliary training labels while keeping marginal physical-HIT risk as
+the deployable output.  Such facts remain forbidden actor inputs, rewards, and
+online safety certificates.  That experiment has not started.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It
@@ -2617,8 +2669,11 @@ learning without a joint temporal/action gate followed by fresh episodes.  L2p
 then retained nearly all rows and found aggregate GRU-16 temporal/action signal,
 but only three of six favorable episodes; its gain occurred exclusively after
 the intention ended and reversed while retained.  The formal decision is reject.
-The next bounded comparison adds current observed primitives to that fixed
-history with an object-ablated control; value learning remains later.
+The subsequent bounded observed-primitive comparison improved state/history
+representation across all candidates but failed episode-stable relative action
+gain, again localized to post-action lifecycle.  The next unstarted boundary is
+one factual temporal-target/mediator factorization; value learning remains
+later.
 No learned policy has run online, exact-prefix branching is not established,
 and this checkpoint makes no policy-improvement, NMNB, or transfer claim.
 

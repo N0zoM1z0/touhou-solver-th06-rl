@@ -207,6 +207,20 @@ for centering and exact reassignment, never successors or outcomes. A
 development pass may freeze one specification for fresh complete episodes; it
 does not admit online inference or a value learner.
 
+L2q-v2 completed with zero joint passes. All three bounded candidates improved
+over the exact object-ablated scalar-history control in four of six episodes
+and passed exact assignment, calibration, centering, and saturation checks.
+None produced episode-stable action gain over object-state-only. Across the
+closest width-16 candidate, the action delta improved in every action-ended
+episode but reversed on action-retained rows; 66/71 retained positives belonged
+to the former stratum. Both width-32 candidates repeated the retained-row
+reversal, and every uncentered comparator was better, consistent with object-
+driven state-danger enrichment rather than identified relative action value.
+The decision remains no fresh confirmation, online learner, or value learner.
+Any later target-factorization experiment may use action-end, control-dead-end,
+and HIT-offset facts only as offline factual labels. Realized future lifecycle
+must never become an actor input, reward, or shield certificate.
+
 It may not add prior outcome, propensity, lifecycle label, absolute frame,
 source identity, raw engine fields, or future fact, and it never widens the
 observed shield. One offline expected-HIT value method follows only after a

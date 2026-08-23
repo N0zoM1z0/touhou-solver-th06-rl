@@ -350,7 +350,25 @@ Current checkpoint:
     episodes remain unblinded development. A pass can only freeze a candidate
     for fresh confirmation. Failure stops generic representation sweeps and
     points to a separately preregistered factual target/mediator test; neither
-    outcome admits Wine or value learning directly.
+    outcome admits Wine or value learning directly. L2q-v2 completed from
+    preregistration commit `519b3b1f6ad80cc879f65bafa566020a285c052b`
+    with zero joint passes and immutable result SHA-256
+    `9f02b9f2aac9518e9460b0d4fd731095722c75658815623992d27bfd764b280c`.
+    All three candidates passed object gain at 4/6 episode directions, exact
+    assignment alignment (`p=0.00750`, `0.03148`, `0.09845`), calibration,
+    boundedness, and zero saturation. All failed episode-stable action gain
+    (3/6, 2/6, 3/6). For object16, action gain was `-4.94e-4` on 2,556 action-
+    ended rows with 66/71 positives and 6/6 favorable, but reversed to
+    `+8.89e-5` on 10,015 action-retained rows with only five positives and 1/6
+    favorable. Both object32 seeds repeated the retained-row reversal.
+    Uncentered comparators also beat every centered pair, showing that objects
+    primarily enrich state danger rather than stable relative action value.
+    The formal decision is
+    `history-object-centered-family-failed-no-value-learning`. More generic
+    representation sweeps are stopped; the next justified hypothesis is a
+    separately preregistered factual discrete-time action-end/control-dead-end
+    and HIT-offset target factorization, with realized lifecycle facts kept as
+    training labels only. No such follow-up is active yet.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has

@@ -21,10 +21,11 @@ Speculative candidates are not active implementation merely because they are
 listed in the paper.
 
 L2o's bounded current-root family and L2p's fixed scalar-history family both
-completed without an episode-stable joint action-evidence pass. L2q-v2 now freezes
-the active bounded observed-primitive addition to the fixed GRU-16 history,
+completed without an episode-stable joint action-evidence pass. L2q-v2 froze
+the bounded observed-primitive addition to the fixed GRU-16 history,
 including exact object-, action-, history-, and centering-ablation controls.
 V1 halted before fitting when its zero-truncation guard rejected a 48-token
 cap; v2 changes only that cap to 72 after a label-free all-root count audit.
-It is an offline development experiment only; online inference and value
-learning remain blocked.
+It completed with object-representation gain but no episode-stable action gain.
+The next unstarted boundary is a factual temporal target/mediator factorization;
+online inference and value learning remain blocked.
