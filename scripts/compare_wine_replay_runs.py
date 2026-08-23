@@ -4,17 +4,21 @@
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import gzip
 import hashlib
 import json
 from pathlib import Path
+import struct
 from typing import Any, Iterator
 
-from th06_rl.corpus import FRAME_SCHEMA
+from th06_rl.corpus import FRAME_SCHEMA, expand_compact
+from th06_rl.retail import native
+from th06_rl.retail.model import Bullet
 from th06_rl.retail.model import action_from_input
 
 
-SCHEMA = "th06-rl-original-wine-replay-differential-v2"
+SCHEMA = "th06-rl-original-wine-replay-differential-v3"
 REPORT_SCHEMA = "th06-rl-original-wine-replay-import-v1"
 MIN_SHARED_ROOT_FRACTION = 0.99
 MIN_SHARED_ACTION_CHANGE_FRACTION = 0.98
@@ -29,9 +33,58 @@ IDENTITY_FIELDS = (
     "configured_game_config_sha256",
     "wine_version",
 )
-# Capture scheduling and laser velocity reconstruction depend on which roots
-# happened to be observed.  Exact laser structs remain in raw_laser_records.
-_NONPHYSICAL_FIELDS = frozenset({
+# The admission projection is positive and actor-portable. Raw ECL, RNG,
+# source-record, address, timeline, replay-identity, and capture-scheduling
+# facts remain in the forensic hash but cannot accidentally become policy
+# observations or physical admission criteria.
+_PORTABLE_SCALAR_FIELDS = (
+    "player_state",
+    "x",
+    "y",
+    "half_width",
+    "half_height",
+    "normal_speed",
+    "focus_speed",
+    "normal_diagonal_speed",
+    "focus_diagonal_speed",
+    "frame_multiplier",
+    "live_bullet_count",
+    "laser_count",
+    "in_menu",
+    "time_stopped",
+    "replay_or_demo",
+    "bomb_active",
+    "spell_active",
+    "rank",
+    "subrank",
+    "max_rank",
+    "min_rank",
+    "current_power",
+    "lives_remaining",
+    "boss_life",
+    "item_next_index",
+    "item_active_upper_bound",
+    "gui_score",
+    "score",
+    "next_score_increment",
+    "high_score",
+    "graze_in_stage",
+    "graze_total",
+    "deaths",
+    "bombs_used",
+    "spellcards_captured",
+    "point_items_collected_in_stage",
+    "point_items_collected",
+    "power_item_count_for_score",
+    "bombs_remaining",
+    "extra_lives",
+)
+_PORTABLE_STRUCTURED_FIELDS = (
+    "enemies",
+    "player_attack",
+    "item_states",
+)
+_FORENSIC_NORMALIZATION_FIELDS = frozenset({
     "capture_attempts",
     "bullet_read_retries",
     "lasers",
@@ -43,6 +96,7 @@ _ACTION_WITNESS_FIELDS = frozenset({
     "replay_input_mask",
 })
 _MAX_COUNTEREXAMPLES = 32
+_BULLET_FIELDS = tuple(field.name for field in dataclasses.fields(Bullet))
 
 
 def _sha256(path: Path) -> str:
@@ -136,6 +190,42 @@ def _frame_rows(run_dir: Path) -> Iterator[dict[str, Any]]:
             raise ValueError(f"frame shard count differs: {relative}")
 
 
+def _object_index(run_dir: Path) -> dict[str, object]:
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    result: dict[str, object] = {}
+    shards = sorted(
+        (
+            row
+            for row in manifest.get("shards", ())
+            if isinstance(row, dict) and row.get("stream") == "objects"
+        ),
+        key=lambda row: (int(row.get("first_sequence", -1)), str(row.get("path"))),
+    )
+    for shard in shards:
+        relative = str(shard.get("path", ""))
+        path = run_dir / relative
+        if Path(relative).name != relative or not path.is_file() or path.is_symlink():
+            raise ValueError(f"invalid object shard path: {relative}")
+        if _sha256(path) != shard.get("sha256"):
+            raise ValueError(f"object shard hash differs: {relative}")
+        count = 0
+        with gzip.open(path, "rt", encoding="utf-8") as source:
+            for line in source:
+                row = json.loads(line)
+                if (
+                    not isinstance(row, dict)
+                    or not isinstance(row.get("object_id"), str)
+                    or row["object_id"] in result
+                    or "payload" not in row
+                ):
+                    raise ValueError("object stream is malformed")
+                result[row["object_id"]] = row["payload"]
+                count += 1
+        if count != int(shard.get("records", -1)):
+            raise ValueError(f"object shard count differs: {relative}")
+    return result
+
+
 def _canonical_hash(value: dict[str, Any]) -> str:
     payload = json.dumps(
         value,
@@ -146,8 +236,81 @@ def _canonical_hash(value: dict[str, Any]) -> str:
     return hashlib.sha256(payload).hexdigest()
 
 
+def _portable_bullets(snapshot: dict[str, Any]) -> list[object]:
+    payload = snapshot.get("raw_bullet_tails", b"")
+    if not payload:
+        value = snapshot.get("bullets", [])
+        if not isinstance(value, list):
+            raise ValueError("portable bullet rows are malformed")
+        return value
+    if not isinstance(payload, bytes):
+        raise ValueError("packed portable bullets are not bytes")
+    dimensions = {}
+    for row in snapshot.get("bullet_sprite_dimensions", ()):
+        if not isinstance(row, list) or len(row) != 3:
+            raise ValueError("portable bullet dimensions are malformed")
+        pointer, width, height = int(row[0]), float(row[1]), float(row[2])
+        if pointer in dimensions:
+            raise ValueError("portable bullet dimension pointer is duplicated")
+        dimensions[pointer] = (width, height)
+    tail_size = native.BULLET_STRIDE - native.BULLET_SIZE_OFFSET
+    record_size = 6 + tail_size
+    if len(payload) % record_size:
+        raise ValueError("packed portable bullet rows are truncated")
+    bullets = []
+    for offset in range(0, len(payload), record_size):
+        slot, sprite_pointer = struct.unpack_from("<HI", payload, offset)
+        bullet = native._decode_bullet_tail(
+            payload[offset + 6 : offset + record_size],
+            slot,
+            dimensions.get(sprite_pointer),
+        )
+        if bullet is not None and bullet.state != 5:
+            bullets.append([getattr(bullet, name) for name in _BULLET_FIELDS])
+    return bullets
+
+
+def _portable_lasers(snapshot: dict[str, Any]) -> list[object]:
+    value = snapshot.get("lasers", [])
+    if not isinstance(value, list):
+        raise ValueError("portable laser rows are malformed")
+    result = []
+    for row in value:
+        if not isinstance(row, dict):
+            raise ValueError("portable laser row is malformed")
+        # These two fields are reconstructed from the preceding captured root
+        # and therefore depend on host sampling gaps rather than current Wine
+        # state. Every remaining Laser field is a current instantiated fact.
+        result.append({
+            name: item
+            for name, item in row.items()
+            if name not in {"angular_velocity", "motion_known"}
+        })
+    return result
+
+
+def _portable_physical_projection(
+    snapshot: dict[str, Any], objects: dict[str, object]
+) -> dict[str, Any]:
+    expanded = expand_compact(snapshot, objects)
+    if not isinstance(expanded, dict):
+        raise ValueError("expanded replay snapshot is not an object")
+    result = {
+        name: expanded[name]
+        for name in _PORTABLE_SCALAR_FIELDS
+        if name in expanded
+    }
+    for name in _PORTABLE_STRUCTURED_FIELDS:
+        if name in expanded:
+            result[name] = expanded[name]
+    result["bullets"] = _portable_bullets(expanded)
+    result["lasers"] = _portable_lasers(expanded)
+    return result
+
+
 def _root_index(run_dir: Path) -> dict[tuple[int, int], dict[str, Any]]:
     result: dict[tuple[int, int], dict[str, Any]] = {}
+    objects = _object_index(run_dir)
     expected_sequence = 0
     for row in _frame_rows(run_dir):
         if row.get("schema_version") != FRAME_SCHEMA:
@@ -175,13 +338,16 @@ def _root_index(run_dir: Path) -> dict[tuple[int, int], dict[str, Any]]:
             or replay_mask != input_mask & 0x01F7
         ):
             raise ValueError(f"invalid replay root at sequence {expected_sequence}")
-        physical = {
+        forensic = {
             name: value
             for name, value in snapshot.items()
-            if name not in _NONPHYSICAL_FIELDS | _ACTION_WITNESS_FIELDS
+            if name not in _FORENSIC_NORMALIZATION_FIELDS | _ACTION_WITNESS_FIELDS
         }
         result[key] = {
-            "physical_sha256": _canonical_hash(physical),
+            "physical_sha256": _canonical_hash(
+                _portable_physical_projection(snapshot, objects)
+            ),
+            "forensic_sha256": _canonical_hash(forensic),
             "action": action,
             "witness": tuple(
                 int(snapshot.get(name, -1))
@@ -212,11 +378,15 @@ def _compare_roots(
     right_changes = _action_changes(right)
     common_changes = left_changes & right_changes
     physical_counterexamples = []
+    forensic_counterexamples = []
     action_counterexamples = []
     for key in sorted(shared):
         if left[key]["physical_sha256"] != right[key]["physical_sha256"]:
             if len(physical_counterexamples) < _MAX_COUNTEREXAMPLES:
                 physical_counterexamples.append({"stage": key[0], "frame": key[1]})
+        if left[key]["forensic_sha256"] != right[key]["forensic_sha256"]:
+            if len(forensic_counterexamples) < _MAX_COUNTEREXAMPLES:
+                forensic_counterexamples.append({"stage": key[0], "frame": key[1]})
         if (
             left[key]["action"] != right[key]["action"]
             or left[key]["witness"] != right[key]["witness"]
@@ -250,12 +420,17 @@ def _compare_roots(
             left[key]["physical_sha256"] != right[key]["physical_sha256"]
             for key in shared
         ),
+        "forensic_snapshot_mismatches_diagnostic": sum(
+            left[key]["forensic_sha256"] != right[key]["forensic_sha256"]
+            for key in shared
+        ),
         "action_witness_mismatches": sum(
             left[key]["action"] != right[key]["action"]
             or left[key]["witness"] != right[key]["witness"]
             for key in shared
         ),
         "physical_counterexamples": physical_counterexamples,
+        "forensic_counterexamples_diagnostic": forensic_counterexamples,
         "action_witness_counterexamples": action_counterexamples,
     }
 
@@ -327,7 +502,7 @@ def compare_reports(
         ):
             errors.append("shared action-change coverage is below the preregistered bound")
         if root_comparison["physical_mismatches"]:
-            errors.append("shared physical roots differ")
+            errors.append("shared portable physical roots differ")
         if root_comparison["action_witness_mismatches"]:
             errors.append("shared replay action witnesses differ")
     left_digest = (audits.get("left") or {}).get("normalized_factual_digest")
@@ -347,6 +522,7 @@ def compare_reports(
                 MIN_SHARED_ACTION_CHANGE_FRACTION
             ),
         },
+        "physical_projection": "portable-instantiated-physical-observation-v1",
         "left": {"path": str(left_path), "sha256": _sha256(left_path)},
         "right": {"path": str(right_path), "sha256": _sha256(right_path)},
         "source_id": left.get("source_id"),

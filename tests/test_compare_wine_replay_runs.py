@@ -21,7 +21,7 @@ def _rows() -> list[dict[str, object]]:
             (3, 0x25, "down", 404.0),
         ):
             rows.append({
-                "schema_version": "th06-rl-authoritative-frame-v16",
+                "schema_version": "th06-rl-authoritative-frame-v17",
                 "sequence": len(rows),
                 "snapshot": {
                     "stage": stage,
@@ -122,6 +122,39 @@ def test_sparse_capture_with_exact_shared_roots_passes(tmp_path) -> None:
     assert result["root_comparison"]["action_witness_mismatches"] == 0
 
 
+def test_forensic_rng_and_raw_source_drift_is_reported_not_actor_input(
+    tmp_path,
+) -> None:
+    corpus = tmp_path / "corpus"
+    left_rows = _rows()
+    right_rows = _rows()
+    right_rows[8]["snapshot"].update({
+        "rng_seed": 12345,
+        "rng_generation": 678,
+        "raw_enemy_records": {"codec": "bytes-base64-v1", "data": "AA=="},
+    })
+    _write_run(corpus, "run-left", left_rows)
+    _write_run(corpus, "run-right", right_rows)
+    left = tmp_path / "left.json"
+    right = tmp_path / "right.json"
+    left.write_text(
+        json.dumps(_report("run-left", corpus, "2" * 64)), encoding="utf-8"
+    )
+    right.write_text(
+        json.dumps(_report("run-right", corpus, "9" * 64)), encoding="utf-8"
+    )
+
+    result = compare_reports(left, right)
+
+    assert result["passes"] is True
+    comparison = result["root_comparison"]
+    assert comparison["physical_mismatches"] == 0
+    assert comparison["forensic_snapshot_mismatches_diagnostic"] == 1
+    assert comparison["forensic_counterexamples_diagnostic"] == [
+        {"stage": 3, "frame": 3}
+    ]
+
+
 def test_shared_physical_or_action_drift_fails(tmp_path) -> None:
     corpus = tmp_path / "corpus"
     left_rows = _rows()
@@ -146,5 +179,5 @@ def test_shared_physical_or_action_drift_fails(tmp_path) -> None:
 
     assert result["passes"] is False
     assert "identity differs or is absent: wine_version" in result["errors"]
-    assert "shared physical roots differ" in result["errors"]
+    assert "shared portable physical roots differ" in result["errors"]
     assert "shared replay action witnesses differ" in result["errors"]

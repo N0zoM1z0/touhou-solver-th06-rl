@@ -195,6 +195,9 @@ def test_passive_external_replay_has_its_own_capture_contract(tmp_path) -> None:
                 "replay_input_phase_witness": (
                     "retail-replay-record-equals-current-gameplay-input-v1"
                 ),
+                "time_stopped_root_handling": (
+                    "omitted-as-observation-gap-no-completion-witness-v1"
+                ),
                 "behavior_probability_semantics": (
                     "schema-placeholder-not-a-causal-propensity"
                 ),

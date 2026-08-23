@@ -25,17 +25,19 @@ from .policy_api import ActionExposure
 RUN_SCHEMA = "th06-rl-run-v1"
 MANIFEST_SCHEMA = "th06-rl-manifest-v3"
 OBJECT_SCHEMA = "th06-rl-source-object-v1"
-FRAME_SCHEMA = "th06-rl-authoritative-frame-v16"
-TRANSITION_SCHEMA = "th06-rl-transition-v16"
+FRAME_SCHEMA = "th06-rl-authoritative-frame-v17"
+TRANSITION_SCHEMA = "th06-rl-transition-v17"
 LEGACY_FRAME_SCHEMAS = frozenset({
     "th06-rl-authoritative-frame-v13",
     "th06-rl-authoritative-frame-v14",
     "th06-rl-authoritative-frame-v15",
+    "th06-rl-authoritative-frame-v16",
 })
 LEGACY_TRANSITION_SCHEMAS = frozenset({
     "th06-rl-transition-v13",
     "th06-rl-transition-v14",
     "th06-rl-transition-v15",
+    "th06-rl-transition-v16",
 })
 EVENT_SCHEMA = "th06-rl-event-v1"
 FRAME_BUDGET_MS = 1000.0 / 60.0
@@ -719,7 +721,7 @@ def _transition(before: _Envelope, after: _Envelope) -> dict[str, object]:
         # ``commanded_action`` is the policy intervention. ``sampled_action``
         # is witnessed at the following completed-calc root. Only a contiguous
         # active-player link whose position is bit-exact under a witnessed
-        # input can name a physical ``executed_action``. Passive replay v16
+        # input can name a physical ``executed_action``. Passive replay v17
         # additionally proves that the next root agrees with ReplayManager's
         # current record; prior-mask fallback is not admissible for replay.
         "commanded_action": commanded_action,

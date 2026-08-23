@@ -597,6 +597,8 @@ def audit(
             and online_contract.get("input_hook_removed_before_capture") is True
             and online_contract.get("replay_input_phase_witness")
             == "retail-replay-record-equals-current-gameplay-input-v1"
+            and online_contract.get("time_stopped_root_handling")
+            == "omitted-as-observation-gap-no-completion-witness-v1"
             and online_contract.get("behavior_probability_semantics")
             == "schema-placeholder-not-a-causal-propensity"
             and online_contract.get("external_claim_is_authority") is False

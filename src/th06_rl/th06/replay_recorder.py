@@ -94,6 +94,13 @@ def _physical_bomb(snapshot) -> bool:
     )
 
 
+def _unrecordable_root_reason(snapshot) -> str | None:
+    """Reject roots for which the recorder has no completed-calc witness."""
+    if snapshot.time_stopped:
+        return "time-stopped-no-calc-completion-witness"
+    return None
+
+
 def run(args: argparse.Namespace) -> int:
     if os.name != "nt":
         raise RuntimeError("passive replay recorder must run with Windows Python")
@@ -215,6 +222,15 @@ def run(args: argparse.Namespace) -> int:
                 resume()
                 break
             capture_ms = (time.perf_counter() - capture_started) * 1000.0
+            # BulletManager's priority-11 timer witnesses an active completed
+            # calc. During time stop it does not tick, while EnemyManager and
+            # EffectManager can still mutate at priorities 9 and 10. Such a
+            # pause cannot be assigned to a completed root, so retain the
+            # resulting elapsed-frame gap instead of storing a torn label.
+            if _unrecordable_root_reason(snapshot) is not None:
+                resume()
+                time.sleep(0.001)
+                continue
             root = (int(snapshot.stage), int(snapshot.frame))
             if root == last_root:
                 resume()
@@ -259,6 +275,9 @@ def run(args: argparse.Namespace) -> int:
                             "input_hook_removed_before_capture": True,
                             "replay_input_phase_witness": (
                                 "retail-replay-record-equals-current-gameplay-input-v1"
+                            ),
+                            "time_stopped_root_handling": (
+                                "omitted-as-observation-gap-no-completion-witness-v1"
                             ),
                             "behavior_probability_semantics": (
                                 "schema-placeholder-not-a-causal-propensity"
