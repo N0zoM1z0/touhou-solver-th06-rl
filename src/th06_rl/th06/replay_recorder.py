@@ -187,6 +187,12 @@ def run(args: argparse.Namespace) -> int:
             if supervisor != SUPERVISOR_GAMEPLAY:
                 time.sleep(0.001)
                 continue
+            # Game-frame zero still carries the menu-confirm key until the
+            # first Supervisor/ReplayManager calc. It has no preceding battle
+            # transition and cannot be a witnessed replay action root.
+            if retail_native.read_game_frame(process) == 0:
+                time.sleep(0.002)
+                continue
             capture_started = time.perf_counter()
             try:
                 snapshot, pending_pause = _capture_while_paused(process, bridge)
