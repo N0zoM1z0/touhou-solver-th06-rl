@@ -49,6 +49,21 @@ neither contains the captured physical facts, audit provenance, or the
 evidence needed to reproduce the paired decision. Record failed pairs as
 diagnostic measurements; do not call them admitted learner data.
 
+The current accepted v17 pair is the following irreplaceable measurement set:
+
+```text
+corpora/expert-replays/silentselene-th06-75505/20260823T092032Z-144944000/
+corpora/expert-replays/silentselene-th06-75505/20260823T100127Z-620685000/
+artifacts/wine-replay-silentselene-th06-75505-20260823T092025Z/
+artifacts/wine-replay-silentselene-th06-75505-20260823T100121Z/
+artifacts/replay-differential-75505-v17-20260823.json
+```
+
+The two Wine report SHA-256 values are respectively `9238bd79f136c9cb1a3232425621372f96c80b504b4ea7eabe74b410e1095bf2`
+and `744edef717cbc995f7404790836b6f5eaa2bc81ba0ee5112d00e73a30af10e92`;
+the differential SHA-256 is
+`5b28a66a9372c02fc732cdcddf84f9244dd16193ab32685334b6dd1acbbdb3c1`.
+
 The stopped h12 line is no longer needed for active learning, but exact
 historical reproducibility additionally requires:
 

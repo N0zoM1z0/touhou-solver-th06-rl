@@ -21,6 +21,7 @@ factorization. It strengthened state-danger prediction but did not establish
 episode-stable relative action value and failed its frozen probability-bound
 gate. h12 action ranking is therefore retired. The first v16 replay pair found
 a time-stop completed-root defect, so it is failed development evidence.
-Schema v17 omits those inactive roots as explicit gaps and preregisters a fresh
-shared portable-physical/action pair, followed only on success by a
-complete-episode recurrent behavior-cloning baseline.
+Schema v17 omits those inactive roots as explicit gaps. Its fresh fixed pair
+passed shared portable-physical/action equality, so the next boundary is
+serial cross-player acquisition and a complete-episode recurrent
+behavior-cloning baseline.

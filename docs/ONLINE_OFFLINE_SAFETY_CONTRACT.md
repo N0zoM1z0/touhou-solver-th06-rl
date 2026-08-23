@@ -121,9 +121,10 @@ Consequently:
 - more generic h12 history/object/model sweeps are not authorized;
 - the preregistered factual temporal-target factorization is complete and
   rejected h12 action ranking after improving only state-danger prediction;
-- the active boundary is the preregistered fresh schema-v17 playback pair for
-  public expert replay `75505`. Cross-player collection and recurrent behavior
-  cloning remain blocked until its portable-physical/action gate passes.
+- the preregistered fresh schema-v17 pair for public expert replay `75505`
+  passed its portable-physical/action gate;
+- the active boundary is serial cross-player/all-shot replay acquisition and
+  a frozen whole-episode recurrent behavior-cloning learnability test.
 
 This result does not weaken recorder, shield, corpus, or objective contracts.
 It also does not prove that learning or useful action value failed; no learned

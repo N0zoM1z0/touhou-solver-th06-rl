@@ -65,3 +65,14 @@ RNG, ECL, source-record, address, or capture-derived differences, but none of
 those fields may enter the actor. This change is a corrected estimand, not a
 retrospective pass: the viewed `75508` pair remains failed development
 evidence, and only the fresh fixed pair can open cross-player collection.
+
+## Fixed v17/v3 result (passed)
+
+The fresh `75505` pair passed the criterion unchanged. It shared 80,760 roots
+(99.9802% of the smaller stream) and 8,891 action changes (99.9663%), covered
+all six stages, and had zero portable-physical or action-witness mismatch.
+Two non-gating forensic mismatches were both confined to raw enemy-source
+records. The differential SHA-256 is
+`5b28a66a9372c02fc732cdcddf84f9244dd16193ab32685334b6dd1acbbdb3c1`.
+The evidence and implications are recorded in
+`2026-08-23-v17-paired-replay-pass.md`.

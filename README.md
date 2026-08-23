@@ -26,10 +26,11 @@ forbidden actor inputs.
 - No learned policy has run online. Export, Wine canary, and value learning are
   blocked.
 - The first v16 replay pair is rejected development evidence: two
-  time-stopped raw roots had no valid completed-calc witness. The active
-  boundary is a preregistered fresh v17 pair of public expert replay `75505`,
-  using shared portable-physical and witnessed-action equality. Recurrent
-  behavior cloning begins only after that fixed gate passes.
+  time-stopped raw roots had no valid completed-calc witness. Its fresh v17
+  replacement passed with 99.98% shared-root coverage and zero portable-
+  physical or witnessed-action mismatch. The active boundary is serial
+  cross-player/all-shot acquisition followed by the smallest whole-episode
+  recurrent behavior-cloning learnability test.
 
 Read [START_HERE.md](START_HERE.md), then
 [docs/RESEARCH_PROGRAM.md](docs/RESEARCH_PROGRAM.md). Replay acquisition and

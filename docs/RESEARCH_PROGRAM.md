@@ -118,7 +118,7 @@ post-result sweep. Factual lifecycle targets remain valid diagnostics or
 auxiliary labels. The concise evidence and immutable hashes are in
 `decisions/2026-08-23-h12-temporal-mediator.md`.
 
-### RQ1: Is replay playback a repeatable factual observation process?
+### Resolved RQ1: Is replay playback a repeatable factual observation process?
 
 Before learning from a public replay, can two independent normal-speed
 playbacks in original Japanese TH06 1.02h under Wine complete with zero HIT and
@@ -136,9 +136,16 @@ positively defines the physical comparison; raw ECL/source/RNG facts remain
 forensic and forbidden actor inputs. The replacement criterion was committed
 before the fresh `silentselene-th06-75505` confirmation pair.
 
+That fixed pair passed without changing the criterion. It shared 99.9802% of
+the smaller root stream and 99.9663% of its action changes, with zero
+portable-physical or action-witness mismatch across all six stages. Two raw
+enemy-record mismatches were forensic only. Schema v17 is therefore admitted
+as the current replay observation boundary; this does not assert raw source
+determinism or admit legacy corpora.
+
 ### RQ2: Is expert control predictable from portable factual history?
 
-After RQ1 passes, the question is whether a recurrent physical-event model can
+With RQ1 passed, the question is whether a recurrent physical-event model can
 predict expert actions across complete replay, player, shot-type, and source
 groups. The first baseline uses whole-episode train/validation splits and
 reports held-out action likelihood plus closed-loop relevant confusion and
@@ -242,15 +249,12 @@ renaming a split.
 ## Current sequence and stop rules
 
 1. Acquire replay files only through the hash-pinned source manifest.
-2. Run the fresh preregistered `silentselene-th06-75505` source twice at normal
-   speed in original Wine under schema v17. Stop and repair the
-   recorder/playback boundary if either route is incomplete, contains HIT or
-   Bomb, fails audit, shares under 99% of the smaller root stream or 98% of its
-   action changes, or has any shared portable-physical/action mismatch. The
-   viewed v16 pair cannot confirm its own replacement.
-3. Extend passive capture across players and all four shot types only after the
-   two-run differential passes. Keep source identity as provenance and split
-   groups, never as an actor feature.
+2. Preserve the passed `silentselene-th06-75505` v17 pair and its differential
+   as the recorder boundary. Do not use the rejected v16 pair as learner data.
+3. Extend passive capture serially across players and all four shot types.
+   Every source must pass its fixed original-Wine replay admission procedure.
+   Keep source identity as provenance and split groups, never as an actor
+   feature.
 4. Preregister the smallest recurrent behavior-cloning baseline with
    whole-episode splits. It must beat a declared action-frequency control on
    held-out expert episodes before any richer sequence model.

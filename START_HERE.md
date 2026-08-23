@@ -61,15 +61,17 @@ the BulletManager clock could not witness calc completion. That gate is
 rejected, not relabelled. Schema v17 omits such roots as explicit observation
 gaps and compares a positive portable-physical projection while retaining raw
 source/RNG differences as forensic diagnostics. A wholly fresh pair of
-`silentselene-th06-75505` is the current confirmation boundary, with unchanged
-99% root and 98% action-change coverage bounds and zero portable-physical or
-action-witness mismatch.
+`silentselene-th06-75505` passed the unchanged replacement gate: 99.9802%
+shared-root coverage, 99.9663% shared action-change coverage, and zero
+portable-physical or action-witness mismatch. Its two forensic differences
+were confined to raw enemy-source records and remain forbidden actor facts.
 
 Replay supports recurrent behavior cloning and no-hit occupancy. It has no
 randomized propensity and cannot provide counterfactual action effects or
-offline-RL value targets. Only after the fresh v17 playback differential
-passes may cross-player/all-shot collection or a frozen whole-episode
-recurrent behavior-cloning baseline begin.
+offline-RL value targets. Serial cross-player/all-shot replay collection and a
+frozen whole-episode recurrent behavior-cloning baseline are now the active
+work. Parallel collection, value learning, export, and Wine control remain
+blocked.
 
 ## Goal hierarchy
 

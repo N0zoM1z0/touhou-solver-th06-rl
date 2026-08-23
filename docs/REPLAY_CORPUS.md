@@ -154,6 +154,13 @@ reported separately as forensic diagnostics. Exact whole-stream digest
 equality is also diagnostic because asynchronous capture can omit different
 frames. An omitted frame remains a gap and is never copied from the other run.
 
+The preregistered fresh v17 pair for `silentselene-th06-75505` passed this
+unchanged gate. It shared 80,760 roots (99.9802% of the smaller stream) and
+8,891 action changes (99.9663%), with zero portable-physical and zero
+action-witness mismatch across all six stages. Its two forensic mismatches
+were confined to `raw_enemy_records.data`. The accepted evidence hashes and
+decision are in `decisions/2026-08-23-v17-paired-replay-pass.md`.
+
 Replay learner data requires frame and transition schema v17. At every active
 root,
 the paused recorder follows retail `g_ReplayManager`'s current input record and
