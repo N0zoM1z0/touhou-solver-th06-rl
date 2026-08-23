@@ -32,7 +32,7 @@ from .th06.source import SHIELD_HORIZON, lower_observed_hazards
 
 
 FEATURE_SCHEMA = "th06-rl-expert-replay-bc-features-v1"
-FEATURE_ARTIFACT_SCHEMA = "th06-rl-expert-replay-bc-feature-artifact-v1"
+FEATURE_ARTIFACT_SCHEMA = "th06-rl-expert-replay-bc-feature-artifact-v2"
 SECTORS = 8
 ACTION_INDEX = {name: index for index, name in enumerate(ACTION_NAMES)}
 _BULLET_FIELDS = tuple(field.name for field in dataclasses.fields(Bullet))
@@ -530,10 +530,81 @@ def build_feature_episode(run_dir: Path) -> dict[str, object]:
     }
 
 
-def write_feature_episode(run_dir: Path, output_dir: Path) -> dict[str, object]:
+def _paired_admission(
+    run_dir: Path,
+    differential_path: Path,
+    canonical_side: str,
+) -> dict[str, object]:
+    differential_path = differential_path.resolve()
+    differential = json.loads(differential_path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(differential, dict)
+        or differential.get("schema")
+        != "th06-rl-original-wine-replay-differential-v3"
+        or differential.get("passes") is not True
+        or canonical_side not in ("left", "right")
+    ):
+        raise EpisodeDatasetError("expert replay paired admission did not pass v3")
+    side = differential.get(canonical_side)
+    paired_side = differential.get("right" if canonical_side == "left" else "left")
+    if (
+        not isinstance(side, dict)
+        or not isinstance(side.get("path"), str)
+        or not isinstance(side.get("sha256"), str)
+        or not isinstance(paired_side, dict)
+        or not isinstance(paired_side.get("sha256"), str)
+    ):
+        raise EpisodeDatasetError("expert replay paired admission side is malformed")
+    report_path = Path(str(side["path"])).resolve()
+    if not report_path.is_file() or _sha256(report_path) != side.get("sha256"):
+        raise EpisodeDatasetError("expert replay paired admission report digest differs")
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    audits = report.get("corpus_audits") if isinstance(report, dict) else None
+    matching_audits = [
+        row for row in audits or ()
+        if isinstance(row, dict) and row.get("run_id") == run_dir.resolve().name
+    ]
+    if (
+        report.get("schema") != "th06-rl-original-wine-replay-import-v1"
+        or report.get("wine_verification_admitted") is not True
+        or report.get("repository_worktree_clean") is not True
+        or report.get("source_id") != differential.get("source_id")
+        or report.get("source_sha256") != differential.get("source_sha256")
+        or len(matching_audits) != 1
+        or matching_audits[0].get("returncode") != 0
+        or matching_audits[0].get("error") is not None
+        or matching_audits[0].get("integrity_errors") != []
+        or matching_audits[0].get("physical_hits") != 0
+        or matching_audits[0].get("bomb_events") != 0
+    ):
+        raise EpisodeDatasetError("expert replay canonical report is not admitted")
+    return {
+        "schema": str(differential["schema"]),
+        "differential_path": str(differential_path),
+        "differential_sha256": _sha256(differential_path),
+        "canonical_side": canonical_side,
+        "canonical_report_path": str(report_path),
+        "canonical_report_sha256": str(side["sha256"]),
+        "paired_report_sha256": str(paired_side["sha256"]),
+        "physical_projection": str(differential.get("physical_projection", "")),
+    }
+
+
+def write_feature_episode(
+    run_dir: Path,
+    output_dir: Path,
+    *,
+    admission_differential: Path | None,
+    canonical_side: str = "left",
+    development_smoke: bool = False,
+) -> dict[str, object]:
     output_dir = output_dir.resolve()
     if output_dir.exists():
         raise FileExistsError(f"feature output already exists: {output_dir}")
+    if admission_differential is None and not development_smoke:
+        raise EpisodeDatasetError(
+            "formal expert replay features require a passing paired differential"
+        )
     result = build_feature_episode(run_dir)
     output_dir.mkdir(parents=True)
     np.save(output_dir / "features.npy", result["features"], allow_pickle=False)
@@ -549,6 +620,12 @@ def write_feature_episode(run_dir: Path, output_dir: Path) -> dict[str, object]:
     )
     np.save(output_dir / "segments.npy", result["segments"], allow_pickle=False)
     manifest = dict(result["manifest"])
+    manifest["evidence_eligible"] = not development_smoke
+    manifest["paired_admission"] = (
+        _paired_admission(run_dir, admission_differential, canonical_side)
+        if admission_differential is not None
+        else None
+    )
     manifest["arrays"] = {
         name: {
             "sha256": _sha256(output_dir / name),
@@ -593,6 +670,8 @@ def feature_artifact_inventory(paths: Iterable[Path]) -> tuple[dict[str, object]
             or manifest.get("schema") != FEATURE_ARTIFACT_SCHEMA
             or manifest.get("feature_schema") != FEATURE_SCHEMA
             or manifest.get("feature_names") != list(FEATURE_NAMES)
+            or manifest.get("evidence_eligible") is not True
+            or not isinstance(manifest.get("paired_admission"), dict)
         ):
             raise ValueError(f"feature artifact contract differs: {path}")
         for name, declaration in (manifest.get("arrays") or {}).items():
