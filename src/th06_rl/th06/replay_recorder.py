@@ -67,9 +67,14 @@ def _capture_while_paused(process, bridge):
             )
         except (NativeDecodeError, OSError, RuntimeError, ValueError) as error:
             pause.__exit__(type(error), error, error.__traceback__)
-            failures.append(f"{type(error).__name__}:{str(error)[:160]}")
+            failures.append(f"{type(error).__name__}:{str(error)[:512]}")
             if attempt < PAUSED_CAPTURE_ATTEMPTS:
-                time.sleep(0.002)
+                # A phase rejection at the first replay root can occur just
+                # after Supervisor clears input and before ReplayManager's
+                # priority-5 callback. Eight 2 ms leases need not span one
+                # scheduled 60 Hz calc under Wine; 5 ms keeps a fixed 40 ms
+                # fail-closed budget while reliably letting that callback run.
+                time.sleep(0.005)
             continue
         if snapshot.capture_attempts != attempt:
             snapshot = replace(snapshot, capture_attempts=attempt)
