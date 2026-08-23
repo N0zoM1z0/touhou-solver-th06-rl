@@ -226,16 +226,6 @@ def _object_index(run_dir: Path) -> dict[str, object]:
     return result
 
 
-def _canonical_hash(value: dict[str, Any]) -> str:
-    payload = json.dumps(
-        value,
-        sort_keys=True,
-        separators=(",", ":"),
-        allow_nan=False,
-    ).encode("utf-8")
-    return hashlib.sha256(payload).hexdigest()
-
-
 def _portable_bullets(snapshot: dict[str, Any]) -> list[object]:
     payload = snapshot.get("raw_bullet_tails", b"")
     if not payload:
@@ -308,10 +298,14 @@ def _portable_physical_projection(
     return result
 
 
-def _root_index(run_dir: Path) -> dict[tuple[int, int], dict[str, Any]]:
-    result: dict[tuple[int, int], dict[str, Any]] = {}
+def _root_rows(
+    run_dir: Path,
+) -> Iterator[tuple[tuple[int, int], dict[str, Any], bool]]:
+    """Yield validated roots in game order without retaining a whole corpus."""
     objects = _object_index(run_dir)
     expected_sequence = 0
+    previous_key: tuple[int, int] | None = None
+    previous_action: str | None = None
     for row in _frame_rows(run_dir):
         if row.get("schema_version") != FRAME_SCHEMA:
             raise ValueError(
@@ -332,7 +326,7 @@ def _root_index(run_dir: Path) -> dict[tuple[int, int], dict[str, Any]]:
         if (
             stage not in range(1, 7)
             or frame < 0
-            or key in result
+            or (previous_key is not None and key <= previous_key)
             or replay_mask < 0
             or action_from_input(input_mask).name != action
             or replay_mask != input_mask & 0x01F7
@@ -343,92 +337,123 @@ def _root_index(run_dir: Path) -> dict[tuple[int, int], dict[str, Any]]:
             for name, value in snapshot.items()
             if name not in _FORENSIC_NORMALIZATION_FIELDS | _ACTION_WITNESS_FIELDS
         }
-        result[key] = {
-            "physical_sha256": _canonical_hash(
-                _portable_physical_projection(snapshot, objects)
-            ),
-            "forensic_sha256": _canonical_hash(forensic),
+        changed = bool(
+            previous_key == (stage, frame - 1)
+            and previous_action is not None
+            and previous_action != action
+        )
+        yield key, {
+            "physical": _portable_physical_projection(snapshot, objects),
+            "forensic": forensic,
             "action": action,
             "witness": tuple(
                 int(snapshot.get(name, -1))
                 for name in sorted(_ACTION_WITNESS_FIELDS)
             ),
-        }
+        }, changed
+        previous_key = key
+        previous_action = action
         expected_sequence += 1
-    if not result:
+    if expected_sequence == 0:
         raise ValueError("corpus contains no replay roots")
-    return result
 
 
-def _action_changes(index: dict[tuple[int, int], dict[str, Any]]) -> set[tuple[int, int]]:
-    changes = set()
-    for stage, frame in index:
-        previous = (stage, frame - 1)
-        if previous in index and index[previous]["action"] != index[(stage, frame)]["action"]:
-            changes.add((stage, frame))
-    return changes
-
-
-def _compare_roots(
-    left: dict[tuple[int, int], dict[str, Any]],
-    right: dict[tuple[int, int], dict[str, Any]],
-) -> dict[str, Any]:
-    shared = set(left) & set(right)
-    left_changes = _action_changes(left)
-    right_changes = _action_changes(right)
-    common_changes = left_changes & right_changes
+def _compare_root_streams(left_dir: Path, right_dir: Path) -> dict[str, Any]:
+    """Merge two complete ordered streams and compare every shared root."""
+    left_iterator = iter(_root_rows(left_dir))
+    right_iterator = iter(_root_rows(right_dir))
+    left = next(left_iterator, None)
+    right = next(right_iterator, None)
+    left_roots = 0
+    right_roots = 0
+    shared_roots = 0
+    left_only = 0
+    right_only = 0
+    physical_mismatches = 0
+    forensic_mismatches = 0
+    action_mismatches = 0
+    observed_stages = set()
+    left_changes = set()
+    right_changes = set()
     physical_counterexamples = []
     forensic_counterexamples = []
     action_counterexamples = []
-    for key in sorted(shared):
-        if left[key]["physical_sha256"] != right[key]["physical_sha256"]:
+    while left is not None or right is not None:
+        if right is None or (left is not None and left[0] < right[0]):
+            key, _root, changed = left
+            left_roots += 1
+            left_only += 1
+            if changed:
+                left_changes.add(key)
+            left = next(left_iterator, None)
+            continue
+        if left is None or right[0] < left[0]:
+            key, _root, changed = right
+            right_roots += 1
+            right_only += 1
+            if changed:
+                right_changes.add(key)
+            right = next(right_iterator, None)
+            continue
+        key = left[0]
+        left_root, left_changed = left[1], left[2]
+        right_root, right_changed = right[1], right[2]
+        left_roots += 1
+        right_roots += 1
+        shared_roots += 1
+        observed_stages.add(key[0])
+        if left_changed:
+            left_changes.add(key)
+        if right_changed:
+            right_changes.add(key)
+        # Both sides have the same repository/schema identity, so decoded
+        # field types are fixed. Direct structural equality is the same exact
+        # comparison previously obtained by canonical JSON hashes, without
+        # retaining or serializing every root in both complete episodes.
+        if left_root["physical"] != right_root["physical"]:
+            physical_mismatches += 1
             if len(physical_counterexamples) < _MAX_COUNTEREXAMPLES:
                 physical_counterexamples.append({"stage": key[0], "frame": key[1]})
-        if left[key]["forensic_sha256"] != right[key]["forensic_sha256"]:
+        if left_root["forensic"] != right_root["forensic"]:
+            forensic_mismatches += 1
             if len(forensic_counterexamples) < _MAX_COUNTEREXAMPLES:
                 forensic_counterexamples.append({"stage": key[0], "frame": key[1]})
         if (
-            left[key]["action"] != right[key]["action"]
-            or left[key]["witness"] != right[key]["witness"]
+            left_root["action"] != right_root["action"]
+            or left_root["witness"] != right_root["witness"]
         ):
+            action_mismatches += 1
             if len(action_counterexamples) < _MAX_COUNTEREXAMPLES:
                 action_counterexamples.append({
                     "stage": key[0],
                     "frame": key[1],
-                    "left_action": left[key]["action"],
-                    "right_action": right[key]["action"],
-                    "left_witness": list(left[key]["witness"]),
-                    "right_witness": list(right[key]["witness"]),
+                    "left_action": left_root["action"],
+                    "right_action": right_root["action"],
+                    "left_witness": list(left_root["witness"]),
+                    "right_witness": list(right_root["witness"]),
                 })
-    smaller = min(len(left), len(right))
+        left = next(left_iterator, None)
+        right = next(right_iterator, None)
+    smaller = min(left_roots, right_roots)
     smaller_changes = min(len(left_changes), len(right_changes))
+    common_changes = left_changes & right_changes
     return {
-        "left_roots": len(left),
-        "right_roots": len(right),
-        "shared_roots": len(shared),
-        "shared_root_fraction_of_smaller": len(shared) / smaller,
-        "left_only_roots": len(set(left) - shared),
-        "right_only_roots": len(set(right) - shared),
+        "left_roots": left_roots,
+        "right_roots": right_roots,
+        "shared_roots": shared_roots,
+        "shared_root_fraction_of_smaller": shared_roots / smaller,
+        "left_only_roots": left_only,
+        "right_only_roots": right_only,
         "left_action_changes": len(left_changes),
         "right_action_changes": len(right_changes),
         "shared_action_changes": len(common_changes),
         "shared_action_change_fraction_of_smaller": (
             len(common_changes) / smaller_changes if smaller_changes else 0.0
         ),
-        "observed_stages": sorted({stage for stage, _frame in shared}),
-        "physical_mismatches": sum(
-            left[key]["physical_sha256"] != right[key]["physical_sha256"]
-            for key in shared
-        ),
-        "forensic_snapshot_mismatches_diagnostic": sum(
-            left[key]["forensic_sha256"] != right[key]["forensic_sha256"]
-            for key in shared
-        ),
-        "action_witness_mismatches": sum(
-            left[key]["action"] != right[key]["action"]
-            or left[key]["witness"] != right[key]["witness"]
-            for key in shared
-        ),
+        "observed_stages": sorted(observed_stages),
+        "physical_mismatches": physical_mismatches,
+        "forensic_snapshot_mismatches_diagnostic": forensic_mismatches,
+        "action_witness_mismatches": action_mismatches,
         "physical_counterexamples": physical_counterexamples,
         "forensic_counterexamples_diagnostic": forensic_counterexamples,
         "action_witness_counterexamples": action_counterexamples,
@@ -482,10 +507,7 @@ def compare_reports(
     root_comparison = None
     if left_dir is not None and right_dir is not None:
         try:
-            root_comparison = _compare_roots(
-                _root_index(left_dir),
-                _root_index(right_dir),
-            )
+            root_comparison = _compare_root_streams(left_dir, right_dir)
         except (OSError, TypeError, ValueError) as error:
             errors.append(f"paired root comparison failed: {error}")
     if root_comparison is not None:
