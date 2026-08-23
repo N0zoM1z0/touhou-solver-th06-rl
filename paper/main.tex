@@ -2215,6 +2215,37 @@ development-only.  A pass freezes one full candidate for fresh episodes; a
 failure blocks value learning and does not admit a post-hoc history-length
 sweep.
 
+L2p completed at commit
+\path{40324444598102bd2f6b9b17c170838e37767a86}.  Its unpadded prefix
+retained 25,036/25,707 train rows and 141/147 positives, plus
+12,571/12,881 development rows and 71/74 positives; every episode retained
+events.  The flat encoder overfit, worsening temporal Brier by
+$7.22\times10^{-4}$ in all six episodes and saturating 21.33\% of rows.
+Neither GRU-32 seed passed.
+
+GRU-16 was informative but insufficient.  History-centered minus same-row
+current-centered Brier was $-3.79\times10^{-5}$ with interval
+$[-1.36\times10^{-4},+6.10\times10^{-5}]$; history-centered minus
+history-state-only was $-1.49\times10^{-5}$ with interval
+$[-6.72\times10^{-5},+3.28\times10^{-5}]$.  Exact assignment
+reassignment gave $p=0.01999$, and the surface was bounded and calibrated, but
+both comparisons favored history in only three of six episodes.  Lifecycle
+localization was exact: history action gain was $-2.80\times10^{-4}$ on 2,556
+action-ended rows containing 66/71 positives and favored history in all six
+episodes, while it reversed to $+5.28\times10^{-5}$ on 10,015 action-retained
+rows and favored history in none.
+
+The formal L2p decision is
+\texttt{fixed-history-centered-family-failed-no-value-learning}.  Ordered
+scalar history carries aggregate information about the later override/release/
+dead-end/HIT path but still does not establish episode-stable action deviation
+while the intention remains executable.  More scalar history lengths, seeds,
+losses, or generic recurrent encoders are stopped.  The next justified single
+representation addition is the recorder's bounded current-root four-frame
+observed AABB/laser primitive set, paired with the fixed GRU-16 history and an
+exact object-ablated comparator.  This remains observed-hazard representation,
+not a future-birth envelope; value learning remains blocked.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It
@@ -2520,7 +2551,12 @@ therefore admits one fixed portable-history development experiment; value
 learning remains later.  L2p freezes a 16-root unpadded causal prefix with
 flat/GRU temporal controls, exact history/current action centering, and the same
 factual h12 target.  It is development-only and cannot admit Wine or value
-learning without a joint temporal/action gate followed by fresh episodes.
+learning without a joint temporal/action gate followed by fresh episodes.  L2p
+then retained nearly all rows and found aggregate GRU-16 temporal/action signal,
+but only three of six favorable episodes; its gain occurred exclusively after
+the intention ended and reversed while retained.  The formal decision is reject.
+The next bounded comparison adds current observed primitives to that fixed
+history with an object-ablated control; value learning remains later.
 No learned policy has run online, exact-prefix branching is not established,
 and this checkpoint makes no policy-improvement, NMNB, or transfer claim.
 

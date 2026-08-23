@@ -183,7 +183,13 @@ portable physical/action-relative features used at L2o current roots. It never
 contains the later h12 outcome, lifecycle/override offset, propensity,
 assignment metadata, or privileged source fact. Fixed flat and bounded GRU
 encoders may compare this history with same-row current-only controls offline;
-they do not alter the recorder or observed shield.
+they do not alter the recorder or observed shield. L2p completed with aggregate
+GRU-16 temporal/action gains and exact assignment alignment but only three of
+six favorable episode directions. Gains occurred in all six action-ended
+strata and reversed in every action-retained stratum. No history candidate was
+selected. This blocks value learning and admits only a separately frozen
+bounded observed-primitive representation comparison, not more scalar-history
+sweeps.
 
 It may not add prior outcome, propensity, lifecycle label, absolute frame,
 source identity, raw engine fields, or future fact, and it never widens the

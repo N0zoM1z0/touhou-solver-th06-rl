@@ -316,7 +316,18 @@ Current checkpoint:
     `p<=0.10`, and the prior calibration/boundedness gates. The already viewed
     six episodes remain development-only. A pass can freeze one candidate for
     fresh confirmation; failure blocks value learning and does not authorize a
-    post-hoc history-length sweep.
+    post-hoc history-length sweep. L2p completed at commit
+    `40324444598102bd2f6b9b17c170838e37767a86` with zero joint passes. GRU-16
+    was the closest: temporal/action point deltas were `-3.79e-5`/`-1.49e-5`
+    and exact assignment `p=0.01999`, but each comparison favored history in
+    only 3/6 episodes. Its gain was `-2.80e-4` on action-ended rows in all six
+    episodes and reversed to `+5.28e-5` on action-retained rows in 0/6. The
+    flat encoder saturated 21.33% and was temporally worse in 0/6; both GRU-32
+    candidates also failed. The immutable decision is
+    `fixed-history-centered-family-failed-no-value-learning`. More scalar-
+    history/seed/loss sweeps are stopped. The next justified representation
+    addition is the bounded current-root observed-primitive set paired with the
+    fixed GRU-16 history and exact object-ablated controls.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has

@@ -20,7 +20,7 @@ algorithm, objective, and collection mechanism an explicit admission gate.
 Speculative candidates are not active implementation merely because they are
 listed in the paper.
 
-L2o's finite bounded action-centered h12 family completed without a joint
-action-evidence pass. The active open experiment is L2p: a fixed 16-root
-portable causal-history development family over the immutable L2m corpus;
+L2o's bounded current-root family and L2p's fixed scalar-history family both
+completed without an episode-stable joint action-evidence pass. The active open
+boundary is a bounded observed-primitive addition to the fixed GRU-16 history;
 online inference and value learning remain blocked.
