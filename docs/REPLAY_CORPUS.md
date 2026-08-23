@@ -1,0 +1,131 @@
+# Expert replay acquisition and Wine verification
+
+This document makes the external expert-replay workflow reproducible after a
+clone or machine migration. Replay bytes and recorded corpora remain ignored;
+the repo tracks their sources, metadata, hashes, downloader, validation logic,
+and original-Wine admission procedure.
+
+## Data role
+
+A public `.rpy` is a third-party input program plus an external claim. It is
+not a trajectory, reward, NMNB result, or trusted label for this project until
+original Japanese TH06 1.02h under Wine plays it to completion and the passive
+recorder verifies the resulting physical facts.
+
+An admitted replay episode may support recurrent behavior cloning, route-memory
+priors, event prediction, and no-hit occupancy. It has no randomized behavior
+propensity and cannot provide alternate-action outcomes, OPE, or value-learning
+targets. Replay playback is not DAgger because no expert is queried on
+learner-induced states.
+
+## Where the files come from
+
+The initial finite source set comes from the public
+[Silent Selene TH06 scoreboard](https://www.silentselene.net/replays/th06) and
+its public newline-JSON index:
+
+```text
+https://www.silentselene.net/replays/th06/json
+```
+
+`config/th06_expert_replays.json` records twelve full-game Lunatic files across
+at least six players and all four shot types. Each public comment explicitly
+claims LNN/LNNFS or no-miss/no-bomb completion. The tracked row contains:
+
+- provider replay ID, page URL, and direct HTTPS download URL;
+- player, shot type, score, upload date, and the public claim;
+- exact byte count and SHA-256 fixed on 2026-08-23;
+- expected `T6RP`, retail version `0x0102`, shot-type, Lunatic, checksum, and
+  six-stage header properties.
+
+The manifest says `external-claim-only-until-original-wine-verification` on
+purpose. Website comments are discovery metadata, not scientific authority.
+
+## Download or rebuild after migration
+
+From the repository root:
+
+```bash
+.venv/bin/python scripts/fetch_th06_replays.py
+```
+
+The default ignored destination is:
+
+```text
+reference/replays/th06/silentselene/<provider-id>.rpy
+```
+
+Verify an existing local reconstruction without network writes:
+
+```bash
+.venv/bin/python scripts/fetch_th06_replays.py --verify-only
+```
+
+Fetch or verify a finite subset:
+
+```bash
+.venv/bin/python scripts/fetch_th06_replays.py \
+  --source-id silentselene-th06-62089 \
+  --source-id silentselene-th06-75508
+```
+
+The fetcher downloads atomically, refuses non-HTTPS URLs, checks the tracked
+byte count and SHA-256, deobfuscates only enough to validate the original TH06
+container checksum and header, and rejects a non-Lunatic or non-six-stage
+file. It deliberately does not turn embedded replay inputs into learner rows.
+
+If a provider changes bytes at the same URL, verification fails. Investigate
+and add a new manifest identity; never update a digest silently.
+
+## How original TH06 sees a replay
+
+TH06 reads numbered replay slots from its game directory:
+
+```text
+<game-dir>/replay/th6_01.rpy
+...
+<game-dir>/replay/th6_15.rpy
+```
+
+The automated passive runner owns one declared slot for the duration of a
+trial, backs up any prior file into the ignored run artifact, copies the
+hash-verified source into that slot, launches the Windows game detached from a
+PTY, selects `Replay` and Stage 1 using menu-only control, records battle facts
+without publishing movement, then restores the exact prior slot during
+cleanup. Never leave an unknown replay overwriting a user's slot.
+
+Until that runner reports an admitted artifact, manual playback is diagnostic
+only. To inspect manually, copy one verified local file to an unused numbered
+slot, start original TH06 1.02h under the ordinary Wine setup, choose Replay,
+choose that slot, and choose Stage 1. Do not use thprac, REA, translated/static
+patches, headless execution, or a modified executable to create evidence.
+
+## Original-Wine admission gate
+
+For each replay digest, the passive runner must establish:
+
+1. exact original executable and adapter provenance;
+2. source manifest identity and pre/post replay-file SHA-256;
+3. in-game replay mode and Stage 1 start;
+4. witnessed replay input from TH06, with no controller battle publication;
+5. complete six-stage lifecycle and natural replay terminal;
+6. zero physical HIT and zero Bomb in captured facts;
+7. no capture, storage, action-authority, or cleanup failure;
+8. exact restoration of the replay slot and release of all menu input;
+9. a second playback with the same factual/action digest before training use.
+
+A desync, HIT, Bomb, version rejection, missing stage, manual intervention, or
+infra failure rejects that playback. It does not justify editing the trajectory
+or relabelling the public claim.
+
+## Corpus grouping and splits
+
+The raw playback episode records replay source ID and digest as provenance, not
+as actor input. Derived expert splits group by complete replay digest and
+player; evaluation should also hold out shot type or report it explicitly when
+testing transfer. Embedded RNG may be retained for forensic grouping but is
+never an actor feature.
+
+One replay can demonstrate a route at one embedded RNG realization. It cannot
+measure natural-RNG NMNB probability. Multiple players, routes, shot types, and
+replay seeds are required to distinguish imitation from memorization.

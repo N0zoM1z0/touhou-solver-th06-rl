@@ -1,8 +1,8 @@
 # Online/offline safety contract
 
 This document owns component authority and safety invariants. It is not an
-experiment ledger; completed results and historical rationale live in
-`paper/main.tex`.
+experiment ledger. Current questions live in `RESEARCH_PROGRAM.md`; concise
+historical conclusions live in `HISTORICAL_EVIDENCE.md`.
 
 ## Claim boundary
 
@@ -96,26 +96,35 @@ and terminal value zero at the complete physical episode terminal.
 Splits and uncertainty statements use complete physical episodes. Adjacent
 frames from one episode never cross train/development/test boundaries.
 
+An external replay is an input program, not a trajectory authority. Only its
+passive playback in original Japanese TH06 1.02h under Wine may create an
+expert episode. Replay provenance is audit metadata and a forbidden actor
+input. The controller publishes no battle movement during replay playback.
+
 ## Current learner authority
 
 The immutable h12 corpus has broad randomized action support and a learnable
-state-danger signal. Fixed history and a bounded current-root observed-object
-set improve factual risk representation. L2q-v2 completed with zero joint
-passes, however: its action gain was not stable by complete episode and
-reversed on rows where the assigned action remained executed.
+state-danger signal. Its 221 positives all follow a control dead end before the
+last offset, while rows without dead end contain no positive. Fixed history and
+a bounded current-root observed-object set improve factual risk representation,
+but no model established stable centered action increment by complete episode.
+
+The h12 treatment is the randomized intention plus its fixed executor.
+Action-end, override, and dead end are post-assignment mediators. Results on the
+action-retained stratum remain diagnostics and are not a causal admission veto.
 
 Consequently:
 
 - no learned candidate is frozen for fresh confirmation;
 - no exporter, Wine shadow/canary, or gameplay claim is admitted;
 - value learning, including IQL and CQL, is blocked before fit;
-- more generic history/object/model sweeps are not authorized;
+- more generic h12 history/object/model sweeps are not authorized;
 - the next unstarted boundary is one preregistered factual temporal-target
   factorization, using realized lifecycle only as training labels.
 
 This result does not weaken recorder, shield, corpus, or objective contracts.
-It also does not prove that no useful action value exists; it bounds what the
-current h12 target and representation established.
+It also does not prove that learning or useful action value failed; no learned
+policy has yet run online. It bounds the current h12 target and action unit.
 
 ## Admission and promotion
 

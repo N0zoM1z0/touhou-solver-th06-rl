@@ -1,0 +1,238 @@
+# Research program and decision record
+
+This document owns the current problem definition, research questions, and
+algorithm decisions. `AGENTS.md` and `ONLINE_OFFLINE_SAFETY_CONTRACT.md` remain
+the higher authorities for environment and safety. Historical experiment
+evidence is indexed in `HISTORICAL_EVIDENCE.md`; it does not define the next
+experiment by inertia.
+
+## Corrected problem definition
+
+The project is not primarily a short-horizon collision classifier. It is a
+partially observed, long-horizon control problem in which a policy must use
+portable physical history to infer enough latent pattern phase to complete a
+natural-RNG TH06 Lunatic route without a physical HIT or Bomb.
+
+The online system remains capture-complete, not prediction-complete:
+
+- original Japanese TH06 1.02h under Wine is the only gameplay authority;
+- the recorder owns coherent physical facts and input provenance;
+- the shield rejects paths intersecting already-instantiated hazards only;
+- learned prediction ranks or removes shield-admissible actions and never
+  widens the shield certificate;
+- source, ECL, stage, boss, spell, RNG, address, and run identity remain
+  forbidden actor inputs.
+
+The useful system foundation is retained. The rejected research assumption is
+that a twelve-root fixed-direction HIT proxy must first yield an
+episode-stable action score and then naturally lead to offline value learning.
+
+## Goal hierarchy
+
+Let `C` be the physical HIT count on one complete infrastructure-valid,
+zero-Bomb route.
+
+1. **Validity:** original Wine, coherent capture and action delivery, complete
+   declared route, zero Bomb, and infrastructure failures reported separately.
+2. **Engineering milestone:** produce at least one independently verified
+   `C = 0` route. One success demonstrates existence, not a probability.
+3. **Scientific goal:** estimate `P(C = 0)` on fresh, predeclared natural-RNG
+   complete routes with episode-level uncertainty.
+4. **Development surrogate:** reduce `E[C]` on complete routes. This supports
+   only an expected-HIT claim. The inequality `P(C >= 1) <= E[C]` is vacuous at
+   the current high-HIT baseline, so HIT reduction is not evidence of improved
+   NMNB probability by itself.
+5. **Diagnostics:** pre-first-HIT survival, control-dead-end timing, factual
+   event prediction, calibration, and phase-stratified performance. These do
+   not replace the task metric or create shaped reward.
+
+Clearance, score, graze, power, damage, items, route progress, and source
+identity are not task reward. Portable physical quantities may be observations
+or factual auxiliary labels.
+
+## Causal action question
+
+The h12 collector did not assign a primitive one-frame action. At an accepted
+root it randomized an intention inside the observed-shield set, attempted to
+hold it, and then allowed the fixed executor to terminate or override it when
+the observed set changed. The treatment is therefore the complete dynamic
+intention regime.
+
+```text
+causal physical history + randomized intention
+                    |
+                    v
+       intended execution ends / override
+                    |
+                    v
+            control dead end
+                    |
+                    v
+               physical HIT
+```
+
+The primary estimand is the intention-to-treat marginal outcome under that
+executor, including paths mediated by action end, override, and dead end.
+Conditioning on `action retained through outcome` conditions on a
+post-treatment variable and is diagnostic only. It must not be used as a
+causal admission veto.
+
+Known assignment probabilities allow factual average intention effects to be
+studied without a counterfactual simulator. Exact-prefix branching could lower
+variance only after an independent Wine digest gate; it is not required for
+identification and is not currently available.
+
+## What the current h12 corpus actually supports
+
+Across the frozen train and viewed development episodes there are 38,588
+accepted h12 rows and 221 HIT positives. All 221 positives have a recorded
+control dead end before the last offset. None of the 38,323 rows without a
+dead end is positive. Forty-four dead ends first observed at the final offset
+are labelled no-HIT inside the fixed window and provide no downstream evidence
+beyond that horizon.
+
+Consequently the present target is, on this corpus, almost exactly a timing
+label for entry into a future control dead end. Prior models established useful
+state-danger representation but did not establish an episode-stable relative
+action effect. This is a target/action-unit boundary, not evidence that all
+learning or all action value has failed.
+
+The six repeatedly viewed development episodes are not confirmation evidence.
+Rows within an episode are correlated; uncertainty and sample-size planning
+operate on complete episodes.
+
+## Active research questions
+
+### RQ1: Can factual temporal mediation improve the marginal action outcome?
+
+On the existing immutable corpus, does a frozen bounded model with auxiliary
+action-end, control-dead-end, and fixed-offset HIT hazards improve both:
+
+- marginal h12 HIT proper score over an otherwise identical primary-only
+  model; and
+- episode-stable centered action increment over an action-ablated state model?
+
+Future mediator values are labels only. Auxiliary-head accuracy alone is not a
+pass. This is the only active learner experiment until it resolves.
+
+### RQ2: Is expert control predictable from portable factual history?
+
+After RQ1 resolves, replay verified in original Wine supplies a distinct
+supervised baseline. The question is whether a recurrent physical-event model
+can predict expert actions across complete replay, player, shot-type, and RNG
+groups. Replay is demonstration data, not randomized action-effect evidence.
+
+### RQ3: What portable history is needed to infer latent pattern phase?
+
+Candidate history is derived from witnessed physical events: stable-slot
+birth/death/age, motion changes, laser activation, enemy motion, items,
+resources, damage, HITs, inputs, overrides, and shield-set changes. Stage,
+spell, ECL, RNG, absolute frame, and source identity remain unavailable to the
+actor. Stage or spell may be used only for offline stratification and error
+analysis.
+
+### RQ4: Is the action abstraction aligned with the control problem?
+
+If fixed-direction intentions expose termination signal but no useful marginal
+action effect, the next preregistered unit is a small generic closed-loop
+option: relative waypoint or velocity, focus schedule, bounded duration, and
+termination on observable physical events or shield revalidation. It must not
+contain a named stage, boss, spell, coordinate route, or counterexample rule.
+
+### RQ5: Does a frozen policy improve complete original-Wine routes?
+
+Only after supervised learnability, wholly fresh confirmation, immutable
+export parity, and a real-time control gate may a learned candidate enter a
+Wine shadow/canary. Final claims come only from normal-speed, complete serial
+routes.
+
+## Data views
+
+Raw facts are never deleted or relabelled. Derived products must declare one of
+these views:
+
+- **complete-hit-cost:** every physical HIT through the declared augmented
+  complete-route collection protocol;
+- **pre-first-HIT:** survival and no-hit occupancy diagnostics;
+- **unpatched-equivalent:** roots before the original life-exhaustion branch
+  would terminate the run;
+- **patched-tail:** roots after the life-continuation patch has changed that
+  branch; valid for recovery and complete-cost accounting, but not described
+  as unmodified-game occupancy;
+- **expert-replay:** original-Wine playback facts whose replay identity,
+  completion, HIT count, Bomb count, version, and digest have been verified.
+
+The same immutable episode may produce several views. View identity is part of
+the derived schema and cannot be inferred inside a learner.
+
+## Decision ledger
+
+### Retain
+
+- coherent paused-root Wine recorder and exact-PID input publication;
+- dense algorithm-independent physical facts and immutable linkage;
+- observed-hazard shield with its deliberately narrow certificate;
+- known behavior probabilities and randomized-intention provenance;
+- whole-episode splits, preregistration, fresh confirmation, and immutable
+  export parity.
+
+### Retire as active routes
+
+- generic h12 encoder, width, seed, loss, calibration, and token-cap sweeps;
+- treating the action-retained stratum as a causal gate;
+- treating expected-HIT reduction as an NMNB-probability claim;
+- treating Practice Stage 4 occupancy as the complete-route distribution;
+- the automatic sequence `h12 classifier -> IQL -> CQL`;
+- parallel Wine collection until a new unchanged-criterion differential gate
+  passes.
+
+### Reject under this project
+
+- headless/source reconstruction as teacher, branch generator, trajectory
+  source, reward authority, or final evaluator;
+- ECL prediction, future-birth envelopes, or stage/spell route tables in the
+  online shield;
+- hard-coded stage, boss, spell, frame, RNG, coordinate, or counterexample
+  gameplay logic;
+- fabricated alternate-action successors;
+- Bomb use or first-HIT termination in training, canary, or promotion data.
+
+### Defer behind evidence
+
+- IQL, CQL, survival critics, ensembles, OPE, active collection, learned
+  future-event models, MPC, DAgger-style expert queries, and exact-prefix
+  branching;
+- online hierarchy beyond a finite generic option set;
+- TH08 transfer until the TH06 protocol has a validated policy interface.
+
+## Development and confirmation discipline
+
+Broad but finite development is permitted only inside a committed experiment
+family. It uses frozen Wine development data and reports episode-level paired
+results. A family ends with a decision, not an optimizer sweep.
+
+Promotion uses a separately frozen specification and wholly fresh complete
+episodes. Sample size is chosen by preregistered episode-cluster simulation,
+not by counting correlated rows. Already viewed episodes never become fresh by
+renaming a split.
+
+## Current sequence and stop rules
+
+1. Freeze and run exactly one temporal mediator-factorization family on the
+   existing h12 corpus.
+2. If it finds only state danger, retire h12 action ranking completely.
+3. If it finds stable action increment, freeze the exact candidate and collect
+   a power-sized fresh serial confirmation set before export.
+4. After the temporal decision, build and verify the original-Wine expert
+   replay corpus and run recurrent behavior cloning as the next broad
+   learnability test.
+5. Reformulate the action unit as generic closed-loop options only if the
+   temporal/expert evidence isolates an action-horizon mismatch.
+6. Admit future-event prediction only after held-out factual event prediction;
+   predictions remain policy scores and never safety certificates.
+7. Admit value learning only after representation, action unit, support, and
+   fresh confirmation are adequate for its stated estimand.
+
+This file is revised when the problem definition changes. Numeric experiment
+narration belongs in immutable results and the concise historical index, not
+in the active research program.

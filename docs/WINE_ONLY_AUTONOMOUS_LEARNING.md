@@ -1,122 +1,95 @@
-# Wine-only learning loop
+# Wine-only learner admission
 
-This document defines the active learner admission ladder. The full experiment
-history and numeric evidence live in `paper/main.tex`; safety and ownership live
-in `ONLINE_OFFLINE_SAFETY_CONTRACT.md`.
+This document owns the promotion mechanics. The research questions and
+algorithm choices are in `RESEARCH_PROGRAM.md`; historical outcomes are in
+`HISTORICAL_EVIDENCE.md`.
 
-## Three-part loop
-
-```text
-original Wine facts -> immutable causal offline fit -> immutable Wine evaluation
-```
-
-1. Original Japanese TH06 1.02h under Wine creates every factual transition,
-   exploration outcome, HIT cost, and gameplay result.
-2. Offline code derives versioned causal views and fits one preregistered
-   hypothesis at a time. It never invents an unexecuted successor.
-3. Only a fully admitted immutable scorer may rank the observed-shield set in
-   Wine. Online code never updates weights.
-
-HIT does not stop a run. Bomb is forbidden. Humans do not patch stages,
-patterns, coordinates, or individual counterexamples.
-
-## Objective and causal unit
-
-For each complete infrastructure-valid zero-Bomb episode,
+## Evidence loop
 
 ```text
-C = sum_t physical_HIT_t
+original-Wine facts -> immutable causal view -> finite offline hypothesis
+                    -> fresh confirmation -> immutable export
+                    -> original-Wine evaluation
 ```
 
-The scientific goal is complete-route NMNB probability `P(C = 0)`. The first
-optimization claim is expected undiscounted HIT count `E[C]`, `gamma = 1`, with
-terminal value zero only at the physical episode terminal. Clearance, graze,
-score, power, rank, route progress, stage, spell, ECL, RNG, and source identity
-are not reward.
+Original Japanese TH06 1.02h under Wine creates every trajectory, cost,
+exploration outcome, replay-demonstration trajectory, canary result, and final
+evaluation. Offline code never invents an unexecuted successor.
 
-The raw factual unit is a linked recorder root. The learner's action unit is an
-actual policy invocation/intention with its factual successor window. Every
-row preserves proposed, assigned, published, commanded, and witnessed action
-identity, complete behavior probabilities, elapsed frames, lifecycle, HIT cost,
-and exclusions. Alternative actions may be scored from the same root but do
-not receive fabricated successors or labels.
+HIT does not stop collection. Bomb is forbidden. Menu/replay navigation is
+separate from battle control.
 
-## Current admission state
+## Required experiment freeze
 
-| Rung | State | Consequence |
-|---|---|---|
-| L0 causal data audit | Passed | Raw linkage, action/propensity identity, exclusions, and complete-episode HIT conservation are trusted. |
-| L1 behavior cloning | Completed negative | Useful plumbing/representation control; no collector BC was promoted. |
-| L2 factual state risk | Passed | Current portable facts, history, and observed objects predict physical HIT risk. |
-| L2 relative action risk | Not established | L2q-v2 had zero joint passes and action-retained loss reversal. |
-| Fresh model confirmation | Blocked | No frozen candidate may use the already viewed development episodes as confirmation. |
-| L3 value learning | Blocked before fit | IQL/CQL are not active merely because implementations or references exist. |
-| Export and Wine policy evaluation | Blocked | No learned model is authorized online. |
+Before fitting, commit:
 
-The active corpus remains immutable and reusable. No current evidence requires
-recollection to test the next hypothesis.
+- the corpus inventory and complete-episode split;
+- the causal intervention or demonstration unit;
+- feature, target, mediator, censoring, and derived-view schemas;
+- a finite candidate family, seeds, stopping rule, and exact comparators;
+- episode-level acceptance statistics and artifact identities;
+- the claim that a pass would support and the actions it still would not
+  authorize.
 
-## What L2q established
+Already inspected episodes are development data forever. Promotion sample size
+is planned at the complete-episode cluster level.
 
-The bounded h12 history/object family separated state danger from mean-zero
-relative action deviation. All three candidates improved over the exact
-object-ablated history control and passed calibration, boundedness, centering,
-and assignment-alignment checks. None improved over object-state-only in enough
-complete episodes.
+## Active temporal gate
 
-Most positive rows occur after action-end/control-dead-end mediation. On the
-action-retained stratum every L2q candidate was worse. Uncentered models were
-better because their nominal action branch could also enrich the state score;
-that gain is not identified action value.
+The current h12 treatment is the randomized intention plus its fixed
+hold/revalidate/fallback executor. The primary estimand is its marginal
+intention-to-treat HIT outcome.
 
-Therefore the current failure is not “objects contain no signal” and not an
-authorization for a larger generic network. It is a temporal credit/target
-boundary.
+The finite family must share one frozen bounded history/object encoder and
+compare:
 
-## Next experiment contract — not yet preregistered
+1. marginal HIT prediction only;
+2. marginal HIT prediction plus factual action-end, dead-end, and offset-HIT
+   auxiliary hazards;
+3. an action-ablated state-only control.
 
-If research resumes, the next experiment should make one change: factor the
-factual h12 outcome into bounded discrete-time auxiliary hazards while keeping
-the deployable output marginal physical HIT risk.
+Realized mediators remain label arrays unavailable at inference. Final-offset
+events are handled as fixed-horizon censoring, not evidence of lifetime safety.
+The action-retained stratum is diagnostic only.
 
-Permitted factual training targets:
+A pass requires both a better marginal proper score than the primary-only
+model and episode-stable centered action increment over state-only. A pass
+freezes one exact candidate for wholly fresh confirmation; it does not directly
+authorize value learning or Wine control. A failure ends h12 action ranking.
 
-- chosen-intention action-end or first non-intended execution offset;
-- observed control-dead-end/override offset;
-- physical HIT at each fixed offset within the h12 window.
+## Expert replay gate
 
-Required controls:
+External replay files are input programs, not authoritative trajectories.
+Only passive playback in the original Wine environment creates an admitted
+expert episode. Each replay must pass download digest, format header, game
+version, full-route completion, zero-HIT, zero-Bomb, capture integrity, and
+repeated-playback digest checks declared in `REPLAY_CORPUS.md`.
 
-- an identical primary-HIT-only model;
-- an action-ablated state-danger model;
-- the current best bounded history/object representation or an explicitly
-  frozen smaller comparator;
-- complete-episode development directions and an exact assignment test.
+Expert replay may support behavior cloning, sequence modelling, route-memory
+priors, and no-hit occupancy. It has no randomized propensity, cannot label
+unexecuted alternatives, and cannot by itself support OPE or value-learning
+claims. Splits group complete replays by player, replay digest, shot type, and
+embedded RNG identity where available.
 
-Realized future mediator values are labels only. They may not be provided to
-the actor at inference, used as reward shaping, or used to widen the shield.
-Only the factual chosen action receives outcome labels. The experiment must
-predeclare whether auxiliary heads improve the marginal chosen-action HIT
-probability and episode-stable action increment; auxiliary accuracy alone is
-not a pass.
+## Promotion order
 
-A pass freezes one complete model for new complete-episode confirmation. A
-failure returns to causal target design. Neither outcome directly admits IQL,
-Wine, or new collection.
+1. supervised learnability on frozen development episodes;
+2. wholly fresh complete-episode confirmation of one frozen specification;
+3. immutable export, preprocessing parity, and bounded latency;
+4. completed-root real-time input-delivery differential at normal speed;
+5. limited original-Wine shadow/canary with zero Bomb and passing infra;
+6. predeclared complete serial routes reporting HIT, NMNB, Bomb, latency, and
+   infrastructure failure separately.
 
-## Later rungs
+Offline metrics never replace original-Wine evaluation. A state-danger model
+without relative action evidence remains a diagnostic model.
 
-One offline expected-HIT value learner becomes admissible only after a portable
-representation/action gate passes wholly fresh confirmation. IQL is the first
-candidate; CQL is admitted only after measured unsupported-action
-overestimation, not as a parallel sweep.
+## Deferred methods
 
-Survival/distributional objectives, ensembles, OPE, adaptive collection,
-learned future-birth models, MPC, and exact-prefix branching each require their
-own measured failure and preregistration. Predictions remain scores, never
-online safety certificates.
+Value learning, conservative critics, survival objectives, ensembles, OPE,
+active collection, learned future-event models, MPC, DAgger-style queries, and
+exact-prefix branching require a new research question and prerequisite
+evidence. Their presence in literature or Git history is not admission.
 
-Final policy evidence is predeclared normal-speed, non-suspending, complete
-serial original-Wine routes. Report HIT count, NMNB completion rate, Bomb,
-latency, and infrastructure failure separately. Offline metrics cannot replace
-this evaluation.
+Predicted future events may later score shield-admissible actions. They never
+become online safety certificates and never widen the observed-shield set.

@@ -20,5 +20,8 @@ result ledgers remain in their declared ignored artifact locations.
 Work logs are navigation and operational context, not scientific authority.
 `analysis.md`, when present, is a local convenience summary under the same
 ignored directory; it does not become a tracked result. Claims must be recorded
-in `paper/main.tex` and cite immutable corpus, audit, model, and result hashes.
-The complete directory is intentionally ignored and must not be force-added.
+in immutable result artifacts and summarized in `HISTORICAL_EVIDENCE.md`.
+Changes to the problem definition, estimand, or research sequence belong in
+`RESEARCH_PROGRAM.md`; `paper/main.tex` synthesizes those questions rather than
+duplicating the operational log. The complete directory is intentionally
+ignored and must not be force-added.

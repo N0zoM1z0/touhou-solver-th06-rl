@@ -1,12 +1,13 @@
 # Original-retail Wine validation
 
 This path runs the original Japanese TH06 1.02h executable under Wine. Wine is
-the project's only gameplay, learning, and evaluation environment. Fixed RNG,
-isolated parallel workers, and offline replay remain diagnostic/training
-strata. The corpus path pauses the exact process at coherent decision roots; it
-does not accelerate game time and preserves retail per-update semantics, but it
-is slower than 60 Hz in wall time. Final policy comparison requires sequential,
-non-suspending, real-time complete original-retail Wine Stages.
+the project's only gameplay, learning, and evaluation environment. Fixed RNG
+and offline replay remain diagnostic/training strata; parallel collection is
+disabled. The corpus path pauses the exact process at coherent decision roots.
+It does not accelerate game time and preserves retail per-update semantics,
+though it is slower than 60 Hz in wall time. Final policy comparison requires
+sequential, normal-speed complete routes plus an end-to-end latency and input
+parity gate that preserves the coherent paused-root contract.
 
 ## Fixed inputs
 
@@ -48,7 +49,11 @@ checkout may live anywhere and is read-only; setup can attest it with
   Supervisor state.
 - `src/Player.cpp` contains the original death, respawn, life decrement, and
   retry-menu behavior. The continuation patch changes only the life exhaustion
-  branch; the original collision and HIT transition remain observable.
+  branch; the original collision and HIT transition remain observable. Roots
+  before that branch are unpatched-equivalent. Roots after it are the explicit
+  `patched-tail` view: valid for recovery and complete-HIT accounting, but not
+  described as unmodified-game occupancy. A zero-HIT route never activates the
+  branch.
 
 `scripts/configure_wine_retail.py` changes only the source-defined color-mode
 and windowed configuration bytes. The GDB startup helper verifies the exact
