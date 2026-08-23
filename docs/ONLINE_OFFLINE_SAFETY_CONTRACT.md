@@ -191,6 +191,19 @@ selected. This blocks value learning and admits only a separately frozen
 bounded observed-primitive representation comparison, not more scalar-history
 sweeps.
 
+L2q freezes that comparison without changing capture or the online shield. It
+uses only the factual group-start root's recorder-provided four-frame
+projections of already-instantiated AABBs and lasers, expressed relative to the
+player. A 48-token cap is accepted only with zero truncation in both immutable
+splits. One action-independent permutation-invariant encoder is paired with
+the fixed L2p GRU-16 history; same-architecture object-ablated, state-only,
+current-only, and uncentered controls isolate object, action, temporal, and
+centering effects. Only the executed randomized action receives the h12 HIT
+label. Other current admissible actions provide same-root portable features
+for centering and exact reassignment, never successors or outcomes. A
+development pass may freeze one specification for fresh complete episodes; it
+does not admit online inference or a value learner.
+
 It may not add prior outcome, propensity, lifecycle label, absolute frame,
 source identity, raw engine fields, or future fact, and it never widens the
 observed shield. One offline expected-HIT value method follows only after a

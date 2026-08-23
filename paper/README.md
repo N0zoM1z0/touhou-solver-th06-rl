@@ -21,6 +21,8 @@ Speculative candidates are not active implementation merely because they are
 listed in the paper.
 
 L2o's bounded current-root family and L2p's fixed scalar-history family both
-completed without an episode-stable joint action-evidence pass. The active open
-boundary is a bounded observed-primitive addition to the fixed GRU-16 history;
-online inference and value learning remain blocked.
+completed without an episode-stable joint action-evidence pass. L2q now freezes
+the active bounded observed-primitive addition to the fixed GRU-16 history,
+including exact object-, action-, history-, and centering-ablation controls.
+It is an offline development experiment only; online inference and value
+learning remain blocked.

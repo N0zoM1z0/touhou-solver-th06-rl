@@ -2246,6 +2246,62 @@ observed AABB/laser primitive set, paired with the fixed GRU-16 history and an
 exact object-ablated comparator.  This remains observed-hazard representation,
 not a future-birth envelope; value learning remains blocked.
 
+L2q preregisters that comparison in
+\path{experiments/l2q-history-object-centered-hazard-v1.json}.  It retains the
+same h12 factual chosen-action label, complete-episode split, 16-root unpadded
+GRU-16 history, train-only scalar normalization, Bernoulli log score, and exact
+centering rule.  The only new learner input is the current group-start root's
+recorder-provided four-frame projection of already-instantiated AABBs and
+lasers.  Each 13-field token identifies AABB versus laser, projection offset,
+player-relative location, and bounded shape or orientation fields.  The
+representation is therefore denser than scalar counts but still contains no
+future birth, object correspondence, source identity, or alternate successor.
+The 48-token cap must truncate zero rows in both immutable splits.
+
+One action-independent shared two-layer ReLU MLP encodes each token.  Masked
+mean, masked maximum, and normalized log count form a permutation-invariant
+current-object context.  This context and the GRU history enter state and
+action heads, after which the action head is centered over the exact recorded
+admissible set:
+\[
+ \hat p(HIT_{12}\mid s,h,O,a)=\sigma\!\left(
+ v(h,O,s)+u(h,O,s,a)-\frac{1}{|A(s)|}\sum_{a'\in A(s)}u(h,O,s,a')
+ \right).
+\]
+Only the factual randomized action is evaluated against a physical-HIT label;
+the sum supplies same-root scores, not counterfactual outcomes.
+
+The finite family uses object widths 16 and 32, with one additional seed at
+width 32, fixed 32-wide heads, 40 epochs, and at most 20,000 parameters.  For
+each candidate, shared initialization and minibatch order pair five variants:
+history--object centered, the identical architecture with object context
+zeroed, history--object state-only, current-object centered with history
+zeroed, and history--object uncentered.  This single family consequently
+measures object increment, randomized-action increment, temporal increment,
+and the effect of centering without a post-hoc architecture sweep.
+
+Selection requires history--object centered Brier to improve over both the
+object-ablated history model and history--object state-only, with at least four
+of six complete development episodes favorable for each.  Exact within-root
+assignment randomization must give $p\leq0.10$; calibration-in-the-large,
+expected calibration error, saturation, and numerical centering retain L2o's
+limits.  Temporal and uncentered comparisons are diagnostic rather than gates.
+The already inspected six episodes remain unblinded development: a joint pass
+only freezes one full specification for separately preregistered fresh
+complete episodes.
+
+Before freezing L2q, a held-out synthetic recoverability test made the object
+token the sole carrier of a phase that interacted with action direction; the
+centered object model recovered it while scalar history and object-state-only
+could not.  A read-only original-Wine episode loader probe then retained
+2,095/2,150 history-ready rows and 15 positives in a
+$2,095\times48\times13$ tensor, observed at most 38 tokens, and truncated none.
+These are implementation and alignment checks, not TH06 development evidence.
+If the frozen real family fails, arbitrary token caps, pooling rules, histories,
+or encoders remain blocked; the next experiment must instead state one factual
+target or mediator hypothesis motivated by lifecycle and HIT timing.  L2q does
+not run Wine and cannot admit value learning by itself.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It

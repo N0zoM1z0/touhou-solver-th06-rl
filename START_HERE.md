@@ -328,6 +328,26 @@ Current checkpoint:
     history/seed/loss sweeps are stopped. The next justified representation
     addition is the bounded current-root observed-primitive set paired with the
     fixed GRU-16 history and exact object-ablated controls.
+28. run the finite L2q representation family frozen in
+    `experiments/l2q-history-object-centered-hazard-v1.json`. It retains L2p's
+    exact unpadded 16-root GRU-16 history and factual h12 label, then adds only
+    the current paused root's already-instantiated four-frame AABB/laser
+    projections. A shared ReLU token MLP followed by masked mean, max, and log-
+    count pooling produces one action-independent bounded context; each current
+    admissible action is then scored and exactly mean-centered. The 48-token
+    cap must truncate zero source facts. Three candidates test object widths 16
+    and 32 plus a second width-32 seed, all at most 20,000 parameters. Every
+    candidate shares initialization and minibatch order across history-object-
+    centered, object-ablated scalar-history, object-state-only, current-object,
+    and uncentered controls. Selection requires object gain and action gain in
+    at least 4/6 complete development episodes, exact assignment randomization
+    `p<=0.10`, and unchanged calibration, saturation, and centering limits.
+    Synthetic held-out recovery and one real-episode loader probe passed before
+    preregistration; they establish implementation sanity only. The six reused
+    episodes remain unblinded development. A pass can only freeze a candidate
+    for fresh confirmation. Failure stops generic representation sweeps and
+    points to a separately preregistered factual target/mediator test; neither
+    outcome admits Wine or value learning directly.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has
