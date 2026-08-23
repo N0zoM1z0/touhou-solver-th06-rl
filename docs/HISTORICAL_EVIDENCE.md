@@ -15,6 +15,7 @@ active roadmap.
 | Is relative action value established by h12 intentions? | L2m--L2q found broad randomized support but no episode-stable centered action increment. | No learned export or value learner is admitted. |
 | What does the h12 label represent on the frozen corpus? | All 221 positives follow control dead end before the last offset; rows without dead end have zero positives. | Test temporal mediation once, then stop or change the action question. |
 | Can temporal factorization rescue h12 action ranking? | L2r improved marginal state-danger Brier score, but relative-action uncertainty crossed zero and the frozen saturation bound failed. | Stop h12 action ranking; retain lifecycle targets only as diagnostics or auxiliaries. |
+| Is v16 replay capture repeatable at every raw root? | Two complete zero-HIT/Bomb runs passed coverage and action parity but differed at two time-stopped raw source/RNG roots. | Reject v16 learner admission; v17 omits unwitnessable inactive roots and requires a fresh portable-physical/action pair. |
 
 The exact current interpretation and next questions are owned by
 `RESEARCH_PROGRAM.md`. In particular, action-retained results remain useful

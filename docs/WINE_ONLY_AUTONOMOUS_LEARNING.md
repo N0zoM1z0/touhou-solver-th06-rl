@@ -62,8 +62,11 @@ authorize value learning or Wine control. A failure ends h12 action ranking.
 External replay files are input programs, not authoritative trajectories.
 Only passive playback in the original Wine environment creates an admitted
 expert episode. Each replay must pass download digest, format header, game
-version, full-route completion, zero-HIT, zero-Bomb, capture integrity, and
-repeated-playback digest checks declared in `REPLAY_CORPUS.md`.
+version, full-route completion, zero-HIT, zero-Bomb, capture integrity, and the
+fixed schema-v17 shared portable-physical/action playback differential declared
+in `REPLAY_CORPUS.md`. Time-stopped samples are explicit observation gaps; raw
+source/ECL/RNG equality is a forensic diagnostic, not an actor or admission
+field.
 
 Expert replay may support behavior cloning, sequence modelling, route-memory
 priors, and no-hit occupancy. It has no randomized propensity, cannot label

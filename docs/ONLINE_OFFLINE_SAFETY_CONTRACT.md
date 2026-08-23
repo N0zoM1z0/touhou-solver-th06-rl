@@ -119,8 +119,11 @@ Consequently:
 - no exporter, Wine shadow/canary, or gameplay claim is admitted;
 - value learning, including IQL and CQL, is blocked before fit;
 - more generic h12 history/object/model sweeps are not authorized;
-- the next unstarted boundary is one preregistered factual temporal-target
-  factorization, using realized lifecycle only as training labels.
+- the preregistered factual temporal-target factorization is complete and
+  rejected h12 action ranking after improving only state-danger prediction;
+- the active boundary is the preregistered fresh schema-v17 playback pair for
+  public expert replay `75505`. Cross-player collection and recurrent behavior
+  cloning remain blocked until its portable-physical/action gate passes.
 
 This result does not weaken recorder, shield, corpus, or objective contracts.
 It also does not prove that learning or useful action value failed; no learned

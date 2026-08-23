@@ -19,7 +19,8 @@ solution. It is not an experiment log. The canonical live decision record is
 The final h12 experiment, L2r, tested a factual temporal mediator
 factorization. It strengthened state-danger prediction but did not establish
 episode-stable relative action value and failed its frozen probability-bound
-gate. h12 action ranking is therefore retired. The active boundary is paired
-shared-root original-Wine verification of public expert replays under the v16
-input-phase witness, followed only on success by a preregistered
+gate. h12 action ranking is therefore retired. The first v16 replay pair found
+a time-stop completed-root defect, so it is failed development evidence.
+Schema v17 omits those inactive roots as explicit gaps and preregisters a fresh
+shared portable-physical/action pair, followed only on success by a
 complete-episode recurrent behavior-cloning baseline.

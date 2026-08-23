@@ -35,9 +35,12 @@ recorder captures physical facts. The resulting episode binds the replay
 source ID and digest as provenance.
 
 Replay admission additionally requires complete playback, zero HIT, zero Bomb,
-no controller battle publication, and repeated-playback digest agreement. The
-replay file, its embedded input stream, a website parser, or a video never
-substitutes for the captured Wine episode.
+no controller battle publication, and a second independently captured playback
+that passes the fixed shared portable-physical/action differential. Exact raw
+stream equality is not required: capture gaps remain gaps, while source/ECL/RNG
+differences are forensic diagnostics. The replay file, its embedded input
+stream, a website parser, or a video never substitutes for the captured Wine
+episode.
 
 ## Intervention units
 
@@ -51,8 +54,11 @@ HIT totals.
 A next-root input mask is a sampled fact, not by itself proof of physical
 execution. `executed_action` is retained only when contiguous player motion is
 float32-bit-exact under a witnessed input; lifecycle boundaries may match the
-prior mask, while paused or ambiguous links retain no executed action. Replay
-transition schema v14 predates this correction and is not learner authority.
+prior mask, while paused or ambiguous links retain no executed action. Passive
+replay schemas v14--v16 predate the current completed-root boundary and are not
+learner authority. Schema v17 omits time-stopped samples because the available
+clock cannot witness completion of those calcs; the next active root preserves
+the resulting observation gap without inventing an intermediate transition.
 
 The h12 exposure unit begins at randomized assignment step zero. Its treatment
 is the intended direction plus the fixed hold/revalidate/fallback executor.

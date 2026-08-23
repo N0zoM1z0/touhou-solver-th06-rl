@@ -10,7 +10,7 @@ Could two complete normal-speed playbacks of Silent Selene replay `75508` in
 original Japanese TH06 1.02h under Wine pass the committed v16 shared-root
 gate?
 
-The two independently admitted physical episodes were
+The two independently completed and audited physical episodes were
 `20260823T072604Z-339251000` and `20260823T080919Z-279199200`, both recorded at
 repository commit `9a1bfbcec053f9da14a7886ac3276509a4546de8`. Their ignored Wine report
 SHA-256 values are respectively
@@ -67,4 +67,3 @@ replay-action nondeterminism, a shield counterexample, or learner evidence.
   The viewed `75508` pair cannot confirm its own post-diagnostic replacement.
 - Keep recurrent BC, parallel replay collection, and richer learning blocked
   until the fresh pair passes without changing the criterion.
-

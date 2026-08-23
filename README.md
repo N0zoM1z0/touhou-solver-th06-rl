@@ -25,9 +25,11 @@ forbidden actor inputs.
   episode-stable relative action value. h12 action ranking is retired.
 - No learned policy has run online. Export, Wine canary, and value learning are
   blocked.
-- The active data boundary is reproducible acquisition and repeated
-  original-Wine verification of public expert NMNB replays. Recurrent behavior
-  cloning begins only after playback equivalence passes.
+- The first v16 replay pair is rejected development evidence: two
+  time-stopped raw roots had no valid completed-calc witness. The active
+  boundary is a preregistered fresh v17 pair of public expert replay `75505`,
+  using shared portable-physical and witnessed-action equality. Recurrent
+  behavior cloning begins only after that fixed gate passes.
 
 Read [START_HERE.md](START_HERE.md), then
 [docs/RESEARCH_PROGRAM.md](docs/RESEARCH_PROGRAM.md). Replay acquisition and

@@ -43,9 +43,11 @@ artifacts/wine-replay-<source-id>-<timestamp>/
 artifacts/replay-differential-<provider-id>.json
 ```
 
-Copy both independently admitted playback runs and their differential report.
-A lone fitted model or `.rpy` is insufficient because neither contains the
-captured physical facts and audit provenance.
+Copy both playback runs and their differential report together, whether the
+pair passed or failed. A lone fitted model or `.rpy` is insufficient because
+neither contains the captured physical facts, audit provenance, or the
+evidence needed to reproduce the paired decision. Record failed pairs as
+diagnostic measurements; do not call them admitted learner data.
 
 The stopped h12 line is no longer needed for active learning, but exact
 historical reproducibility additionally requires:
@@ -95,10 +97,14 @@ For each restored expert replay run, execute:
 ```
 
 Then rerun `scripts/compare_wine_replay_runs.py` on the two restored
-`report.json` files. If their recorded absolute corpus roots changed, pass
-`--left-run-dir` and `--right-run-dir` with the two restored run directories.
-Preserve the original report bytes: their SHA-256 values are inputs to the
-comparison result and provenance chain.
+`report.json` files. Current learner admission requires schema v17 and the v3
+portable-physical/action comparison; schema-v14 through v16 playback remains
+diagnostic and must be recaptured, not relabelled. If recorded absolute corpus
+roots changed, pass `--left-run-dir` and `--right-run-dir` with the two restored
+run directories. Preserve the original report bytes: their SHA-256 values are
+inputs to the comparison result and provenance chain. Raw snapshot mismatches
+are retained as forensic diagnostics and do not replace the positive portable
+physical projection.
 
 No restored corpus is admitted merely because its directory exists. Manifest
 shard hashes, episode linkage, passive-capture contract, HIT/Bomb conservation,

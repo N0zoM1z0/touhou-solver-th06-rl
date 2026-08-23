@@ -42,3 +42,26 @@ The v16/v2 criterion is now historical. It must not be weakened or
 retrospectively declared passing. Its replacement must first fix the
 time-stopped capture boundary, define physical equality positively rather than
 calling every forensic source field physical, and pass on a wholly fresh pair.
+
+## v17/v3 replacement gate (preregistered)
+
+The implementation is checkpointed at Git commit `86f72c0`; the comparator
+SHA-256 is
+`905be51d7ac7c297bb7aa84c378afe9215de0a8650f14828b56efb7c0a43ce4e`.
+Before inspecting any v17 complete result, the fresh confirmation source is
+fixed to `silentselene-th06-75505`, replay SHA-256
+`854e42a63fb203593235cca1082ce32ed8290b5eeeada167238b747dddfc4b6d`.
+
+Each run must independently pass current-schema audit, all-six-stage
+completion, zero HIT/Bomb/drop, exact input witness, active successor parity,
+and cleanup. Time-stopped roots are omitted and conserved as factual gaps. The
+pair must retain the existing 99% shared-root and 98% shared-action-change
+bounds, cover all six stages, and have zero mismatch in either the explicit
+`portable-instantiated-physical-observation-v1` projection or replay action
+witness.
+
+Raw snapshot equality is now a non-gating forensic diagnostic. It may expose
+RNG, ECL, source-record, address, or capture-derived differences, but none of
+those fields may enter the actor. This change is a corrected estimand, not a
+retrospective pass: the viewed `75508` pair remains failed development
+evidence, and only the fresh fixed pair can open cross-player collection.

@@ -36,8 +36,8 @@ they were to be recaptured under v15.
 A 30-second original-Wine v15 canary produced 1,653 eligible player links, all
 bit-exact, with no counterexample or unwitnessed active link. It also parsed
 the deliberately incomplete terminal record and restored the replay slot and
-Wine prefix. Complete repeated-playback digest admission remains a separate
-pending gate; the canary does not make the replay a training episode.
+Wine prefix. A complete paired-playback admission gate remained separate; the
+canary did not make the replay a training episode.
 
 ## Full-playback boundary
 
@@ -58,9 +58,9 @@ next-root input value stable enough to be a behavior-cloning target. This is a
 recorder phase defect, not replay nondeterminism and not a reason to interpret
 the replay file as a transition generator.
 
-## Current decision
+## v16 input decision
 
-Passive replay requires frame and transition schema v16. While the exact PID
+Schema v16 established the replay-input part of the boundary. While the exact PID
 is paused, the recorder reads retail `g_ReplayManager` at `0x006D3F18`, follows
 its current `ReplayDataInput` pointer, and requires that record's gameplay bits
 to equal `g_CurFrameInput`. A mismatch is a partial input phase: resume and
@@ -72,3 +72,16 @@ For passive replay admission, every contiguous active player link must be
 bit-exact under the next-root sampled input. Prior-root fallback and unmatched
 active links now reject the run. v14 and v15 replay episodes remain historical
 diagnostics only and must be recaptured; they may not be relabelled offline.
+
+## v17 completed-root extension
+
+The first complete v16 pair later exposed a distinct time-stop boundary. The
+input witness remained exact, but BulletManager's completion clock does not
+advance during time stop while EnemyManager and EffectManager source state can
+still mutate. v17 therefore stores only active replay roots and conserves each
+omitted time-stopped interval as an observation gap. It also requires the
+tracked `time_stopped_root_handling` contract at audit and learner admission.
+
+This supersedes v16 for replay learner data without weakening its input result.
+v14--v16 corpora are diagnostic only. The failure attribution and immutable
+evidence hashes are in `2026-08-23-v16-paired-replay-failure.md`.

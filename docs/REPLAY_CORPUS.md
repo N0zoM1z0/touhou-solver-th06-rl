@@ -138,23 +138,37 @@ compare the two ignored reports mechanically:
   --output artifacts/replay-differential-75508.json
 ```
 
-The comparison requires two distinct physical episode IDs; equal replay,
+The v16/v2 comparison failed as recorded in
+`decisions/2026-08-23-v16-paired-replay-failure.md`; those episodes are
+diagnostic and not learner input. The current v17/v3 comparison requires two
+distinct physical episode IDs; equal replay,
 manifest, code, executable, recorder, configured-game, Windows-Python, and Wine
 identities; shared roots in all six stages; at least 99% shared-root coverage
 relative to the smaller stream; at least 98% shared action-change coverage;
-and zero physical or action-witness mismatch on every shared root. Exact
-whole-stream digest equality is diagnostic only because asynchronous capture
-can omit different frames. An omitted frame remains a gap and is never copied
-from the other run.
+and zero portable-physical or action-witness mismatch on every shared root.
+The positive physical projection contains player state, instantiated bullets,
+lasers and lethal enemy bodies, player attacks, items, resources, and lifecycle
+facts. Raw ECL/source records, addresses, RNG, replay identity, and capture
+scheduling are never actor fields; their normalized snapshot differences are
+reported separately as forensic diagnostics. Exact whole-stream digest
+equality is also diagnostic because asynchronous capture can omit different
+frames. An omitted frame remains a gap and is never copied from the other run.
 
-Replay learner data requires frame and transition schema v16. At every root,
+Replay learner data requires frame and transition schema v17. At every active
+root,
 the paused recorder follows retail `g_ReplayManager`'s current input record and
 requires its gameplay bits to equal `g_CurFrameInput`; a priority-0 controller
 overwrite is resumed and retried. The next-root mask is stored as
 `sampled_action`; `executed_action` additionally requires a bit-exact active
 player successor under that mask. Prior-mask fallback, paused/gapped links, and
-unmatched motion are not causal replay action evidence. Schema-v14 and v15
-playback directories must be recaptured rather than relabelled offline.
+unmatched motion are not causal replay action evidence.
+
+Time-stopped roots are not stored. Player and BulletManager return while time
+is stopped, so the priority-11 BulletManager clock cannot distinguish a sample
+taken before versus after priority-9 EnemyManager and priority-10 EffectManager.
+The next active root retains the elapsed game-frame gap; no hidden root or
+intermediate action is reconstructed. Schema-v14 through v16 playback
+directories must be recaptured rather than relabelled offline.
 
 Manual playback remains diagnostic only. To inspect manually, copy one
 verified local file to an unused numbered slot, start original TH06 1.02h under
@@ -170,11 +184,13 @@ For each replay digest, the passive runner must establish:
 2. source manifest identity and pre/post replay-file SHA-256;
 3. in-game replay mode and Stage 1 start;
 4. witnessed replay input from TH06, with no controller battle publication;
-5. complete six-stage lifecycle and natural replay terminal;
-6. zero physical HIT and zero Bomb in captured facts;
-7. no capture, storage, action-authority, or cleanup failure;
-8. exact restoration of the replay slot and release of all menu input;
-9. a second playback passing the fixed shared-root/action-change differential
+5. active completed-root capture with time-stopped intervals retained only as
+   explicit observation gaps;
+6. complete six-stage lifecycle and natural replay terminal;
+7. zero physical HIT and zero Bomb in captured facts;
+8. no capture, storage, action-authority, or cleanup failure;
+9. exact restoration of the replay slot and release of all menu input;
+10. a second playback passing the fixed shared-root/action-change differential
    before training use.
 
 A desync, HIT, Bomb, version rejection, missing stage, manual intervention, or
