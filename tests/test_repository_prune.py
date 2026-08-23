@@ -195,7 +195,11 @@ def test_retail_runtime_has_no_external_solver_import_boundary() -> None:
             for node in ast.walk(tree):
                 if isinstance(node, ast.Import):
                     modules = tuple(alias.name for alias in node.names)
-                elif isinstance(node, ast.ImportFrom) and node.module is not None:
+                elif (
+                    isinstance(node, ast.ImportFrom)
+                    and node.module is not None
+                    and node.level == 0
+                ):
                     modules = (node.module,)
                 else:
                     continue
