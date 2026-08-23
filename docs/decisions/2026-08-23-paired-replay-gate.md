@@ -12,7 +12,7 @@ schedule as well as TH06 behavior and is not an attainable evidence contract.
 This does not permit interpolation. A frame absent from a run remains an
 explicit observation gap, and no successor or action is invented for it.
 
-## Current gate
+## v16/v2 gate (failed)
 
 Each playback must first pass its own complete-route v16 audit, including zero
 HIT, zero Bomb, no drops, replay-record input-phase witness, bit-exact player
@@ -33,8 +33,12 @@ velocity are not cross-run physical equality fields. Exact raw laser records
 remain in the comparison. Whole-stream digest equality is retained only as a
 diagnostic and is not a pass condition.
 
-The thresholds are fixed before the first v16 complete pair. Failure repairs
-the recorder or rejects replay ingestion; it does not lower a threshold. One
-member of a passing duplicate pair may enter the source-grouped replay corpus.
-The duplicate is validation evidence, not an additional independent training
-episode.
+The thresholds were fixed before the first v16 complete pair. That pair passed
+both coverage bounds and had zero action-witness mismatch, but the gate
+correctly failed on two time-stopped raw-source roots. The accepted attribution
+and stop decision are in `2026-08-23-v16-paired-replay-failure.md`.
+
+The v16/v2 criterion is now historical. It must not be weakened or
+retrospectively declared passing. Its replacement must first fix the
+time-stopped capture boundary, define physical equality positively rather than
+calling every forensic source field physical, and pass on a wholly fresh pair.
