@@ -144,6 +144,13 @@ identities; and an identical normalized factual/action digest. A comparison
 failure is an infrastructure result and blocks learner use rather than being
 smoothed away.
 
+Replay learner data requires transition schema v15 or later. The next-root
+mask is stored as `sampled_action`; `executed_action` additionally requires a
+bit-exact player-motion witness and may be the prior-root mask at a physical
+lifecycle boundary. Paused, gapped, or unmatched links keep execution unknown
+and are excluded from causal action use. Schema-v14 playback directories must
+be recaptured rather than relabelled offline.
+
 Manual playback remains diagnostic only. To inspect manually, copy one
 verified local file to an unused numbered slot, start original TH06 1.02h under
 the ordinary Wine setup, choose Replay, choose that slot, and choose Stage 1.

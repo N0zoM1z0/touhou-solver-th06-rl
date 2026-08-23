@@ -48,6 +48,12 @@ identities, propensity, elapsed frames, HIT cost, lifecycle, exclusions, and
 linked factual roots. Decision-view HIT totals must conserve raw complete-route
 HIT totals.
 
+A next-root input mask is a sampled fact, not by itself proof of physical
+execution. `executed_action` is retained only when contiguous player motion is
+float32-bit-exact under a witnessed input; lifecycle boundaries may match the
+prior mask, while paused or ambiguous links retain no executed action. Replay
+transition schema v14 predates this correction and is not learner authority.
+
 The h12 exposure unit begins at randomized assignment step zero. Its treatment
 is the intended direction plus the fixed hold/revalidate/fallback executor.
 The next twelve factual unit transitions provide:
