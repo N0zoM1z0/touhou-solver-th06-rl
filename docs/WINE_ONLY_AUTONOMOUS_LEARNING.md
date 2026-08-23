@@ -251,3 +251,19 @@ already unblinded, every L2n statistic is descriptive and cannot promote a
 model. A later learner must use a bounded probability surface, but its
 representation and objective are not selected until L2n distinguishes weak
 action alignment from lifecycle, support, clipping, or representation failure.
+
+L2n completed with exact L2m metric reproduction. Validation had 12,872/12,881
+multi-action rows and all 74 positives in that stratum, rejecting lack of an
+admissible choice as the aggregate cause. Raw versus clipped action delta
+differed by only `-3.33e-7`, so clipping remains an export defect but does not
+explain the action gate. The actual boundary is lifecycle and attribution:
+68/74 positives occurred after the intended action ended, 57/74 occurred four
+or five roots after control dead end, and full was worse on rows whose action
+remained through outcome. Exact uniform reassignment gave descriptive
+lower-tail `p=0.06179`; it suggests weak assigned-action alignment, while its
+negative null mean shows that action-relative geometry also enriches state
+risk independently of the assigned action. The next single hypothesis is an
+intrinsically bounded state-plus-mean-zero-action model centered over the
+current shield set, paired with the same bounded uncentered comparator. It
+fits only factual chosen-action outcomes and needs fresh complete episodes for
+any promotion. History remains unadmitted until this separation fails.

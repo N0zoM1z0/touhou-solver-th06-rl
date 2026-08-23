@@ -260,7 +260,17 @@ Current checkpoint:
     actions are evaluated only as portable current-root features; no successor
     is generated. Because L2m validation is already unblinded, L2n is
     descriptive and cannot promote a candidate. Source reproduction at
-    `1e-12` is mandatory; otherwise it stops without interpretation.
+    `1e-12` is mandatory; otherwise it stops without interpretation. L2n
+    completed with zero reproduction error. Multi-action support covered
+    12,872/12,881 validation rows and all 74 positives, so singleton support is
+    not the cause. Clipping changed the action delta by only `-3.33e-7`.
+    Instead, 68/74 positives occurred after the intended action ended and
+    57/74 occurred four or five roots after control dead end. Uniform exact-set
+    reassignment placed the realized action delta at descriptive lower-tail
+    `p=0.06179`: weak alignment, not stable evidence. The result selects only a
+    separately frozen bounded action-centered hazard hypothesis that separates
+    state risk from mean-zero admissible-set action deviation. It does not
+    admit IQL, history, export, a Wine canary, or a gameplay claim.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has

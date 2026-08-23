@@ -2078,6 +2078,49 @@ no threshold promotes a learner, and no fit, history, IQL, export, canary, or
 gameplay claim is admitted.  The result may select at most one separately
 frozen probability-model, representation, or target hypothesis.
 
+L2n completed at commit
+\path{e4e099c9ecd33149dd131c0af509f3cc1f5ef014}.  Its result SHA-256 is
+\path{54fec047707b649495f6a592b237eeef7720da01e857e7544c0057d9dc616737},
+and every frozen train and validation Brier quantity reproduced L2m with zero
+absolute error.  Conditional choice was not the aggregate failure: 12,872 of
+12,881 validation rows and all 74 positives had more than one admissible
+action.  Removing nine singleton rows changed the action delta only from
+$-0.00005011$ to $-0.00005168$, whose complete-episode interval still crossed
+zero.  Exact set identities were nevertheless fragmented: 1,129 sets were
+observed, 674 only once, and only 48 at least 18 times.  The complete 18-action
+set held 7,647 rows but only seven positives; reduced sets held 67 positives,
+making the state-only \texttt{shield\_action\_count} a strong danger marker.
+
+The failure localized to rare lifecycle-mediated outcomes.  The full model
+improved positive-row Brier by 0.02051 while losing 0.0000681 per negative.
+All 74 validation positives followed a control dead end, 68 occurred after the
+intended action ended, and 57 occurred four or five roots after the first dead
+end.  Full improved the 2,578 action-ended rows by 0.0004686 Brier but was worse
+by 0.0000546 on the 10,303 rows retaining the action through outcome.  Thus the
+valid h12 intention target is dominated by a path into later shield release,
+control dead end, and HIT rather than a stable immediate-action hazard.
+
+Raw full-minus-state Brier was $-0.00004977$ versus clipped $-0.00005011$;
+clipping changed the result by only $-3.33\times10^{-7}$, so it is an export
+defect but not the action-signal cause.  Under 5,000 exact per-row uniform
+shield-set reassignments, the null mean delta was $-0.00001250$ and its 95\%
+range was $[-0.00006005,+0.00003745]$.  The realized delta's descriptive
+lower-tail probability was 0.06179.  The weak alignment is episode-
+heterogeneous, while the negative null mean proves that action-relative
+geometry also supplies state-risk information independently of realized
+assignment.  L2m's full-versus-state comparison therefore conflates richer
+state geometry with a much weaker action-specific deviation.
+
+The formal L2n decision is
+\texttt{descriptive-l2n-complete-no-promotion}.  The smallest selected next
+hypothesis is an intrinsically bounded model of the form
+$\sigma(v(s)+u(s,a)-\operatorname{mean}_{a'\in A(s)}u(s,a'))$, paired with the
+same bounded uncentered architecture.  Only the factual chosen action receives
+the HIT label; alternate admissible actions provide current-root features for
+centering and never successors.  This directly tests action attribution before
+history or value learning.  Already viewed L2m validation may guide development
+but cannot promote the result; fresh complete episodes remain mandatory.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It
@@ -2366,7 +2409,13 @@ learnability.  Its incremental action Brier interval crossed zero with only
 three of six favorable episodes, and its raw surface clipped 13.94\% of
 validation rows.  The formal decision is reject; read-only conditional
 support/lifecycle/loss decomposition is frozen as L2n, and value learning
-remains later.
+remains later.  L2n then reproduced L2m exactly and rejected singleton support
+and clipping as the main cause.  It localized the weak, heterogeneous increment
+to rare positives after action release and control dead end, while exact
+reassignment showed that the full surface also contains action-independent
+state enrichment.  The next frozen hypothesis is a bounded state baseline plus
+mean-zero admissible-set action deviation; history and value learning remain
+later.
 No learned policy has run online, exact-prefix branching is not established,
 and this checkpoint makes no policy-improvement, NMNB, or transfer claim.
 
