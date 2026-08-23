@@ -21,6 +21,6 @@ Speculative candidates are not active implementation merely because they are
 listed in the paper.
 
 L2o's finite bounded action-centered h12 family completed without a joint
-action-evidence pass. The active open boundary is now one fixed portable causal-
-history development experiment over the immutable L2m corpus; online inference
-and value learning remain blocked.
+action-evidence pass. The active open experiment is L2p: a fixed 16-root
+portable causal-history development family over the immutable L2m corpus;
+online inference and value learning remain blocked.

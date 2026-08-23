@@ -174,6 +174,17 @@ rows whose intention ended before outcome and reversed on action-retained rows.
 This admits only one fixed past-root history development experiment. No L2o
 outcome changes the online shield claim or admits a learned Wine policy.
 
+L2p implements that admission with exactly 16 roots preceding the current h12
+group-start assignment. Each retained prior root was already captured, is one
+game frame, learning-eligible and HIT-free, and has published input equal to
+witnessed execution. Missing, ineligible, non-unit, HIT-crossing, or broken-link
+prefixes are dropped rather than padded. The history contains only the same
+portable physical/action-relative features used at L2o current roots. It never
+contains the later h12 outcome, lifecycle/override offset, propensity,
+assignment metadata, or privileged source fact. Fixed flat and bounded GRU
+encoders may compare this history with same-row current-only controls offline;
+they do not alter the recorder or observed shield.
+
 It may not add prior outcome, propensity, lifecycle label, absolute frame,
 source identity, raw engine fields, or future fact, and it never widens the
 observed shield. One offline expected-HIT value method follows only after a

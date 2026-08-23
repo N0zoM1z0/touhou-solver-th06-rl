@@ -300,6 +300,23 @@ Current checkpoint:
     to action-ended rows and reversed on action-retained rows. The immutable
     decision admits one fixed portable-history development experiment, not a
     ninth current-observation model, Wine canary, or value learner.
+27. run the finite L2p history development family frozen in
+    `experiments/l2p-fixed-history-centered-hazard-v1.json`. It adds exactly
+    sixteen factual portable decision roots before each randomized h12 group
+    start. A prefix is unpadded and admitted only when every root is consecutive,
+    learning-eligible, one game frame, HIT-free, and its published input equals
+    witnessed execution; otherwise the target row is dropped. The current
+    label and action surface are unchanged from L2o. The four candidates are a
+    flat width-32 encoder, GRU-16, and GRU-32 at two seeds, all unweighted log-
+    score and at most 12,000 parameters. Every candidate pairs history-centered,
+    history-uncentered, history-state-only, current-centered, and current-state-
+    only controls. Selection requires both temporal gain over same-row current
+    centered and action gain over history-state-only, at least four of six
+    favorable complete episodes for each, exact assignment randomization
+    `p<=0.10`, and the prior calibration/boundedness gates. The already viewed
+    six episodes remain development-only. A pass can freeze one candidate for
+    fresh confirmation; failure blocks value learning and does not authorize a
+    post-hoc history-length sweep.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has

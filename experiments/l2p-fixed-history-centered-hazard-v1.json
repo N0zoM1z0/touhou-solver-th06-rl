@@ -1,0 +1,147 @@
+{
+  "schema": "th06-rl-l2p-fixed-history-centered-prereg-v1",
+  "experiment_id": "l2p-fixed-history-centered-hazard-v1",
+  "decision": "Does one fixed 16-root causal portable history make the randomized h12 action deviation both temporally useful and episode-stable after the bounded current-observation family failed?",
+  "rationale": "L2o removed clipping, calibration, and a single weak model as explanations, but its centered gains remained confined to action-ended rows and reversed while the action was retained. TH06 may create an unobserved hazard between completed decision roots, and the scalar current root may alias recent hazard births and phase. L2p adds only facts captured before the group-start assignment and keeps the same factual h12 target and exact action centering.",
+  "hypotheses": {
+    "H1_temporal_information": "History-centered improves Brier over a same-row current-centered control in at least four of six complete development episodes.",
+    "H2_action_attribution": "History-centered improves Brier over history-state-only in at least four episodes and places the factual uniformly assigned action in the lower 10% tail of exact within-root reassignments.",
+    "H3_architecture": "A fixed flat encoder and bounded GRU-16/GRU-32 encoders distinguish simple finite-window access from ordered temporal compression without changing history length, target, loss, or evaluation.",
+    "H4_probability": "The selected history-centered probability remains calibrated within the frozen L2o limits and saturates at most 0.1% of development rows.",
+    "H5_selection_limit": "A development pass freezes one complete candidate for fresh episodes only. Failure blocks value learning and requires a separately reasoned representation or target decision; it does not authorize an open-ended history sweep."
+  },
+  "data": {
+    "source_experiment_id": "l2m-stage4-intention-hazard-v1",
+    "admission_experiment_id": "l2o-bounded-action-centered-hazard-v1",
+    "reuse_without_mutation": true,
+    "reuses_previously_evaluated_validation_as_development": true,
+    "independent_confirmation": false,
+    "split_unit": "complete-physical-episode",
+    "train_episode_count": 12,
+    "development_episode_count": 6
+  },
+  "candidate_family": {
+    "finite_before_development": true,
+    "selection_metric": "lowest-development-history-centered-brier-among-joint-gate-passes",
+    "reason": "The flat encoder is the transparent fixed-window baseline. GRU-16 and GRU-32 add only ordered compression, and a second GRU-32 seed exposes optimizer variance. L2o already showed uniformly weaker bounded sigmoid-Brier variants, so L2p retains only unweighted Bernoulli log score.",
+    "candidates": [
+      {
+        "id": "flat32-log-s50",
+        "encoder_kind": "flat",
+        "hidden_width": 32,
+        "seed": 20260850
+      },
+      {
+        "id": "gru16-log-s50",
+        "encoder_kind": "gru",
+        "hidden_width": 16,
+        "seed": 20260850
+      },
+      {
+        "id": "gru32-log-s50",
+        "encoder_kind": "gru",
+        "hidden_width": 32,
+        "seed": 20260850
+      },
+      {
+        "id": "gru32-log-s51",
+        "encoder_kind": "gru",
+        "hidden_width": 32,
+        "seed": 20260851
+      }
+    ]
+  },
+  "fit": {
+    "target": "physical-hit-during-randomized-h12-intention-before-next-assignment",
+    "history_length_decision_roots": 16,
+    "history_order": "oldest-to-newest-before-current-group-start",
+    "history_padding": "none-drop-row-without-complete-prefix",
+    "history_requires_factual_executed_unit_roots": true,
+    "history_resets_on_hit_or_ineligible_root": true,
+    "models": [
+      "history_centered",
+      "history_uncentered",
+      "history_state_only",
+      "current_centered",
+      "current_state_only"
+    ],
+    "training_proper_score": "mean-unweighted-bernoulli-log-score-with-logits",
+    "output_link": "sigmoid",
+    "epochs": 40,
+    "batch_size": 2048,
+    "optimizer": "adamw",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "threads": 32,
+    "torch_version": "2.8.0+cpu",
+    "dataset_workers": 8,
+    "max_rows_per_split": 100000,
+    "maximum_parameter_count": 12000,
+    "shared_initialization": true,
+    "shared_minibatch_order": true,
+    "validation_early_stopping": false
+  },
+  "evaluation": {
+    "bootstrap_samples": 5000,
+    "bootstrap_seed": 20260860,
+    "assignment_randomization_samples": 2000,
+    "assignment_randomization_seed": 20260861,
+    "calibration_bins": 10,
+    "use": "reused-unblinded-development-only"
+  },
+  "gate": {
+    "minimum_development_episodes_favoring_history": 4,
+    "maximum_development_assignment_randomization_p": 0.1,
+    "maximum_calibration_in_the_large_absolute": 0.005,
+    "maximum_expected_calibration_error": 0.01,
+    "maximum_saturated_fraction": 0.001,
+    "fresh_complete_episode_confirmation_required": true,
+    "online_wine_admitted": false,
+    "value_learning_admitted": false
+  },
+  "history_contract": {
+    "past_root_fields": "the same 15 portable scalar/action-relative fields used by L2o, evaluated for each prior root's factual published and witnessed action",
+    "current_root_fields": "the same six portable state fields and exact same-root admissible-action surfaces used by L2o",
+    "causal_cut": "all history roots precede the current randomized group-start assignment",
+    "continuity": "exactly 16 consecutive learning-eligible one-frame decision epochs whose published input equals witnessed execution and whose intervals contain no HIT",
+    "reset": "drop rather than pad any row crossing an ineligible root, non-unit interval, missing execution, physical HIT, or broken successor link",
+    "forbidden": "prior outcome labels, HIT counters, lifecycle stratum, control-dead-end or override offsets, propensity, assignment metadata, absolute frame, stage, boss, spell, ECL, RNG, source, run identity, and future facts"
+  },
+  "interpretation": {
+    "joint_gate_pass": "Freeze the lowest-Brier fully specified history-centered candidate for separately preregistered fresh complete-episode confirmation. Do not run Wine or value learning yet.",
+    "failure": "The fixed scalar-history family did not recover stable randomized action attribution. Stop before value learning and choose the next representation or target hypothesis from the recorded evidence; do not sweep history length post hoc.",
+    "alternative_actions": "Only the factual randomized action receives an h12 physical-HIT label. Alternative admissible current actions are same-root feature evaluations used for centering and exact randomization; no alternate successor or outcome exists."
+  },
+  "online_wine": false,
+  "fits_model": true,
+  "runs_learned_policy": false,
+  "non_goals": [
+    "no Wine run, corpus mutation, online policy, canary, critic, IQL, CQL, OPE, reward shaping, or gameplay claim",
+    "no history-length, target-horizon, loss, epoch-budget, batch-size, optimizer, threshold, object-set, or open-ended architecture sweep",
+    "no counterfactual successor or outcome and no privileged, lifecycle, propensity, assignment, run, source, or future feature",
+    "no padding across discontinuities and no promotion from the already viewed six development episodes"
+  ],
+  "paths": {
+    "artifact_root": "artifacts/l2p-fixed-history-centered-hazard-v1",
+    "experiment_plan": "artifacts/l2p-fixed-history-centered-hazard-v1/experiment-plan.json",
+    "experiment_result": "artifacts/l2p-fixed-history-centered-hazard-v1/experiment-result.json",
+    "work_log_root": "work_log",
+    "source_l2m_result": "artifacts/l2m-stage4-intention-hazard-v1/experiment-result.json",
+    "source_l2m_collection_ledger": "artifacts/l2m-stage4-intention-hazard-v1/collection-ledger.json",
+    "source_l2l_collection_ledger": "artifacts/l2l-stage4-action-exposure-v1/collection-ledger.json",
+    "source_l2o_result": "artifacts/l2o-bounded-action-centered-hazard-v1/experiment-result.json",
+    "history_dataset_module": "src/th06_rl/action_intention_history.py",
+    "history_hazard_module": "src/th06_rl/action_centered_history_hazard.py",
+    "experiment_runner": "scripts/run_l2p_fixed_history_centered_hazard.py"
+  },
+  "sha256_bindings": {
+    "source_l2m_result": "2da49e9ea003e94f4d2c133eaf5e81d5e99748774da0d89525a3a352e2c0b910",
+    "source_l2m_collection_ledger": "ba0692e64c71d6577ba3af4a15e68ecaf7d8c6903abd777706a0a006b39f14af",
+    "source_l2l_collection_ledger": "7de4a3366f3dee253f2017396136076007e07425d58084374252ae79ab429051",
+    "source_l2o_result": "cd59309a6801280666405990fa7ac563c084d4e99d1f793339f61b4747f90df8",
+    "history_dataset_module": "1167db1c5857a69647234cdef1976b444c7aef340f26d19746e36e359ba357a4",
+    "history_hazard_module": "f4d29a7bc8c152113c6d99bc7251dad077a8b7deb5eaf45edd161414df0efd02",
+    "experiment_runner": "ecdc6fa509737d92bb45da7140144ddb15c8b48ccb49bfa8a594d9345e87b98d"
+  }
+}

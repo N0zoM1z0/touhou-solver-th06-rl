@@ -2189,6 +2189,32 @@ absent across the finite family.  The formal decision is
 One fixed portable causal-history development experiment is admitted; Wine
 inference, a value learner, and gameplay claims remain blocked.
 
+L2p freezes that history experiment in
+\path{experiments/l2p-fixed-history-centered-hazard-v1.json}.  Every retained
+row receives exactly 16 portable decision roots before its randomized group-
+start assignment, ordered oldest to newest.  Each past interval must be one
+game frame, learning-eligible, HIT-free, causally linked to its successor, and
+have published input equal to witnessed execution.  A row crossing any missing,
+ineligible, non-unit, HIT, or execution-disagreement boundary is dropped rather
+than padded.  Past roots contain only the same 15 portable scalar and action-
+relative fields used by L2o; outcomes, lifecycle/override offsets, propensity,
+assignment metadata, absolute frame, and privileged source facts remain
+forbidden.
+
+The finite family contains a transparent flattened width-32 history encoder,
+a GRU-16, and a GRU-32 at two fixed seeds.  All use unweighted Bernoulli log
+score, 40 epochs, at most 12,000 parameters, and paired
+history-centered, history-uncentered, history-state-only, current-centered, and
+current-state-only controls.  L2o's uniformly weaker bounded sigmoid-Brier
+variants are not repeated.  A candidate must improve history-centered Brier
+over the same rows' current-centered control and over history-state-only, favor
+history in at least four of six complete episodes for both comparisons, place
+the factual assignment in the lower 10\% exact-reassignment tail, and pass the
+unchanged calibration and saturation limits.  The reused split remains
+development-only.  A pass freezes one full candidate for fresh episodes; a
+failure blocks value learning and does not admit a post-hoc history-length
+sweep.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It
@@ -2491,7 +2517,10 @@ direction and exact-reassignment evidence, while every uncentered comparator
 retained the L2n state-enrichment advantage.  Centered gains localized to
 action-ended rows and reversed on action-retained rows.  The frozen boundary
 therefore admits one fixed portable-history development experiment; value
-learning remains later.
+learning remains later.  L2p freezes a 16-root unpadded causal prefix with
+flat/GRU temporal controls, exact history/current action centering, and the same
+factual h12 target.  It is development-only and cannot admit Wine or value
+learning without a joint temporal/action gate followed by fresh episodes.
 No learned policy has run online, exact-prefix branching is not established,
 and this checkpoint makes no policy-improvement, NMNB, or transfer claim.
 
