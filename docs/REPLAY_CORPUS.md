@@ -43,6 +43,13 @@ claims LNN/LNNFS or no-miss/no-bomb completion. The tracked row contains:
 - expected `T6RP`, retail version `0x0102`, shot-type, Lunatic, checksum, and
   six-stage header properties.
 
+TH06 replay header byte 6 is a combined loadout value, despite the historical
+`shot_type_byte` field name: `character * 2 + shot_type` maps `0..3` to
+Reimu-A, Reimu-B, Marisa-A, and Marisa-B. Live capture stores the two binary
+runtime fields separately and checks their recombination against the raw
+header byte. The defect and its failed-safe Marisa discovery are recorded in
+[`decisions/2026-08-23-replay-loadout-scope.md`](decisions/2026-08-23-replay-loadout-scope.md).
+
 The manifest says `external-claim-only-until-original-wine-verification` on
 purpose. Website comments are discovery metadata, not scientific authority.
 

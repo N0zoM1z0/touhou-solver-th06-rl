@@ -101,6 +101,11 @@ def _unrecordable_root_reason(snapshot) -> str | None:
     return None
 
 
+def _runtime_loadout_byte(snapshot) -> int:
+    """Encode TH06's separate runtime character/shot fields as replay byte 6."""
+    return int(snapshot.character) * 2 + int(snapshot.shot_type)
+
+
 def run(args: argparse.Namespace) -> int:
     if os.name != "nt":
         raise RuntimeError("passive replay recorder must run with Windows Python")
@@ -249,7 +254,10 @@ def run(args: argparse.Namespace) -> int:
             scope = (snapshot.difficulty, snapshot.character, snapshot.shot_type)
             if expected_scope is None:
                 expected_scope = scope
-                if snapshot.stage != 1 or snapshot.shot_type != args.expected_shot_type:
+                if (
+                    snapshot.stage != 1
+                    or _runtime_loadout_byte(snapshot) != args.expected_loadout_byte
+                ):
                     termination_reason = "external-replay-header-scope-mismatch"
                     exit_code = 2
                     resume()
@@ -439,7 +447,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--native-library", type=Path, required=True)
     parser.add_argument("--replay-source-id", required=True)
     parser.add_argument("--replay-sha256", required=True)
-    parser.add_argument("--expected-shot-type", type=int, choices=range(4), required=True)
+    parser.add_argument(
+        "--expected-loadout-byte", type=int, choices=range(4), required=True
+    )
     parser.add_argument("--expected-difficulty", type=int, choices=range(4), default=3)
     parser.add_argument("--corpus-root", type=Path, required=True)
     parser.add_argument("--trace", type=Path, required=True)

@@ -399,7 +399,7 @@ def run(args: argparse.Namespace) -> int:
             args.source_id,
             "--replay-sha256",
             str(source["sha256"]),
-            "--expected-shot-type",
+            "--expected-loadout-byte",
             str(source["header"]["shot_type_byte"]),
             "--expected-difficulty",
             str(source["header"]["difficulty_byte"]),
