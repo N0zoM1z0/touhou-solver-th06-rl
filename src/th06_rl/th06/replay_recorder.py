@@ -196,7 +196,7 @@ def run(args: argparse.Namespace) -> int:
                 capture_failure_count += 1
                 termination_reason = (
                     "external-replay-infrastructure-stop:coherent-snapshot:"
-                    f"{type(error).__name__}:{str(error)[:160]}"
+                    f"{type(error).__name__}:{str(error)[:4096]}"
                 )
                 exit_code = 2
                 emit(
