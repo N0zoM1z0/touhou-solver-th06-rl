@@ -46,6 +46,7 @@ from th06_rl.replay_sources import (  # noqa: E402
 _COMPLETION_RE = re.compile(
     rb"external replay ([^:]+): ([^;]+); physical_hits=(\d+); bombs=(\d+); corpus=([^\r\n]+)"
 )
+_ANSI_ESCAPE_RE = re.compile(rb"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
 def _trace_summary(path: Path) -> dict[str, object]:
@@ -77,7 +78,12 @@ def _trace_summary(path: Path) -> dict[str, object]:
 def _controller_completion(path: Path) -> dict[str, object]:
     if not path.is_file():
         return {"observed": False}
-    matches = list(_COMPLETION_RE.finditer(path.read_bytes()))
+    # Wine's console Python needs a PTY. The terminal may hard-wrap a single
+    # machine record and decorate it with cursor-control sequences, so parse a
+    # normalized logical stream rather than treating terminal rows as records.
+    payload = _ANSI_ESCAPE_RE.sub(b"", path.read_bytes())
+    payload = payload.replace(b"\r", b"").replace(b"\n", b"")
+    matches = list(_COMPLETION_RE.finditer(payload))
     if not matches:
         return {"observed": False}
     source_id, reason, hits, bombs, corpus = matches[-1].groups()

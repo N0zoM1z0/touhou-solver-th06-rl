@@ -7,7 +7,12 @@ from scripts.audit_run import (
     _new_player_successor_parity,
     audit,
 )
-from th06_rl.corpus import CorpusRecorder, FrameEvidence, RunMetadata
+from th06_rl.corpus import (
+    CorpusRecorder,
+    FrameEvidence,
+    RunMetadata,
+    physically_executed_action,
+)
 from th06_rl.retail import native
 from th06_rl.retail.model import Bullet, PlayerAttackState
 from th06_rl.th06.control_capture import (
@@ -34,7 +39,7 @@ def _snapshot(
     *,
     player_state: int = 0,
     x: float = 192.0,
-    input_mask: int = 0x01,
+    input_mask: int = 0x05,
     bullets=(),
 ) -> ControlSnapshot:
     return ControlSnapshot(
@@ -289,13 +294,18 @@ def test_player_successor_uses_witnessed_next_root_input() -> None:
         focus_speed=2.0,
         normal_diagonal_speed=2.8,
         focus_diagonal_speed=1.4,
+        input_mask=0x01,
+        in_menu=False,
+        time_stopped=False,
     )
     after = SimpleNamespace(
         frame=101,
         stage=1,
+        player_state=0,
         x=192.0,
         y=398.0,
         input_mask=0x14,
+        in_menu=False,
         time_stopped=False,
     )
     parity = _new_player_successor_parity()
@@ -304,6 +314,53 @@ def test_player_successor_uses_witnessed_next_root_input() -> None:
 
     assert parity["checked_links"] == 1
     assert parity["bit_exact_links"] == 1
+    assert parity["mismatches"] == 0
+
+
+def test_player_successor_distinguishes_lagged_input_and_paused_motion() -> None:
+    before = SimpleNamespace(
+        frame=100,
+        stage=1,
+        player_state=0,
+        x=192.0,
+        y=400.0,
+        normal_speed=4.0,
+        focus_speed=2.0,
+        normal_diagonal_speed=2.8,
+        focus_diagonal_speed=1.4,
+        input_mask=0x21,
+        in_menu=False,
+        time_stopped=False,
+    )
+    after = SimpleNamespace(
+        frame=101,
+        stage=1,
+        player_state=0,
+        x=192.0,
+        y=404.0,
+        input_mask=0x01,
+        in_menu=False,
+        time_stopped=False,
+    )
+    parity = _new_player_successor_parity()
+
+    assert physically_executed_action(
+        before, after, sampled_action="stay_fast"
+    ) == "down_fast"
+    _measure_player_successor(before, after, 9, parity, "down_fast")
+
+    assert parity["bit_exact_links"] == 1
+    assert parity["sampled_input_bit_exact_links"] == 0
+    assert parity["prior_input_fallback_links"] == 1
+    assert parity["mismatches"] == 0
+
+    paused = SimpleNamespace(**{**before.__dict__, "time_stopped": True})
+    stationary = SimpleNamespace(**{**after.__dict__, "y": 400.0})
+    assert physically_executed_action(
+        paused, stationary, sampled_action="stay_fast"
+    ) is None
+    _measure_player_successor(paused, stationary, 10, parity, None)
+    assert parity["skipped"]["time_stopped"] == 1
     assert parity["mismatches"] == 0
 
 

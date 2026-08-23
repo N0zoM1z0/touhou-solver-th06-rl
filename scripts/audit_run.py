@@ -12,7 +12,7 @@ import math
 from pathlib import Path
 import struct
 
-from th06_rl.corpus import expand_compact
+from th06_rl.corpus import expand_compact, physically_executed_action
 from th06_rl.episode_dataset import EpisodeDatasetError, validate_episode
 from th06_rl.retail.hazards.enemies import future_boxes
 from th06_rl.retail.hazards.lasers import future_hazards, signed_laser_clearance
@@ -154,8 +154,12 @@ def _f32_bits(value: float) -> int:
 def _new_player_successor_parity() -> dict[str, object]:
     return {
         "candidate_links": 0,
+        "eligible_links": 0,
         "checked_links": 0,
         "bit_exact_links": 0,
+        "sampled_input_bit_exact_links": 0,
+        "prior_input_fallback_links": 0,
+        "unwitnessed_active_links": 0,
         "mismatches": 0,
         "max_axis_error": 0.0,
         "skipped": {
@@ -168,8 +172,17 @@ def _new_player_successor_parity() -> dict[str, object]:
     }
 
 
-def _measure_player_successor(before, after, sequence: int, parity) -> None:
-    """Verify sampled input against the next factual player center."""
+_UNSPECIFIED_EXECUTION = object()
+
+
+def _measure_player_successor(
+    before,
+    after,
+    sequence: int,
+    parity,
+    recorded_executed_action: object = _UNSPECIFIED_EXECUTION,
+) -> None:
+    """Verify stored execution against input and factual player geometry."""
     parity["candidate_links"] += 1
     elapsed = int(after.frame) - int(before.frame)
     skipped = parity["skipped"]
@@ -181,33 +194,62 @@ def _measure_player_successor(before, after, sequence: int, parity) -> None:
         return
     if before.player_state not in (0, 3):
         skipped["player_not_active"] += 1
+        if recorded_executed_action not in (_UNSPECIFIED_EXECUTION, None):
+            parity["mismatches"] += 1
         return
-    if after.time_stopped:
+    if before.time_stopped or after.time_stopped:
         skipped["time_stopped"] += 1
+        if recorded_executed_action not in (_UNSPECIFIED_EXECUTION, None):
+            parity["mismatches"] += 1
         return
+    parity["eligible_links"] += 1
     sampled = action_from_input(after.input_mask)
-    diagonal = sampled.dx != 0 and sampled.dy != 0
+    inferred = physically_executed_action(
+        before,
+        after,
+        sampled_action=sampled.name,
+    )
+    if inferred is None:
+        parity["unwitnessed_active_links"] += 1
+        if recorded_executed_action not in (_UNSPECIFIED_EXECUTION, None):
+            parity["mismatches"] += 1
+        return
+    executed = (
+        sampled
+        if inferred == sampled.name
+        else action_from_input(before.input_mask)
+    )
+    diagonal = executed.dx != 0 and executed.dy != 0
     speed = (
         before.focus_diagonal_speed if diagonal else before.focus_speed
-    ) if sampled.focused else (
+    ) if executed.focused else (
         before.normal_diagonal_speed if diagonal else before.normal_speed
     )
     expected_x = min(
         376.0,
-        max(8.0, _f32(_f32(before.x) + _f32(sampled.dx * speed))),
+        max(8.0, _f32(_f32(before.x) + _f32(executed.dx * speed))),
     )
     expected_y = min(
         432.0,
-        max(16.0, _f32(_f32(before.y) + _f32(sampled.dy * speed))),
+        max(16.0, _f32(_f32(before.y) + _f32(executed.dy * speed))),
     )
     actual_x = _f32(after.x)
     actual_y = _f32(after.y)
     axis_error = max(abs(expected_x - actual_x), abs(expected_y - actual_y))
     parity["checked_links"] += 1
     parity["max_axis_error"] = max(parity["max_axis_error"], axis_error)
+    if inferred == sampled.name:
+        parity["sampled_input_bit_exact_links"] += 1
+    else:
+        parity["prior_input_fallback_links"] += 1
+    recorded_matches = (
+        recorded_executed_action is _UNSPECIFIED_EXECUTION
+        or recorded_executed_action == inferred
+    )
     if (
         _f32_bits(expected_x) == _f32_bits(actual_x)
         and _f32_bits(expected_y) == _f32_bits(actual_y)
+        and recorded_matches
     ):
         parity["bit_exact_links"] += 1
         return
@@ -219,6 +261,12 @@ def _measure_player_successor(before, after, sequence: int, parity) -> None:
                 "frame": int(before.frame),
                 "next_frame": int(after.frame),
                 "sampled_action": sampled.name,
+                "inferred_executed_action": inferred,
+                "recorded_executed_action": (
+                    None
+                    if recorded_executed_action is _UNSPECIFIED_EXECUTION
+                    else recorded_executed_action
+                ),
                 "before": [before.x, before.y],
                 "expected": [expected_x, expected_y],
                 "actual": [actual_x, actual_y],
@@ -229,19 +277,33 @@ def _measure_player_successor(before, after, sequence: int, parity) -> None:
 
 def _audit_player_successors(run_dir, manifest, objects) -> dict[str, object]:
     parity = _new_player_successor_parity()
+    transitions = iter(_rows(_stream_paths(run_dir, manifest, "transitions")))
     previous = None
     previous_sequence = -1
     for row in _rows(_stream_paths(run_dir, manifest, "frames")):
         current = _decode_frame(row, objects)
         if previous is not None:
+            try:
+                transition = next(transitions)
+            except StopIteration as error:
+                raise ValueError("transition stream ended before player audit") from error
+            if int(transition.get("sequence", -1)) != previous_sequence:
+                raise ValueError("transition sequence differs in player audit")
             _measure_player_successor(
                 previous,
                 current,
                 previous_sequence,
                 parity,
+                transition.get("executed_action"),
             )
         previous = current
         previous_sequence = int(row["sequence"])
+    try:
+        next(transitions)
+    except StopIteration:
+        pass
+    else:
+        raise ValueError("transition stream has an orphan in player audit")
     return {
         "method": "contiguous-player-center-successor-v1",
         "arithmetic_comparison": "float32-bit-exact",
@@ -581,7 +643,7 @@ def audit(
         integrity_errors.append("episode-dataset-admission-failed")
     if shield_parity and shield_parity["unsafe_divergences"]:
         integrity_errors.append("native-shield-replay-divergence")
-    if frame_records > 1 and not player_parity["checked_links"]:
+    if player_parity["eligible_links"] and not player_parity["checked_links"]:
         integrity_errors.append("player-successor-parity-unavailable")
     if player_parity["mismatches"]:
         integrity_errors.append("player-successor-parity-counterexample")

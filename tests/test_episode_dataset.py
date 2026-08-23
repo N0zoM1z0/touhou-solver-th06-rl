@@ -22,7 +22,7 @@ def _snapshot(
     lives: int = 2,
     x: float = 192.0,
     in_menu: bool = False,
-    input_mask: int = 1,
+    input_mask: int = 0x05,
 ) -> ControlSnapshot:
     return ControlSnapshot(
         capture_tier="control-v2",
@@ -130,7 +130,7 @@ def _episode(tmp_path):
     rows = (
         (_snapshot(0), _decision("ok", published="left", legal=("left", "right"))),
         (
-            _snapshot(1),
+            _snapshot(1, x=190.0, input_mask=0x45),
             _decision(
                 "input-lease",
                 current="left",
@@ -139,7 +139,7 @@ def _episode(tmp_path):
             ),
         ),
         (
-            _snapshot(2, x=190.0),
+            _snapshot(2, x=188.0, input_mask=0x45),
             _decision(
                 "ok",
                 current="left",
@@ -148,15 +148,18 @@ def _episode(tmp_path):
             ),
         ),
         (
-            _snapshot(3, player_state=2, lives=1),
+            _snapshot(3, player_state=2, lives=1, x=190.0, input_mask=0x85),
             _decision("physical-hit", current="right"),
         ),
-        (_snapshot(4, player_state=2, lives=1), _decision("player-not-active")),
+        (
+            _snapshot(4, player_state=2, lives=1, x=190.0),
+            _decision("player-not-active"),
+        ),
         (
             _snapshot(5, lives=1),
             _decision("ok", published="stay", legal=("stay", "left")),
         ),
-        (_snapshot(6, lives=1, in_menu=True), _decision("passive")),
+        (_snapshot(6, lives=1), _decision("passive")),
     )
     for snapshot, decision in rows:
         recorder.record(snapshot, decision)
@@ -205,7 +208,7 @@ def test_action_exposure_metadata_round_trips_across_input_lease(tmp_path) -> No
         _decision("ok", published="left", legal=("left", "right"), exposure=exposure),
     )
     recorder.record(
-        _snapshot(1),
+        _snapshot(1, x=190.0, input_mask=0x45),
         _decision(
             "input-lease",
             current="left",
@@ -214,7 +217,10 @@ def test_action_exposure_metadata_round_trips_across_input_lease(tmp_path) -> No
             exposure=exposure,
         ),
     )
-    recorder.record(_snapshot(2, in_menu=True), _decision("passive", current="left"))
+    recorder.record(
+        _snapshot(2, x=188.0, input_mask=0x45),
+        _decision("passive", current="left"),
+    )
     run_dir = recorder.close(
         {
             "termination_reason": "practice-stage-complete",

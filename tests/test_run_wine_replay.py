@@ -37,9 +37,10 @@ def test_direct_entrypoint_resolves_repository_imports(tmp_path) -> None:
 def test_replay_completion_and_trace_are_machine_auditable(tmp_path) -> None:
     controller = tmp_path / "controller.log"
     controller.write_bytes(
-        b"external replay silentselene-th06-75508: "
-        b"external-replay-route-complete; physical_hits=0; bombs=0; "
-        b"corpus=Z:\\corpora\\run-1\r\n"
+        b"\x1b[?25lexternal replay silentselene-th06-75508: "
+        b"external-replay-route-complete; physica\r\n"
+        b"l_hits=0; bombs=0; corpus=Z:\\corpora\\run-1\r\n"
+        b"\x1b[?25h"
     )
     trace = tmp_path / "trace.jsonl"
     trace.write_text(

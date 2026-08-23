@@ -13,21 +13,28 @@ from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, fields, is_dataclass
 from pathlib import Path
 import queue
+import struct
 import tempfile
 import threading
 import time
 
-from .retail.model import BUTTON_BOMB
+from .retail.model import BUTTON_BOMB, action_from_input
 from .policy_api import ActionExposure
 
 
 RUN_SCHEMA = "th06-rl-run-v1"
 MANIFEST_SCHEMA = "th06-rl-manifest-v3"
 OBJECT_SCHEMA = "th06-rl-source-object-v1"
-FRAME_SCHEMA = "th06-rl-authoritative-frame-v14"
-TRANSITION_SCHEMA = "th06-rl-transition-v14"
-LEGACY_FRAME_SCHEMAS = frozenset({"th06-rl-authoritative-frame-v13"})
-LEGACY_TRANSITION_SCHEMAS = frozenset({"th06-rl-transition-v13"})
+FRAME_SCHEMA = "th06-rl-authoritative-frame-v15"
+TRANSITION_SCHEMA = "th06-rl-transition-v15"
+LEGACY_FRAME_SCHEMAS = frozenset({
+    "th06-rl-authoritative-frame-v13",
+    "th06-rl-authoritative-frame-v14",
+})
+LEGACY_TRANSITION_SCHEMAS = frozenset({
+    "th06-rl-transition-v13",
+    "th06-rl-transition-v14",
+})
 EVENT_SCHEMA = "th06-rl-event-v1"
 FRAME_BUDGET_MS = 1000.0 / 60.0
 # Match one shard of burst tolerance.  A dense control root is bounded by 640
@@ -691,14 +698,11 @@ def _transition(before: _Envelope, after: _Envelope) -> dict[str, object]:
         # that the game sampled it.
         commanded_action = before.evidence.current_action
     sampled_action = after.evidence.current_action
-    player_motion_witnessed = (
-        outcome["elapsed_frames"] == 1
-        and before.snapshot.stage == after.snapshot.stage
-        and before.snapshot.player_state in (0, 3)
-        and not after.snapshot.time_stopped
-        and sampled_action is not None
+    executed_action = physically_executed_action(
+        before.snapshot,
+        after.snapshot,
+        sampled_action=sampled_action,
     )
-    executed_action = sampled_action if player_motion_witnessed else None
     return {
         "schema_version": TRANSITION_SCHEMA,
         "sequence": before.sequence,
@@ -712,7 +716,10 @@ def _transition(before: _Envelope, after: _Envelope) -> dict[str, object]:
         "published_action": before.evidence.published_action,
         # ``commanded_action`` is the policy intervention. ``sampled_action``
         # is witnessed at the following completed-calc root. Only a contiguous
-        # active-player link can name a physical ``executed_action``.
+        # active-player link whose position is bit-exact under a witnessed
+        # input can name a physical ``executed_action``. Replay/lifecycle
+        # boundaries can update the sampled mask after movement; in that case
+        # the prior witnessed mask, rather than the next mask, is retained.
         "commanded_action": commanded_action,
         "sampled_action": sampled_action,
         "executed_action": executed_action,
@@ -758,6 +765,68 @@ def _transition(before: _Envelope, after: _Envelope) -> dict[str, object]:
             "failure": failure,
         },
     }
+
+
+def _f32(value: float) -> float:
+    return struct.unpack("<f", struct.pack("<f", value))[0]
+
+
+def _f32_bits(value: float) -> int:
+    return struct.unpack("<I", struct.pack("<f", value))[0]
+
+
+def _project_player_center(snapshot, action) -> tuple[float, float]:
+    diagonal = action.dx != 0 and action.dy != 0
+    speed = (
+        snapshot.focus_diagonal_speed if diagonal else snapshot.focus_speed
+    ) if action.focused else (
+        snapshot.normal_diagonal_speed if diagonal else snapshot.normal_speed
+    )
+    return (
+        min(376.0, max(8.0, _f32(_f32(snapshot.x) + _f32(action.dx * speed)))),
+        min(432.0, max(16.0, _f32(_f32(snapshot.y) + _f32(action.dy * speed)))),
+    )
+
+
+def physically_executed_action(
+    before,
+    after,
+    *,
+    sampled_action: str | None,
+) -> str | None:
+    """Name movement only when completed-root geometry witnesses its input.
+
+    Most TH06 roots use the input mask captured at ``after`` for movement from
+    ``before``. During a small number of replay/lifecycle boundaries, the game
+    updates that mask after Player movement; the prior root then supplies the
+    matching witnessed mask. Paused, inactive, gapped, or otherwise ambiguous
+    links return ``None`` instead of asserting delivery.
+    """
+    if (
+        sampled_action is None
+        or int(after.frame) - int(before.frame) != 1
+        or int(after.stage) != int(before.stage)
+        or int(before.player_state) not in (0, 3)
+        or bool(before.in_menu)
+        or bool(after.in_menu)
+        or bool(before.time_stopped)
+        or bool(after.time_stopped)
+    ):
+        return None
+    sampled = action_from_input(int(after.input_mask))
+    if sampled.name != sampled_action:
+        return None
+    prior = action_from_input(int(before.input_mask))
+    candidates = (sampled,) if prior.name == sampled.name else (sampled, prior)
+    actual = (_f32(float(after.x)), _f32(float(after.y)))
+    for candidate in candidates:
+        expected = _project_player_center(before, candidate)
+        if (
+            _f32_bits(expected[0]) == _f32_bits(actual[0])
+            and _f32_bits(expected[1]) == _f32_bits(actual[1])
+        ):
+            return candidate.name
+    return None
 
 
 class CorpusRecorder:
