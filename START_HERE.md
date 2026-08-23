@@ -56,8 +56,10 @@ Verified expert replay is now the active data boundary. Public `.rpy` files are
 downloaded reproducibly but are not trusted as trajectories until original
 Japanese TH06 1.02h under Wine plays each file to completion while the passive
 recorder verifies version, HIT, Bomb, lifecycle, and digest. Two independent
-playbacks of one source must first produce identical normalized factual and
-witnessed-action digests.
+playbacks of one source must each pass the v16 audit, then agree exactly on
+shared physical/action roots with at least 99% root and 98% action-change
+coverage. Missing captured frames remain observation gaps; they are never
+filled from the other playback.
 
 Replay supports recurrent behavior cloning and no-hit occupancy. It has no
 randomized propensity and cannot provide counterfactual action effects or

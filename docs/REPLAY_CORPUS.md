@@ -140,16 +140,21 @@ compare the two ignored reports mechanically:
 
 The comparison requires two distinct physical episode IDs; equal replay,
 manifest, code, executable, recorder, configured-game, Windows-Python, and Wine
-identities; and an identical normalized factual/action digest. A comparison
-failure is an infrastructure result and blocks learner use rather than being
-smoothed away.
+identities; shared roots in all six stages; at least 99% shared-root coverage
+relative to the smaller stream; at least 98% shared action-change coverage;
+and zero physical or action-witness mismatch on every shared root. Exact
+whole-stream digest equality is diagnostic only because asynchronous capture
+can omit different frames. An omitted frame remains a gap and is never copied
+from the other run.
 
-Replay learner data requires transition schema v15 or later. The next-root
-mask is stored as `sampled_action`; `executed_action` additionally requires a
-bit-exact player-motion witness and may be the prior-root mask at a physical
-lifecycle boundary. Paused, gapped, or unmatched links keep execution unknown
-and are excluded from causal action use. Schema-v14 playback directories must
-be recaptured rather than relabelled offline.
+Replay learner data requires frame and transition schema v16. At every root,
+the paused recorder follows retail `g_ReplayManager`'s current input record and
+requires its gameplay bits to equal `g_CurFrameInput`; a priority-0 controller
+overwrite is resumed and retried. The next-root mask is stored as
+`sampled_action`; `executed_action` additionally requires a bit-exact active
+player successor under that mask. Prior-mask fallback, paused/gapped links, and
+unmatched motion are not causal replay action evidence. Schema-v14 and v15
+playback directories must be recaptured rather than relabelled offline.
 
 Manual playback remains diagnostic only. To inspect manually, copy one
 verified local file to an unused numbered slot, start original TH06 1.02h under
@@ -169,7 +174,8 @@ For each replay digest, the passive runner must establish:
 6. zero physical HIT and zero Bomb in captured facts;
 7. no capture, storage, action-authority, or cleanup failure;
 8. exact restoration of the replay slot and release of all menu input;
-9. a second playback with the same factual/action digest before training use.
+9. a second playback passing the fixed shared-root/action-change differential
+   before training use.
 
 A desync, HIT, Bomb, version rejection, missing stage, manual intervention, or
 infra failure rejects that playback. It does not justify editing the trajectory

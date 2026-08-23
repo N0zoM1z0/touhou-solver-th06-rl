@@ -95,8 +95,10 @@ For each restored expert replay run, execute:
 ```
 
 Then rerun `scripts/compare_wine_replay_runs.py` on the two restored
-`report.json` files. Preserve the original report bytes: their SHA-256 values
-are inputs to the comparison result and provenance chain.
+`report.json` files. If their recorded absolute corpus roots changed, pass
+`--left-run-dir` and `--right-run-dir` with the two restored run directories.
+Preserve the original report bytes: their SHA-256 values are inputs to the
+comparison result and provenance chain.
 
 No restored corpus is admitted merely because its directory exists. Manifest
 shard hashes, episode linkage, passive-capture contract, HIT/Bomb conservation,

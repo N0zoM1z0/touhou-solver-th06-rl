@@ -122,9 +122,11 @@ auxiliary labels. The concise evidence and immutable hashes are in
 
 Before learning from a public replay, can two independent normal-speed
 playbacks in original Japanese TH06 1.02h under Wine complete with zero HIT and
-Bomb, pass the passive-capture audit, and produce the same normalized factual
-and witnessed-action digest? A downloaded `.rpy` or metadata page alone is not
-gameplay evidence.
+Bomb, pass the v16 replay-record input-phase audit, and agree exactly on shared
+factual and witnessed-action roots under fixed coverage bounds? A downloaded
+`.rpy` or metadata page alone is not gameplay evidence. Exact whole-stream
+equality is not required because capture gaps are factual and must not be
+imputed.
 
 ### RQ2: Is expert control predictable from portable factual history?
 
@@ -234,7 +236,8 @@ renaming a split.
 1. Acquire replay files only through the hash-pinned source manifest.
 2. Run one source twice at normal speed in original Wine. Stop and repair the
    recorder/playback boundary if either route is incomplete, contains HIT or
-   Bomb, fails audit, or the normalized digests disagree.
+   Bomb, fails audit, shares under 99% of the smaller root stream or 98% of its
+   action changes, or has any shared physical/action mismatch.
 3. Extend passive capture across players and all four shot types only after the
    two-run differential passes. Keep source identity as provenance and split
    groups, never as an actor feature.

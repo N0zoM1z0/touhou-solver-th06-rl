@@ -45,9 +45,10 @@ Earlier experiments established useful state-danger signal but did not
 establish episode-stable relative value for fixed h12 action intentions.  A
 final preregistered temporal factorization strengthened state prediction but
 failed its overall gate, so that action-ranking line is retired.  The current
-boundary is reproducible expert replay: two identical original-Wine playbacks
-must first produce the same factual/action digest, followed by the smallest
-whole-episode recurrent behavior-cloning test.  This paper records the evolving
+boundary is reproducible expert replay: two original-Wine playbacks must pass
+independent audits and agree exactly on sufficiently covered shared physical
+and action roots, followed by the smallest whole-episode recurrent
+behavior-cloning test.  This paper records the evolving
 problem definition, research questions, decisions, and next falsifiable
 solution rather than a chronology of model sweeps.
 \end{abstract}
@@ -150,9 +151,10 @@ known behavior probabilities, elapsed game frames, and total complete-route
 \hit{} count?  No unexecuted successor may be manufactured.
 
 \paragraph{RQ4: replay reproducibility.}
-Does one public replay produce the same complete factual and witnessed-action
-stream in two independent normal-speed original-Wine playbacks?  A downloaded
-\texttt{.rpy}, website claim, or parsed header is not a trajectory.
+Does one public replay produce identical facts and witnessed actions wherever
+two independently sampled normal-speed original-Wine playbacks observe the
+same game root?  A downloaded \texttt{.rpy}, website claim, parsed header, or
+unattainable whole-stream equality requirement is not a trajectory.
 
 \paragraph{RQ5: expert-control learnability.}
 After RQ4 passes, can portable causal physical history predict an expert's next
@@ -238,7 +240,16 @@ container properties.  Original TH06 must then execute each input program
 while a passive recorder observes physical roots.  Menu control is removed
 before the first captured battle root; the controller publishes no battle
 movement.  Admission requires completion, zero \hit{}, zero Bomb, full audit,
-process and replay-slot cleanup, and a second identical factual/action digest.
+process and replay-slot cleanup, and a second playback with at least 99\%
+shared-root and 98\% shared action-change coverage and zero shared mismatch.
+Different omitted roots remain factual gaps and are never imputed.
+
+The recorder also closes a sub-frame input boundary.  Calc priority 0 can
+temporarily replace the global input before the game-frame clock advances;
+priority 5 then reloads the replay record before Player runs.  Schema v16
+therefore follows the retail ReplayManager's current record while paused and
+admits a root only when its gameplay bits match the global input.  This is an
+input-provenance witness, not a replay interpreter.
 
 Replay has no randomized causal propensity.  A raw schema placeholder of one
 must never be interpreted as action support.  Replay supplies expert occupancy
@@ -330,8 +341,8 @@ Is h12 relative action value established? & The final factorization's
 relative-action uncertainty crossed zero and a frozen output-bound gate failed
 & Stop h12 action ranking; no export or value learner \\
 Can expert replay become factual training data? & Source and format hashes are
-verified; original-Wine repeated playback is the current open gate & Do not
-train until the playback differential passes \\
+verified; v15 exposed a sub-frame input tear and exact-stream equality exposed
+sampling gaps & Require v16 record witness and fixed shared-root differential \\
 \bottomrule
 \end{tabular}
 \caption{Compact evidence that constrains current work.}
@@ -389,8 +400,8 @@ The project now asks a narrower and more useful question: can exact original-
 Wine facts and portable causal history support expert-action learnability and,
 later, complete-route policy improvement without inflating the online safety
 claim?  The h12 fixed-intention route has answered ``not established'' and is
-closed.  Repeated expert replay playback and a controlled recurrent imitation
-test are the next fast falsification boundary.  Each added mechanism must earn
+closed.  Paired shared-root replay verification and a controlled recurrent
+imitation test are the next fast falsification boundary.  Each added mechanism must earn
 its place by resolving a measured failure; failed routes keep their decisions
 and lose their active code.
 

@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Compare two admitted passive Wine playbacks of one TH06 replay."""
+"""Compare shared factual roots from two admitted passive Wine playbacks."""
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
+
+from th06_rl.corpus import FRAME_SCHEMA
+from th06_rl.retail.model import action_from_input
 
 
-SCHEMA = "th06-rl-original-wine-replay-differential-v1"
+SCHEMA = "th06-rl-original-wine-replay-differential-v2"
 REPORT_SCHEMA = "th06-rl-original-wine-replay-import-v1"
+MIN_SHARED_ROOT_FRACTION = 0.99
+MIN_SHARED_ACTION_CHANGE_FRACTION = 0.98
 IDENTITY_FIELDS = (
     "source_id",
     "source_sha256",
@@ -23,6 +29,20 @@ IDENTITY_FIELDS = (
     "configured_game_config_sha256",
     "wine_version",
 )
+# Capture scheduling and laser velocity reconstruction depend on which roots
+# happened to be observed.  Exact laser structs remain in raw_laser_records.
+_NONPHYSICAL_FIELDS = frozenset({
+    "capture_attempts",
+    "bullet_read_retries",
+    "lasers",
+})
+_ACTION_WITNESS_FIELDS = frozenset({
+    "input_mask",
+    "replay_frame_id",
+    "replay_input_frame",
+    "replay_input_mask",
+})
+_MAX_COUNTEREXAMPLES = 32
 
 
 def _sha256(path: Path) -> str:
@@ -40,7 +60,7 @@ def _load(path: Path) -> dict[str, Any]:
     return value
 
 
-def _sole_digest(report: dict[str, Any], label: str, errors: list[str]) -> Any:
+def _sole_audit(report: dict[str, Any], label: str, errors: list[str]) -> Any:
     audits = report.get("corpus_audits")
     if not isinstance(audits, list) or len(audits) != 1:
         errors.append(f"{label}: expected exactly one corpus audit")
@@ -51,14 +71,201 @@ def _sole_digest(report: dict[str, Any], label: str, errors: list[str]) -> Any:
         return None
     digest = audit.get("normalized_factual_digest")
     if not isinstance(digest, dict) or not isinstance(digest.get("sha256"), str):
-        errors.append(f"{label}: normalized factual/action digest is absent")
+        errors.append(f"{label}: individual normalized factual digest is absent")
+    return audit
+
+
+def _sole_run_id(report: dict[str, Any], label: str, errors: list[str]) -> str | None:
+    run_ids = (report.get("trace") or {}).get("run_ids")
+    if not isinstance(run_ids, list) or len(run_ids) != 1 or not run_ids[0]:
+        errors.append(f"{label}: report does not identify one physical episode")
         return None
-    return digest
+    return str(run_ids[0])
+
+
+def _run_dir(
+    report: dict[str, Any],
+    run_id: str | None,
+    override: Path | None,
+    label: str,
+    errors: list[str],
+) -> Path | None:
+    if run_id is None:
+        return None
+    value = override
+    if value is None and isinstance(report.get("corpus_root"), str):
+        value = Path(str(report["corpus_root"])) / run_id
+    if value is None:
+        errors.append(f"{label}: corpus directory is not available")
+        return None
+    value = value.resolve()
+    if not (value / "manifest.json").is_file():
+        errors.append(f"{label}: corpus manifest is absent: {value}")
+        return None
+    return value
+
+
+def _frame_rows(run_dir: Path) -> Iterator[dict[str, Any]]:
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    shards = sorted(
+        (
+            row
+            for row in manifest.get("shards", ())
+            if isinstance(row, dict) and row.get("stream") == "frames"
+        ),
+        key=lambda row: (int(row.get("first_sequence", -1)), str(row.get("path"))),
+    )
+    if not shards:
+        raise ValueError("corpus has no frame shards")
+    for shard in shards:
+        relative = str(shard.get("path", ""))
+        path = run_dir / relative
+        if Path(relative).name != relative or not path.is_file() or path.is_symlink():
+            raise ValueError(f"invalid frame shard path: {relative}")
+        if _sha256(path) != shard.get("sha256"):
+            raise ValueError(f"frame shard hash differs: {relative}")
+        count = 0
+        with gzip.open(path, "rt", encoding="utf-8") as source:
+            for line in source:
+                row = json.loads(line)
+                if not isinstance(row, dict):
+                    raise ValueError("frame row is not an object")
+                yield row
+                count += 1
+        if count != int(shard.get("records", -1)):
+            raise ValueError(f"frame shard count differs: {relative}")
+
+
+def _canonical_hash(value: dict[str, Any]) -> str:
+    payload = json.dumps(
+        value,
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _root_index(run_dir: Path) -> dict[tuple[int, int], dict[str, Any]]:
+    result: dict[tuple[int, int], dict[str, Any]] = {}
+    expected_sequence = 0
+    for row in _frame_rows(run_dir):
+        if row.get("schema_version") != FRAME_SCHEMA:
+            raise ValueError(
+                f"paired replay requires current frame schema {FRAME_SCHEMA}"
+            )
+        if int(row.get("sequence", -1)) != expected_sequence:
+            raise ValueError("frame stream sequence is not contiguous")
+        snapshot = row.get("snapshot")
+        decision = row.get("decision")
+        if not isinstance(snapshot, dict) or not isinstance(decision, dict):
+            raise ValueError("frame lacks snapshot or decision")
+        stage = int(snapshot.get("stage", -1))
+        frame = int(snapshot.get("frame", -1))
+        key = (stage, frame)
+        input_mask = int(snapshot.get("input_mask", -1))
+        replay_mask = int(snapshot.get("replay_input_mask", -1))
+        action = str(decision.get("current_action", ""))
+        if (
+            stage not in range(1, 7)
+            or frame < 0
+            or key in result
+            or replay_mask < 0
+            or action_from_input(input_mask).name != action
+            or replay_mask != input_mask & 0x01F7
+        ):
+            raise ValueError(f"invalid replay root at sequence {expected_sequence}")
+        physical = {
+            name: value
+            for name, value in snapshot.items()
+            if name not in _NONPHYSICAL_FIELDS | _ACTION_WITNESS_FIELDS
+        }
+        result[key] = {
+            "physical_sha256": _canonical_hash(physical),
+            "action": action,
+            "witness": tuple(
+                int(snapshot.get(name, -1))
+                for name in sorted(_ACTION_WITNESS_FIELDS)
+            ),
+        }
+        expected_sequence += 1
+    if not result:
+        raise ValueError("corpus contains no replay roots")
+    return result
+
+
+def _action_changes(index: dict[tuple[int, int], dict[str, Any]]) -> set[tuple[int, int]]:
+    changes = set()
+    for stage, frame in index:
+        previous = (stage, frame - 1)
+        if previous in index and index[previous]["action"] != index[(stage, frame)]["action"]:
+            changes.add((stage, frame))
+    return changes
+
+
+def _compare_roots(
+    left: dict[tuple[int, int], dict[str, Any]],
+    right: dict[tuple[int, int], dict[str, Any]],
+) -> dict[str, Any]:
+    shared = set(left) & set(right)
+    left_changes = _action_changes(left)
+    right_changes = _action_changes(right)
+    common_changes = left_changes & right_changes
+    physical_counterexamples = []
+    action_counterexamples = []
+    for key in sorted(shared):
+        if left[key]["physical_sha256"] != right[key]["physical_sha256"]:
+            if len(physical_counterexamples) < _MAX_COUNTEREXAMPLES:
+                physical_counterexamples.append({"stage": key[0], "frame": key[1]})
+        if (
+            left[key]["action"] != right[key]["action"]
+            or left[key]["witness"] != right[key]["witness"]
+        ):
+            if len(action_counterexamples) < _MAX_COUNTEREXAMPLES:
+                action_counterexamples.append({
+                    "stage": key[0],
+                    "frame": key[1],
+                    "left_action": left[key]["action"],
+                    "right_action": right[key]["action"],
+                    "left_witness": list(left[key]["witness"]),
+                    "right_witness": list(right[key]["witness"]),
+                })
+    smaller = min(len(left), len(right))
+    smaller_changes = min(len(left_changes), len(right_changes))
+    return {
+        "left_roots": len(left),
+        "right_roots": len(right),
+        "shared_roots": len(shared),
+        "shared_root_fraction_of_smaller": len(shared) / smaller,
+        "left_only_roots": len(set(left) - shared),
+        "right_only_roots": len(set(right) - shared),
+        "left_action_changes": len(left_changes),
+        "right_action_changes": len(right_changes),
+        "shared_action_changes": len(common_changes),
+        "shared_action_change_fraction_of_smaller": (
+            len(common_changes) / smaller_changes if smaller_changes else 0.0
+        ),
+        "observed_stages": sorted({stage for stage, _frame in shared}),
+        "physical_mismatches": sum(
+            left[key]["physical_sha256"] != right[key]["physical_sha256"]
+            for key in shared
+        ),
+        "action_witness_mismatches": sum(
+            left[key]["action"] != right[key]["action"]
+            or left[key]["witness"] != right[key]["witness"]
+            for key in shared
+        ),
+        "physical_counterexamples": physical_counterexamples,
+        "action_witness_counterexamples": action_counterexamples,
+    }
 
 
 def compare_reports(
     left_path: Path,
     right_path: Path,
+    *,
+    left_run_dir: Path | None = None,
+    right_run_dir: Path | None = None,
 ) -> dict[str, Any]:
     left_path = left_path.resolve()
     right_path = right_path.resolve()
@@ -67,6 +274,7 @@ def compare_reports(
     errors: list[str] = []
     if left_path == right_path:
         errors.append("the two report paths are identical")
+    audits = {}
     for label, report in (("left", left), ("right", right)):
         if report.get("schema") != REPORT_SCHEMA:
             errors.append(f"{label}: report schema is not {REPORT_SCHEMA}")
@@ -80,46 +288,73 @@ def compare_reports(
             errors.append(f"{label}: replay slot restoration did not pass")
         if report.get("leftover_prefix_processes") != []:
             errors.append(f"{label}: Wine prefix cleanup did not pass")
+        audits[label] = _sole_audit(report, label, errors)
     identity_equal: dict[str, bool] = {}
     for field in IDENTITY_FIELDS:
         same = left.get(field) is not None and left.get(field) == right.get(field)
         identity_equal[field] = same
         if not same:
             errors.append(f"identity differs or is absent: {field}")
-    left_digest = _sole_digest(left, "left", errors)
-    right_digest = _sole_digest(right, "right", errors)
-    digest_equal = bool(
-        left_digest is not None
-        and right_digest is not None
-        and left_digest == right_digest
-    )
-    if not digest_equal:
-        errors.append("normalized factual/action digests differ")
-    left_run_ids = (left.get("trace") or {}).get("run_ids")
-    right_run_ids = (right.get("trace") or {}).get("run_ids")
+    left_run_id = _sole_run_id(left, "left", errors)
+    right_run_id = _sole_run_id(right, "right", errors)
     distinct_episode_ids = bool(
-        isinstance(left_run_ids, list)
-        and len(left_run_ids) == 1
-        and isinstance(right_run_ids, list)
-        and len(right_run_ids) == 1
-        and left_run_ids != right_run_ids
+        left_run_id and right_run_id and left_run_id != right_run_id
     )
     if not distinct_episode_ids:
         errors.append("reports do not identify two distinct physical episodes")
+    left_dir = _run_dir(left, left_run_id, left_run_dir, "left", errors)
+    right_dir = _run_dir(right, right_run_id, right_run_dir, "right", errors)
+    root_comparison = None
+    if left_dir is not None and right_dir is not None:
+        try:
+            root_comparison = _compare_roots(
+                _root_index(left_dir),
+                _root_index(right_dir),
+            )
+        except (OSError, TypeError, ValueError) as error:
+            errors.append(f"paired root comparison failed: {error}")
+    if root_comparison is not None:
+        if root_comparison["observed_stages"] != list(range(1, 7)):
+            errors.append("shared roots do not cover all six stages")
+        if (
+            root_comparison["shared_root_fraction_of_smaller"]
+            < MIN_SHARED_ROOT_FRACTION
+        ):
+            errors.append("shared-root coverage is below the preregistered bound")
+        if (
+            root_comparison["shared_action_change_fraction_of_smaller"]
+            < MIN_SHARED_ACTION_CHANGE_FRACTION
+        ):
+            errors.append("shared action-change coverage is below the preregistered bound")
+        if root_comparison["physical_mismatches"]:
+            errors.append("shared physical roots differ")
+        if root_comparison["action_witness_mismatches"]:
+            errors.append("shared replay action witnesses differ")
+    left_digest = (audits.get("left") or {}).get("normalized_factual_digest")
+    right_digest = (audits.get("right") or {}).get("normalized_factual_digest")
+    exact_stream_digest_equal = bool(
+        isinstance(left_digest, dict)
+        and isinstance(right_digest, dict)
+        and left_digest == right_digest
+    )
     return {
         "schema": SCHEMA,
         "passes": not errors,
         "errors": errors,
+        "thresholds": {
+            "minimum_shared_root_fraction_of_smaller": MIN_SHARED_ROOT_FRACTION,
+            "minimum_shared_action_change_fraction_of_smaller": (
+                MIN_SHARED_ACTION_CHANGE_FRACTION
+            ),
+        },
         "left": {"path": str(left_path), "sha256": _sha256(left_path)},
         "right": {"path": str(right_path), "sha256": _sha256(right_path)},
         "source_id": left.get("source_id"),
         "source_sha256": left.get("source_sha256"),
         "identity_equal": identity_equal,
         "distinct_episode_ids": distinct_episode_ids,
-        "normalized_factual_action_digest_equal": digest_equal,
-        "normalized_factual_action_digest": (
-            left_digest if digest_equal else None
-        ),
+        "exact_whole_stream_digest_equal_diagnostic": exact_stream_digest_equal,
+        "root_comparison": root_comparison,
     }
 
 
@@ -127,13 +362,20 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("left_report", type=Path)
     parser.add_argument("right_report", type=Path)
+    parser.add_argument("--left-run-dir", type=Path)
+    parser.add_argument("--right-run-dir", type=Path)
     parser.add_argument("--output", type=Path)
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    result = compare_reports(args.left_report, args.right_report)
+    result = compare_reports(
+        args.left_report,
+        args.right_report,
+        left_run_dir=args.left_run_dir,
+        right_run_dir=args.right_run_dir,
+    )
     encoded = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
