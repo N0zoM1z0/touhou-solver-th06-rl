@@ -4,6 +4,7 @@ import pytest
 from th06_rl.th06.control_capture import (
     _completed_calc_lag,
     _read_bulk_view,
+    _read_replay_input_witness,
     read_passive_input_delivery,
 )
 from th06_rl.retail import native
@@ -83,6 +84,62 @@ def test_stage_change_does_not_reuse_prior_lag():
         bullet_time=1,
         passive=False,
     ) == (5, 0, True)
+
+
+def test_replay_input_witness_reads_current_retail_record():
+    manager_pointer = 0x120000
+    input_pointer = 0x130000
+    manager = bytearray(native.REPLAY_MANAGER_INPUT_POINTER_OFFSET + 4)
+    struct.pack_into("<i", manager, native.REPLAY_MANAGER_FRAME_ID_OFFSET, 123)
+    struct.pack_into("<i", manager, native.REPLAY_MANAGER_IS_DEMO_OFFSET, 1)
+    struct.pack_into(
+        "<I", manager, native.REPLAY_MANAGER_INPUT_POINTER_OFFSET, input_pointer
+    )
+    record = struct.pack("<iHH", 120, 0x25, 0)
+
+    class Process:
+        @staticmethod
+        def read(address, size):
+            values = {
+                (native.ADDR_REPLAY_MANAGER_POINTER, 4): struct.pack(
+                    "<I", manager_pointer
+                ),
+                (manager_pointer, len(manager)): bytes(manager),
+                (input_pointer, 8): record,
+            }
+            return values[(address, size)]
+
+    assert _read_replay_input_witness(
+        Process(), native, replay_or_demo=True, current_input=0x25
+    ) == (123, 120, 0x25)
+
+
+def test_replay_input_witness_rejects_supervisor_clear_window():
+    manager_pointer = 0x120000
+    input_pointer = 0x130000
+    manager = bytearray(native.REPLAY_MANAGER_INPUT_POINTER_OFFSET + 4)
+    struct.pack_into("<i", manager, native.REPLAY_MANAGER_FRAME_ID_OFFSET, 123)
+    struct.pack_into("<i", manager, native.REPLAY_MANAGER_IS_DEMO_OFFSET, 1)
+    struct.pack_into(
+        "<I", manager, native.REPLAY_MANAGER_INPUT_POINTER_OFFSET, input_pointer
+    )
+
+    class Process:
+        @staticmethod
+        def read(address, size):
+            values = {
+                (native.ADDR_REPLAY_MANAGER_POINTER, 4): struct.pack(
+                    "<I", manager_pointer
+                ),
+                (manager_pointer, len(manager)): bytes(manager),
+                (input_pointer, 8): struct.pack("<iHH", 120, 0x25, 0),
+            }
+            return values[(address, size)]
+
+    with pytest.raises(native._SnapshotReplayInputPhaseIncomplete):
+        _read_replay_input_witness(
+            Process(), native, replay_or_demo=True, current_input=0
+        )
 
 
 def test_passive_input_delivery_reads_one_coherent_game_frame(monkeypatch):

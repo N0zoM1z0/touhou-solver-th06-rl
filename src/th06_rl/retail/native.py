@@ -44,6 +44,7 @@ ADDR_GAME_MANAGER = 0x69BCA0
 ADDR_CURRENT_INPUT = 0x69D904
 ADDR_RNG = 0x69D8F8
 ADDR_CHAIN = 0x69D918
+ADDR_REPLAY_MANAGER_POINTER = 0x6D3F18
 ADDR_SUPERVISOR = 0x6C6D18
 ADDR_PLAYER = 0x6CA628
 ADDR_FRAME_MULTIPLIER = 0x6C6EC0
@@ -68,6 +69,11 @@ CHAIN_ELEM_CALLBACK_OFFSET = 0x4
 CHAIN_ELEM_NEXT_OFFSET = 0x14
 CHAIN_ELEM_ARG_OFFSET = 0x1C
 CHAIN_ELEM_SIZE = 0x20
+REPLAY_MANAGER_FRAME_ID_OFFSET = 0x00
+REPLAY_MANAGER_IS_DEMO_OFFSET = 0x08
+REPLAY_MANAGER_INPUT_POINTER_OFFSET = 0x48
+REPLAY_INPUT_FRAME_OFFSET = 0x00
+REPLAY_INPUT_MASK_OFFSET = 0x04
 RESULT_SCREEN_ON_UPDATE = 0x42D98E
 RESULT_SCREEN_STATE_SIZE = 0x34
 
@@ -323,6 +329,17 @@ class _SnapshotPhaseIncomplete(RuntimeError):
         )
         self.game_frame = game_frame
         self.bullet_time = bullet_time
+
+
+class _SnapshotReplayInputPhaseIncomplete(RuntimeError):
+    def __init__(self, current_input: int, replay_input: int):
+        super().__init__(
+            "replay input phase incomplete: "
+            f"g_CurFrameInput={current_input:#06x}, "
+            f"current replay record={replay_input:#06x}"
+        )
+        self.current_input = current_input
+        self.replay_input = replay_input
 
 
 def _decode_timeline_boss_slots(

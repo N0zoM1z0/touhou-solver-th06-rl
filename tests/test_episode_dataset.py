@@ -271,13 +271,13 @@ def test_decision_view_rejects_declared_hit_mismatch(tmp_path) -> None:
         list(iter_decision_epochs(run_dir))
 
 
-def test_passive_replay_rejects_pre_execution_witness_schema(tmp_path) -> None:
+def test_passive_replay_rejects_pre_input_phase_witness_schema(tmp_path) -> None:
     run_dir = _episode(tmp_path)
     run_path = run_dir / "run.json"
     run = json.loads(run_path.read_text(encoding="utf-8"))
     run["metadata"]["input_backend"] = "original-replay-manager-passive-v1"
-    run["schemas"]["frame"] = "th06-rl-authoritative-frame-v14"
-    run["schemas"]["transition"] = "th06-rl-transition-v14"
+    run["schemas"]["frame"] = "th06-rl-authoritative-frame-v15"
+    run["schemas"]["transition"] = "th06-rl-transition-v15"
     run_path.write_text(json.dumps(run), encoding="utf-8")
 
     with pytest.raises(EpisodeDatasetError, match="complete factual trajectory"):

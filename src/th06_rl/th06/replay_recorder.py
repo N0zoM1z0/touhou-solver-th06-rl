@@ -246,6 +246,9 @@ def run(args: argparse.Namespace) -> int:
                             "menu_input_publication": True,
                             "battle_input_publication": False,
                             "input_hook_removed_before_capture": True,
+                            "replay_input_phase_witness": (
+                                "retail-replay-record-equals-current-gameplay-input-v1"
+                            ),
                             "behavior_probability_semantics": (
                                 "schema-placeholder-not-a-causal-propensity"
                             ),

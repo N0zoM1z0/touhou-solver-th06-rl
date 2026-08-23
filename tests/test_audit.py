@@ -192,6 +192,9 @@ def test_passive_external_replay_has_its_own_capture_contract(tmp_path) -> None:
                 "menu_input_publication": True,
                 "battle_input_publication": False,
                 "input_hook_removed_before_capture": True,
+                "replay_input_phase_witness": (
+                    "retail-replay-record-equals-current-gameplay-input-v1"
+                ),
                 "behavior_probability_semantics": (
                     "schema-placeholder-not-a-causal-propensity"
                 ),
@@ -218,11 +221,25 @@ def test_passive_external_replay_has_its_own_capture_contract(tmp_path) -> None:
     )
     for stage in range(1, 7):
         recorder.record(
-            replace(_snapshot(10), stage=stage, replay_or_demo=True),
+            replace(
+                _snapshot(10),
+                stage=stage,
+                replay_or_demo=True,
+                replay_frame_id=10,
+                replay_input_frame=0,
+                replay_input_mask=0x05,
+            ),
             replace(evidence, phase_id=f"stage:{stage}"),
         )
         recorder.record(
-            replace(_snapshot(11), stage=stage, replay_or_demo=True),
+            replace(
+                _snapshot(11),
+                stage=stage,
+                replay_or_demo=True,
+                replay_frame_id=11,
+                replay_input_frame=0,
+                replay_input_mask=0x05,
+            ),
             replace(evidence, phase_id=f"stage:{stage}"),
         )
     run_dir = recorder.close(

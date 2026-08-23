@@ -30,6 +30,9 @@ SOURCE_RECORD_SCHEMA = "th06-1.02h-source-records-v3"
 OFFLINE_FACT_SCHEMA = "th06-1.02h-physical-facts-v1"
 MAX_CAPTURE_ATTEMPTS = 8
 DYNAMIC_BULLET_FLAGS = 0xDF1
+# ReplayManager::OnUpdateDemoHighPrio replaces exactly these gameplay bits.
+# Menu and unrelated controller bits remain outside this phase witness.
+REPLAY_CAPTURE_INPUT_MASK = 0x01F7
 
 
 def _read_bulk_view(process, address: int, size: int) -> memoryview:
@@ -219,10 +222,77 @@ class ControlSnapshot:
     power_item_count_for_score: int = 0
     bombs_remaining: int = 0
     extra_lives: int = 0
+    # Passive replay forensics.  The recorder admits a replay root only when
+    # g_CurFrameInput's gameplay bits equal the record currently selected by
+    # the retail ReplayManager.  -1 denotes ordinary non-replay control.
+    replay_frame_id: int = -1
+    replay_input_frame: int = -1
+    replay_input_mask: int = -1
     # Per-frame visual geometry for every occupied Enemy ANM VM. Enemy bounds
     # retirement uses this geometry, which cannot be recovered from the raw
     # record's pointer after Wine exits.
     enemy_sprite_dimensions: tuple[tuple[int, float, float], ...] = ()
+
+
+def _read_replay_input_witness(
+    process,
+    native,
+    *,
+    replay_or_demo: bool,
+    current_input: int,
+) -> tuple[int, int, int]:
+    """Witness the record whose input produced the current replay root.
+
+    Supervisor priority 0 can overwrite ``g_CurFrameInput`` before
+    GameManager advances its clock.  The physical clocks then still describe
+    the prior completed root, so clock parity alone cannot reject this narrow
+    priority-0..3 window.  ReplayManager retains its current immutable record;
+    its gameplay bits must agree with the global input before the root can be
+    used as witnessed replay action evidence.
+    """
+    if not replay_or_demo:
+        return -1, -1, -1
+    manager_pointer = struct.unpack(
+        "<I", process.read(native.ADDR_REPLAY_MANAGER_POINTER, 4)
+    )[0]
+    if manager_pointer == 0 or manager_pointer % 4:
+        raise native._SnapshotReadTorn("replay manager pointer is absent or unaligned")
+    manager = process.read(
+        manager_pointer,
+        native.REPLAY_MANAGER_INPUT_POINTER_OFFSET + 4,
+    )
+    frame_id = struct.unpack_from(
+        "<i", manager, native.REPLAY_MANAGER_FRAME_ID_OFFSET
+    )[0]
+    is_demo = struct.unpack_from(
+        "<i", manager, native.REPLAY_MANAGER_IS_DEMO_OFFSET
+    )[0]
+    input_pointer = struct.unpack_from(
+        "<I", manager, native.REPLAY_MANAGER_INPUT_POINTER_OFFSET
+    )[0]
+    if frame_id < 0 or is_demo != 1 or input_pointer == 0 or input_pointer % 4:
+        raise native._SnapshotReadTorn("invalid passive replay manager state")
+    record = process.read(input_pointer, 8)
+    replay_frame = struct.unpack_from(
+        "<i", record, native.REPLAY_INPUT_FRAME_OFFSET
+    )[0]
+    replay_input = struct.unpack_from(
+        "<H", record, native.REPLAY_INPUT_MASK_OFFSET
+    )[0]
+    if (
+        replay_frame < 0
+        or replay_frame > frame_id
+        or replay_input & ~REPLAY_CAPTURE_INPUT_MASK
+    ):
+        raise native._SnapshotReadTorn("invalid passive replay input record")
+    if (
+        current_input & REPLAY_CAPTURE_INPUT_MASK
+    ) != replay_input:
+        raise native._SnapshotReplayInputPhaseIncomplete(
+            current_input,
+            replay_input,
+        )
+    return frame_id, replay_frame, replay_input
 
 
 def _finite(*values: float) -> bool:
@@ -812,6 +882,14 @@ def _decode_control_once(
         manager_bytes,
         manager_relative(native.ENEMY_RANDOM_ITEM_TABLE_INDEX_OFFSET),
     )[0]
+    replay_frame_id, replay_input_frame, replay_input_mask = (
+        _read_replay_input_witness(
+            process,
+            native,
+            replay_or_demo=bool(replay or demo_mode),
+            current_input=input_mask,
+        )
+    )
     after = native.read_game_frame(process)
     if after != frame:
         raise native._SnapshotEpochChanged
@@ -883,6 +961,9 @@ def _decode_control_once(
     )
     return replace(
         control,
+        replay_frame_id=replay_frame_id,
+        replay_input_frame=replay_input_frame,
+        replay_input_mask=replay_input_mask,
         enemy_sprite_dimensions=tuple(
             (pointer, *source_sprite_dimensions[pointer])
             for pointer in sorted(enemy_sprite_pointers)
@@ -922,6 +1003,7 @@ def read_control_snapshot(
         except (
             native._SnapshotEpochChanged,
             native._SnapshotPhaseIncomplete,
+            native._SnapshotReplayInputPhaseIncomplete,
             native._SnapshotReadTorn,
             native.NativeDecodeError,
         ) as error:
@@ -1026,6 +1108,9 @@ def decode_control_snapshot(raw: dict[str, object]) -> ControlSnapshot:
     values.setdefault("pending_effect_rng_ids", ())
     values.setdefault("random_item_spawn_index", 0)
     values.setdefault("random_item_table_index", 0)
+    values.setdefault("replay_frame_id", -1)
+    values.setdefault("replay_input_frame", -1)
+    values.setdefault("replay_input_mask", -1)
     values.setdefault("enemy_sprite_dimensions", ())
 
     def decode_dimensions(name: str) -> dict[int, tuple[float, float]]:
@@ -1138,4 +1223,19 @@ def decode_control_snapshot(raw: dict[str, object]) -> ControlSnapshot:
             raise ValueError(
                 f"{CONTROL_CAPTURE_TIER} factual records are incomplete"
             )
+    if values["replay_or_demo"]:
+        try:
+            replay_frame_id = int(values["replay_frame_id"])
+            replay_input_frame = int(values["replay_input_frame"])
+            replay_input_mask = int(values["replay_input_mask"])
+            current_input = int(values["input_mask"])
+        except (TypeError, ValueError) as error:
+            raise ValueError("passive replay input witness is malformed") from error
+        if (
+            replay_frame_id < 0
+            or not 0 <= replay_input_frame <= replay_frame_id
+            or replay_input_mask & ~REPLAY_CAPTURE_INPUT_MASK
+            or current_input & REPLAY_CAPTURE_INPUT_MASK != replay_input_mask
+        ):
+            raise ValueError("passive replay input witness is inconsistent")
     return ControlSnapshot(**values)
