@@ -298,3 +298,8 @@ building all six development artifacts, run the formal fit in that order:
 The runner refuses a dirty repository, an unpaired feature artifact, player or
 replay leakage, a different split, or changed hyperparameters. `--development-smoke`
 permits pipeline debugging but stamps the result ineligible for evidence.
+
+`config/expert_replay_bc_admissions_v1.json` records the exact portable
+inventory as collection proceeds. It currently binds the admitted `75505`
+Reimu-B and `75508` Reimu-A train pairs and their derived feature manifests.
+It contains relative paths only, so it doubles as the restore checklist.

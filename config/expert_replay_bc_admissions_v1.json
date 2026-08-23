@@ -1,0 +1,82 @@
+{
+  "schema": "th06-rl-expert-replay-bc-admissions-v1",
+  "status": "collecting-development-split",
+  "preregistration": "config/expert_replay_bc_gate_v1.json",
+  "canonical_rule": "earlier serial capture is comparator left and sole learner episode",
+  "admissions": [
+    {
+      "source_id": "silentselene-th06-75505",
+      "source_sha256": "854e42a63fb203593235cca1082ce32ed8290b5eeeada167238b747dddfc4b6d",
+      "role": "train",
+      "player": "SOC",
+      "shot_type": "reimu-b",
+      "capture_repository_commit": "107b5f59721572564dc78ab51376c45a035fc05d",
+      "canonical": {
+        "run_dir": "corpora/expert-replays/silentselene-th06-75505/20260823T092032Z-144944000",
+        "artifact_dir": "artifacts/wine-replay-silentselene-th06-75505-20260823T092025Z",
+        "report_sha256": "9238bd79f136c9cb1a3232425621372f96c80b504b4ea7eabe74b410e1095bf2",
+        "audit_sha256": "15163d4591190bf22cf49c1fddb92f2b58e8ad2a3668dcb0027152ca8c035f9d"
+      },
+      "paired": {
+        "run_dir": "corpora/expert-replays/silentselene-th06-75505/20260823T100127Z-620685000",
+        "artifact_dir": "artifacts/wine-replay-silentselene-th06-75505-20260823T100121Z",
+        "report_sha256": "744edef717cbc995f7404790836b6f5eaa2bc81ba0ee5112d00e73a30af10e92",
+        "audit_sha256": "43b50051e450d16e76db96c4dfa9ac86a5b68b6798baad8703797a02fa892e04"
+      },
+      "differential": {
+        "path": "artifacts/replay-differential-75505-v17-20260823.json",
+        "sha256": "5b28a66a9372c02fc732cdcddf84f9244dd16193ab32685334b6dd1acbbdb3c1",
+        "shared_roots": 80760,
+        "shared_root_fraction_of_smaller": 0.999801921362781,
+        "shared_action_changes": 8891,
+        "shared_action_change_fraction_of_smaller": 0.9996626939509782,
+        "physical_mismatches": 0,
+        "action_witness_mismatches": 0
+      },
+      "feature": {
+        "path": "artifacts/expert-replay-bc-v1/features/silentselene-th06-75505-20260823T092032Z-144944000-paired-v2",
+        "manifest_sha256": "4542e3253c807bdb17ddcb72ccd12aa095fcb0a63eb07729fa9f357a8bc3765d",
+        "rows": 80449,
+        "segments": 73,
+        "action_changes": 8899
+      }
+    },
+    {
+      "source_id": "silentselene-th06-75508",
+      "source_sha256": "9f4afb2c9c4ecdfe45bc03b5ed749a1c1447fd59df2118a2f87ddd3cd15722a9",
+      "role": "train",
+      "player": "SOC",
+      "shot_type": "reimu-a",
+      "capture_repository_commit": "8cdc42ac36720585c9bd98c0df63bcf11f4a5e11",
+      "canonical": {
+        "run_dir": "corpora/expert-replays/silentselene-th06-75508/20260823T114556Z-570971300",
+        "artifact_dir": "artifacts/wine-replay-silentselene-th06-75508-20260823T114550Z",
+        "report_sha256": "ea909a3c641247758964e9f21511faa93582fc4b75bb56e512d855424702392a",
+        "audit_sha256": "484339f9951c9a89f11418d638bc03852b68d4ebb1f32511256c3142ea0175e3"
+      },
+      "paired": {
+        "run_dir": "corpora/expert-replays/silentselene-th06-75508/20260823T123017Z-746078500",
+        "artifact_dir": "artifacts/wine-replay-silentselene-th06-75508-20260823T123011Z",
+        "report_sha256": "e651d07a8b5b171b33841e1ddb8634f6649aac995fc56f223ae21b94ed8e38b3",
+        "audit_sha256": "65ed04162197e0baad4f659fd0fc245e1343b7f54e58b51d4931b3b56716554d"
+      },
+      "differential": {
+        "path": "artifacts/replay-differential-75508-v17-20260823.json",
+        "sha256": "061562e41947c6e305a2af91e2fef2e62a75d4c70f740aeb16c249d746758311",
+        "shared_roots": 86119,
+        "shared_root_fraction_of_smaller": 0.9997794237154334,
+        "shared_action_changes": 9930,
+        "shared_action_change_fraction_of_smaller": 0.9998993052059209,
+        "physical_mismatches": 0,
+        "action_witness_mismatches": 0
+      },
+      "feature": {
+        "path": "artifacts/expert-replay-bc-v1/features/silentselene-th06-75508-20260823T114556Z-570971300-paired-v2",
+        "manifest_sha256": "b335ca1dc72afbd643f0accc4b2047ea73ed497b6ea3e23e5d7a9c71d19c75bf",
+        "rows": 85968,
+        "segments": 66,
+        "action_changes": 9931
+      }
+    }
+  ]
+}

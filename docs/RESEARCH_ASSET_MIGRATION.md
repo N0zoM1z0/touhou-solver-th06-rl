@@ -64,6 +64,19 @@ and `744edef717cbc995f7404790836b6f5eaa2bc81ba0ee5112d00e73a30af10e92`;
 the differential SHA-256 is
 `5b28a66a9372c02fc732cdcddf84f9244dd16193ab32685334b6dd1acbbdb3c1`.
 
+The growing machine-readable inventory
+`config/expert_replay_bc_admissions_v1.json` is authoritative for every
+additional admitted development pair, including its relative corpus/artifact
+directories, report and audit hashes, differential summary, and reproducible
+feature artifact. Copy every canonical and paired raw directory named there;
+the current inventory includes admitted `75505` and `75508` train sources.
+After restoring the named paths, verify all small provenance hashes and the
+derived feature arrays with:
+
+```bash
+.venv/bin/python scripts/verify_expert_replay_bc_admissions.py
+```
+
 BC feature and fitted-model directories under
 `artifacts/expert-replay-bc-v1/` are derived products. Back them up for
 convenience, but they can be rebuilt only when the canonical corpus, both Wine
