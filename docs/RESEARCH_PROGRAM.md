@@ -143,6 +143,17 @@ enemy-record mismatches were forensic only. Schema v17 is therefore admitted
 as the current replay observation boundary; this does not assert raw source
 determinism or admit legacy corpora.
 
+Passing one loadout did not prove that every adapter field domain was correct.
+Serial all-shot acquisition subsequently exposed two independent recorder
+assumptions: the replay header stores a combined character/shot byte, and a
+fired Marisa-B type-3 laser can have signed source height during orb
+interpolation. Both attempts failed closed before learner admission. The
+corrections recompose runtime loadout identity and preserve the finite signed
+laser fact; they add no shot-specific policy behavior and do not normalize or
+omit the source state. One complete post-fix Marisa-B playback has now passed
+the original-Wine audit, but its reproducibility gate remains open until an
+independent matching playback passes the unchanged differential.
+
 ### RQ2: Is expert control predictable from portable factual history?
 
 With RQ1 passed, the question is whether a recurrent physical-event model can
@@ -157,9 +168,11 @@ KPnyanko are development validation.
 
 Collection is evidence-gated rather than counted by downloaded files. The
 tracked inventory currently admits paired canonical features for SOC Reimu-B,
-Reimu-A, and Marisa-A. SOC Marisa-B remains the final training episode before
-the two player-disjoint development-validation episodes. No fit starts on the
-partial split.
+Reimu-A, and Marisa-A. SOC Marisa-B has one complete post-fix Wine-verified
+canonical candidate, but no paired differential or feature artifact; it
+therefore remains the final unadmitted training episode before the two
+player-disjoint development-validation episodes. No fit starts on the partial
+split.
 
 ### RQ3: What portable history is needed to infer latent pattern phase?
 
@@ -264,7 +277,10 @@ renaming a split.
    all four training shot types.
    Every source must pass its fixed original-Wine replay admission procedure.
    Keep source identity as provenance and split groups, never as an actor
-   feature.
+   feature. At this checkpoint `75507` has one complete candidate captured at
+   `cc935fa`; pair it only from that exact clean commit, or collect a wholly
+   fresh two-run replacement at one later commit. Do not compare captures with
+   unequal repository identity.
 4. Run the committed smallest recurrent behavior-cloning family. On every
    held-out expert episode, physical history must beat frequency, action
    transition, action-history, and current-physics controls in both overall and

@@ -28,9 +28,12 @@ forbidden actor inputs.
 - The first v16 replay pair is rejected development evidence: two
   time-stopped raw roots had no valid completed-calc witness. Its fresh v17
   replacement passed with 99.98% shared-root coverage and zero portable-
-  physical or witnessed-action mismatch. The active boundary is serial
-  cross-player/all-shot acquisition followed by the smallest whole-episode
-  recurrent behavior-cloning learnability test.
+  physical or witnessed-action mismatch. Three of four frozen training
+  sources are now pair-admitted. The fourth, Marisa-B, has one complete
+  post-fix Wine playback but no paired differential or feature artifact. The
+  active boundary is finishing serial cross-player/all-shot admission and then
+  running the smallest whole-episode recurrent behavior-cloning learnability
+  test. No fit has started.
 
 Read [START_HERE.md](START_HERE.md), then
 [docs/RESEARCH_PROGRAM.md](docs/RESEARCH_PROGRAM.md). Replay acquisition and

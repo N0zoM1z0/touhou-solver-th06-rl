@@ -49,7 +49,8 @@ neither contains the captured physical facts, audit provenance, or the
 evidence needed to reproduce the paired decision. Record failed pairs as
 diagnostic measurements; do not call them admitted learner data.
 
-The current accepted v17 pair is the following irreplaceable measurement set:
+The boundary-confirming `75505` v17 pair is the following irreplaceable
+measurement set:
 
 ```text
 corpora/expert-replays/silentselene-th06-75505/20260823T092032Z-144944000/
@@ -69,13 +70,33 @@ The growing machine-readable inventory
 additional admitted development pair, including its relative corpus/artifact
 directories, report and audit hashes, differential summary, and reproducible
 feature artifact. Copy every canonical and paired raw directory named there;
-the current inventory includes admitted `75505` and `75508` train sources.
+the current inventory includes admitted `75505`, `75508`, and `75506` train
+sources.
 After restoring the named paths, verify all small provenance hashes and the
 derived feature arrays with:
 
 ```bash
 .venv/bin/python scripts/verify_expert_replay_bc_admissions.py
 ```
+
+The current `75507` Marisa-B work is deliberately absent from that inventory,
+but its failed-safe diagnosis and complete post-fix canonical candidate are
+also irreplaceable original-Wine measurements. Preserve these together if the
+current checkpoint is to remain resumable without repeating the first
+playback:
+
+```text
+corpora/expert-replays/silentselene-th06-75507/20260823T152535Z-135196800/
+artifacts/wine-replay-silentselene-th06-75507-20260823T152528Z/
+corpora/expert-replays/silentselene-th06-75507/20260823T155251Z-666373000/
+artifacts/wine-replay-silentselene-th06-75507-20260823T155245Z/
+```
+
+The latter run is a complete zero-HIT/Bomb Wine-verified candidate captured at
+`cc935fafc6d47efc83f9875d80e2055fe21f13fd`, but it remains non-learner data
+until a same-commit second playback passes the v3 differential. Its exact
+report and audit hashes are recorded in
+`decisions/2026-08-23-player-laser-signed-height.md`.
 
 BC feature and fitted-model directories under
 `artifacts/expert-replay-bc-v1/` are derived products. Back them up for

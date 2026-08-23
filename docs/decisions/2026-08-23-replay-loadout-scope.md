@@ -84,6 +84,8 @@ action changes. The exact relative paths and hashes are recorded in
 `scripts/verify_expert_replay_bc_admissions.py`.
 
 The evidence closes the mapping defect for Marisa-A without a role-specific
-special case. The next preregistered source is `75507` Marisa-B, which also
-exercises combined loadout byte `3`; any failure is handled under the same
-generic recorder and paired-admission contracts.
+special case. The subsequent `75507` Marisa-B captures also passed combined
+loadout byte `3`. Their first full attempt then exposed an independent signed
+player-laser geometry domain, handled under the same generic recorder and
+paired-admission contracts in
+`2026-08-23-player-laser-signed-height.md`.

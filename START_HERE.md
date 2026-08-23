@@ -76,8 +76,16 @@ value learning, export, and Wine control remain blocked.
 
 The portable admissions inventory now contains three of the four frozen SOC
 training episodes: Reimu-B `75505`, Reimu-A `75508`, and Marisa-A `75506`.
-Marisa-B `75507` is the next serial pair; the fixed cross-player BC fit remains
-blocked until all four train and both declared validation episodes are admitted.
+All-shot acquisition then exposed a recorder fact-domain assumption rather
+than a replay or learner failure: a fired Marisa-B type-3 laser can retain zero
+and negative source height while its orb interpolates above the playfield. The
+source-backed signed-height fix passed one complete audited `75507` playback
+at capture commit `cc935fa`, including the formerly rejected state. That run is
+an unpaired canonical candidate, not learner data. Resume with a second clean
+playback at that exact capture commit (or replace it with a wholly fresh pair
+at one later commit), then run the unchanged differential and feature gate.
+The fixed BC fit remains blocked until `75507` and both declared validation
+episodes are pair-admitted.
 
 ## Goal hierarchy
 

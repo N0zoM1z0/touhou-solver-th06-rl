@@ -177,6 +177,13 @@ overwrite is resumed and retried. The next-root mask is stored as
 player successor under that mask. Prior-mask fallback, paused/gapped links, and
 unmatched motion are not causal replay action evidence.
 
+Player-owned attack geometry remains a source fact, not a derived positive
+AABB. In particular, type-3 Marisa-B laser `half_height` is signed and can
+cross zero while the source slot remains fired; ordinary shot types retain the
+positive-size validity check. The source diagnosis and complete post-fix Wine
+result are recorded in
+[`decisions/2026-08-23-player-laser-signed-height.md`](decisions/2026-08-23-player-laser-signed-height.md).
+
 Time-stopped roots are not stored. Player and BulletManager return while time
 is stopped, so the priority-11 BulletManager clock cannot distinguish a sample
 taken before versus after priority-9 EnemyManager and priority-10 EffectManager.
@@ -311,3 +318,42 @@ inventory as collection proceeds. It currently binds the admitted `75505`
 Reimu-B, `75508` Reimu-A, and `75506` Marisa-A train pairs and their derived
 feature manifests. It contains relative paths only, so it doubles as the
 restore checklist.
+
+## Current acquisition checkpoint
+
+This table is the resumable state, not an alternative admission authority:
+
+| Source | Frozen role | Current state |
+|---|---|---|
+| `75505` Reimu-B | train | pair admitted; canonical feature built |
+| `75508` Reimu-A | train | pair admitted; canonical feature built |
+| `75506` Marisa-A | train | pair admitted; canonical feature built |
+| `75507` Marisa-B | train | one complete post-fix candidate; no pair, differential, or feature |
+| `62089` Reimu-B | development validation | not captured for this gate |
+| `78068` Marisa-B | development validation | not captured for this gate |
+
+The reserve confirmation sources `78561` and `78699` remain untouched. No BC
+fit has started.
+
+The `75507` candidate is
+`20260823T155251Z-666373000`, captured at exact repository commit
+`cc935fafc6d47efc83f9875d80e2055fe21f13fd`; its report is
+`artifacts/wine-replay-silentselene-th06-75507-20260823T155245Z/report.json`.
+The report and audit hashes are in the signed-height decision above. Since the
+v3 comparator requires equal capture repository commits, the fastest valid
+resume is a second serial playback from a clean checkout of that exact commit.
+After returning to this branch, compare the candidate on the left and the new
+report on the right:
+
+```bash
+.venv/bin/python scripts/compare_wine_replay_runs.py \
+  artifacts/wine-replay-silentselene-th06-75507-20260823T155245Z/report.json \
+  artifacts/wine-replay-silentselene-th06-75507-<second>/report.json \
+  --output artifacts/replay-differential-75507-v17.json
+```
+
+If reproducing the old commit is undesirable, collect two wholly fresh runs at
+one later clean commit and leave the current candidate as diagnostic evidence.
+Never weaken repository-identity equality or select a favorable pair. Only
+after a passing differential may the earlier run feed the feature-builder
+command above and be added to the tracked admissions inventory.

@@ -123,8 +123,11 @@ Consequently:
   rejected h12 action ranking after improving only state-danger prediction;
 - the preregistered fresh schema-v17 pair for public expert replay `75505`
   passed its portable-physical/action gate;
-- the active boundary is serial cross-player/all-shot replay acquisition and
-  a frozen whole-episode recurrent behavior-cloning learnability test.
+- three frozen training replays are now pair-admitted; the fourth has only one
+  complete post-fix Wine playback and remains outside learner data;
+- the active boundary is completing serial cross-player/all-shot replay
+  admission and then running the frozen whole-episode recurrent
+  behavior-cloning learnability test.
 
 This result does not weaken recorder, shield, corpus, or objective contracts.
 It also does not prove that learning or useful action value failed; no learned

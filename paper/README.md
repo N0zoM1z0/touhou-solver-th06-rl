@@ -24,4 +24,8 @@ a time-stop completed-root defect, so it is failed development evidence.
 Schema v17 omits those inactive roots as explicit gaps. Its fresh fixed pair
 passed shared portable-physical/action equality, so the next boundary is
 the frozen cross-player, complete-episode recurrent behavior-cloning gate in
-`config/expert_replay_bc_gate_v1.json` and its serial Wine acquisition.
+`config/expert_replay_bc_gate_v1.json` and its serial Wine acquisition. Three
+of four frozen training sources are pair-admitted. A source-backed recorder
+fix has passed one complete Marisa-B playback, but that episode remains outside
+the learner inventory until its second playback and fixed differential pass.
+No behavior-cloning fit has started.
