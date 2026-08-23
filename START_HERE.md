@@ -288,7 +288,18 @@ Current checkpoint:
     current-observation hypothesis; absence of action evidence across the
     frozen family admits one fixed-history development experiment. L2o never
     runs Wine and cannot admit export, a canary, IQL, value learning, or a
-    gameplay claim.
+    gameplay claim. L2o completed at commit
+    `a5f5d2eff858802dbe40cdb6be7cd2636c412fa7`. All eight surfaces were
+    bounded, unsaturated, and within the calibration limits, but no candidate
+    passed the joint action-evidence gate. The closest log-score candidates
+    split the evidence: ReLU-16 seed 31 had point delta `-4.42e-6` and
+    randomization `p=0.07796` but only 3/6 favorable episodes; ReLU-32 seed 31
+    reached 4/6 with point `-4.44e-6` but `p=0.13343`. Every uncentered
+    comparator beat its centered pair, consistent with L2n's state-enrichment
+    confound rather than stable action value. Centered gains remained localized
+    to action-ended rows and reversed on action-retained rows. The immutable
+    decision admits one fixed portable-history development experiment, not a
+    ninth current-observation model, Wine canary, or value learner.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has

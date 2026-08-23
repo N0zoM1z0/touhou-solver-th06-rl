@@ -20,7 +20,7 @@ algorithm, objective, and collection mechanism an explicit admission gate.
 Speculative candidates are not active implementation merely because they are
 listed in the paper.
 
-The active open learner experiment is L2o: a finite bounded action-centered
-h12 hazard development family over the immutable L2m corpus. Its reused six-
-episode split is development-only; any selected candidate still requires fresh
-complete-episode confirmation before online inference or value learning.
+L2o's finite bounded action-centered h12 family completed without a joint
+action-evidence pass. The active open boundary is now one fixed portable causal-
+history development experiment over the immutable L2m corpus; online inference
+and value learning remain blocked.

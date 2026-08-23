@@ -168,7 +168,11 @@ HIT outcome. Alternative rows have neither a successor nor a label, and
 centering does not turn their scores into counterfactual values. L2o's old L2m
 validation split is development-only: its finite family may select a fully
 specified candidate, but only new complete physical episodes can confirm it.
-No L2o outcome changes the online shield claim or admits a learned Wine policy.
+L2o completed with bounded/calibrated surfaces but no joint action-evidence
+pass across its frozen family. The centered improvements remained localized to
+rows whose intention ended before outcome and reversed on action-retained rows.
+This admits only one fixed past-root history development experiment. No L2o
+outcome changes the online shield claim or admits a learned Wine policy.
 
 It may not add prior outcome, propensity, lifecycle label, absolute frame,
 source identity, raw engine fields, or future fact, and it never widens the

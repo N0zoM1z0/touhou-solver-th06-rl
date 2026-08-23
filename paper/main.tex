@@ -2161,6 +2161,34 @@ boundary.  If no candidate has action evidence, one fixed portable history
 experiment becomes admissible.  In neither case does L2o admit Wine inference,
 IQL, value learning, or a gameplay claim.
 
+L2o completed at commit
+\path{a5f5d2eff858802dbe40cdb6be7cd2636c412fa7}.  All eight centered
+probability surfaces were intrinsically bounded, had zero saturated development
+rows, and passed the frozen calibration limits.  None passed the joint action-
+evidence gate.  The closest width-16 log-score candidate at seed 20260831 had
+centered-minus-state Brier $-4.42\times10^{-6}$ with whole-episode interval
+$[-1.95\times10^{-5},+9.68\times10^{-6}]$ and exact reassignment
+$p=0.07796$, but only three of six episode directions favored centered.  The
+width-32 seed-20260831 candidate reached four of six favorable directions and a
+similar $-4.44\times10^{-6}$ point delta, but its reassignment probability was
+0.13343.  The other six candidates failed the centered point or assignment
+boundary, with four favoring centered in only two episodes.
+
+Every uncentered comparator beat its centered pair by between
+$6.04\times10^{-5}$ and $1.18\times10^{-4}$ Brier.  This does not promote the
+uncentered score as action value: L2n showed that its current-action geometry
+also encodes action-independent state danger.  The lifecycle split is more
+diagnostic.  For the closest width-16 candidate, centering improved state-only
+by $-6.00\times10^{-5}$ on 2,578 action-ended rows containing 68 of 74
+positives, but worsened by $+9.49\times10^{-6}$ on 10,303 action-retained rows.
+All nonlinear candidates were worse on the action-retained stratum.  Thus
+boundedness, calibration, and a single weak architecture are no longer
+sufficient explanations; stable current-observation action attribution remains
+absent across the finite family.  The formal decision is
+\texttt{current-observation-centered-family-failed-admit-fixed-history-development}.
+One fixed portable causal-history development experiment is admitted; Wine
+inference, a value learner, and gameplay claims remain blocked.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It
@@ -2457,8 +2485,13 @@ state enrichment.  The next frozen hypothesis is a bounded state baseline plus
 mean-zero admissible-set action deviation.  L2o freezes this as an eight-member
 bounded development family over the immutable corpus, with the old six
 validation episodes demoted to development and fresh complete episodes required
-after any selection.  History is admitted only if the whole centered family
-lacks action evidence; value learning remains later.
+after any selection.  L2o then completed with bounded, calibrated surfaces but
+zero joint action-evidence passes.  Its closest candidates split episode-
+direction and exact-reassignment evidence, while every uncentered comparator
+retained the L2n state-enrichment advantage.  Centered gains localized to
+action-ended rows and reversed on action-retained rows.  The frozen boundary
+therefore admits one fixed portable-history development experiment; value
+learning remains later.
 No learned policy has run online, exact-prefix branching is not established,
 and this checkpoint makes no policy-improvement, NMNB, or transfer claim.
 
