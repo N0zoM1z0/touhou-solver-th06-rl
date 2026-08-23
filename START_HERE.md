@@ -329,13 +329,16 @@ Current checkpoint:
     addition is the bounded current-root observed-primitive set paired with the
     fixed GRU-16 history and exact object-ablated controls.
 28. run the finite L2q representation family frozen in
-    `experiments/l2q-history-object-centered-hazard-v1.json`. It retains L2p's
+    `experiments/l2q-history-object-centered-hazard-v2.json`. It retains L2p's
     exact unpadded 16-root GRU-16 history and factual h12 label, then adds only
     the current paused root's already-instantiated four-frame AABB/laser
     projections. A shared ReLU token MLP followed by masked mean, max, and log-
     count pooling produces one action-independent bounded context; each current
-    admissible action is then scored and exactly mean-centered. The 48-token
-    cap must truncate zero source facts. Three candidates test object widths 16
+    admissible action is then scored and exactly mean-centered. The initial v1
+    preregistration halted before fitting because its 48-token cap truncated
+    source facts: an all-root read-only audit found 60/465,320 roots above 48
+    and a maximum of 68. V2 changes only the cap to 72; it must truncate zero
+    source facts. Three candidates test object widths 16
     and 32 plus a second width-32 seed, all at most 20,000 parameters. Every
     candidate shares initialization and minibatch order across history-object-
     centered, object-ablated scalar-history, object-state-only, current-object,

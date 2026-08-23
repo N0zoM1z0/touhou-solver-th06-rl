@@ -2247,7 +2247,7 @@ exact object-ablated comparator.  This remains observed-hazard representation,
 not a future-birth envelope; value learning remains blocked.
 
 L2q preregisters that comparison in
-\path{experiments/l2q-history-object-centered-hazard-v1.json}.  It retains the
+\path{experiments/l2q-history-object-centered-hazard-v2.json}.  It retains the
 same h12 factual chosen-action label, complete-episode split, 16-root unpadded
 GRU-16 history, train-only scalar normalization, Bernoulli log score, and exact
 centering rule.  The only new learner input is the current group-start root's
@@ -2256,7 +2256,13 @@ lasers.  Each 13-field token identifies AABB versus laser, projection offset,
 player-relative location, and bounded shape or orientation fields.  The
 representation is therefore denser than scalar counts but still contains no
 future birth, object correspondence, source identity, or alternate successor.
-The 48-token cap must truncate zero rows in both immutable splits.
+The first preregistration used a 48-token cap and correctly halted in its
+pre-fit loader guard: no candidate artifact was written and no development
+metric was exposed.  A subsequent label- and prediction-free scan of all
+465,320 recorder roots in the exact 18 frozen episodes found 60 roots above 48
+and a maximum set size of 68.  L2q-v2 therefore changes only the cap to 72; the
+family, seeds, target, loss, split, and gates are unchanged, and the corrected
+cap must truncate zero rows in both immutable splits.
 
 One action-independent shared two-layer ReLU MLP encodes each token.  Masked
 mean, masked maximum, and normalized log count form a permutation-invariant

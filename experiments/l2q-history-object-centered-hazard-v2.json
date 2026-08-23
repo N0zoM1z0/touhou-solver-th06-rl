@@ -1,0 +1,183 @@
+{
+  "schema": "th06-rl-l2q-history-object-centered-prereg-v2",
+  "experiment_id": "l2q-history-object-centered-hazard-v2",
+  "supersedes": "l2q-history-object-centered-hazard-v1",
+  "decision": "Does one bounded current-root observed-primitive set add episode-stable object and randomized-action information to the fixed GRU-16 h12 hazard model?",
+  "rationale": "L2p found aggregate temporal and exact-assignment signal, but the gain was episode-heterogeneous and confined to action-ended rows. The 15 scalar fields retain only counts and shield summaries, so distinct instantiated hazard geometries may alias at the same scalar root. L2q adds only the recorder's already-instantiated AABB and laser projections at the factual group-start root, while retaining fixed scalar history and paired ablations. The v1 pre-fit loader guard correctly halted because a 48-token cap truncated source facts; no model was fitted and no development metric was exposed. A read-only all-root audit found a corpus maximum of 68 tokens, so v2 changes only the cap to 72 and otherwise preserves the family, target, split, gates, seeds, and fit settings.",
+  "hypotheses": {
+    "H1_object_information": "History-object-centered improves Brier over the exact same architecture with the object mask removed in at least four of six complete development episodes.",
+    "H2_action_attribution": "History-object-centered improves Brier over history-object-state-only in at least four episodes and places the factual uniformly assigned action in the lower 10% tail of exact within-root reassignments.",
+    "H3_temporal_role": "History-object versus current-object is reported on the same rows to distinguish complementary temporal information from an object-only explanation, but is not a selection gate.",
+    "H4_parameterization": "Object widths 16 and 32 plus one repeated width-32 seed expose bounded capacity and optimizer variance without changing history, target, loss, pooling, or evaluation.",
+    "H5_probability": "The selected centered probability remains calibrated within the frozen L2o limits, saturates at most 0.1% of development rows, and has numerically mean-zero admissible action deviations.",
+    "H6_selection_limit": "A joint development pass freezes one candidate for fresh complete episodes. Failure blocks value learning and motivates a separately preregistered factual target/mediator hypothesis rather than an open-ended encoder sweep."
+  },
+  "data": {
+    "source_experiment_id": "l2m-stage4-intention-hazard-v1",
+    "admission_experiment_id": "l2p-fixed-history-centered-hazard-v1",
+    "reuse_without_mutation": true,
+    "reuses_previously_evaluated_validation_as_development": true,
+    "independent_confirmation": false,
+    "split_unit": "complete-physical-episode",
+    "train_episode_count": 12,
+    "development_episode_count": 6
+  },
+  "candidate_family": {
+    "finite_before_development": true,
+    "selection_metric": "lowest-development-history-object-centered-brier-among-joint-gate-passes",
+    "reason": "The family keeps the successful L2p GRU-16 temporal scale and tests only two small permutation-invariant object widths plus a second seed at the larger width. Five paired model variants share initialization and minibatch order, so one run decomposes object, action, history, and centering effects.",
+    "candidates": [
+      {
+        "id": "object16-s70",
+        "object_hidden_width": 16,
+        "seed": 20260870
+      },
+      {
+        "id": "object32-s70",
+        "object_hidden_width": 32,
+        "seed": 20260870
+      },
+      {
+        "id": "object32-s71",
+        "object_hidden_width": 32,
+        "seed": 20260871
+      }
+    ]
+  },
+  "fit": {
+    "target": "physical-hit-during-randomized-h12-intention-before-next-assignment",
+    "history_length_decision_roots": 16,
+    "history_encoder": "gru",
+    "history_hidden_width": 16,
+    "object_token_contract": "observed-hazard-kinematics-v1",
+    "object_projection_horizon": 4,
+    "object_token_cap": 72,
+    "object_pooling": "shared-relu-mlp-mean-max-log-count",
+    "head_hidden_width": 32,
+    "models": [
+      "history_object_centered",
+      "history_scalar_centered",
+      "history_object_state_only",
+      "current_object_centered",
+      "history_object_uncentered"
+    ],
+    "training_proper_score": "mean-unweighted-bernoulli-log-score-with-logits",
+    "output_link": "sigmoid",
+    "epochs": 40,
+    "batch_size": 2048,
+    "optimizer": "adamw",
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 5.0,
+    "threads": 32,
+    "torch_version": "2.8.0+cpu",
+    "dataset_workers": 8,
+    "max_rows_per_split": 100000,
+    "maximum_parameter_count": 20000,
+    "require_zero_token_truncation": true,
+    "shared_initialization": true,
+    "shared_minibatch_order": true,
+    "validation_early_stopping": false
+  },
+  "evaluation": {
+    "bootstrap_samples": 5000,
+    "bootstrap_seed": 20260880,
+    "assignment_randomization_samples": 2000,
+    "assignment_randomization_seed": 20260881,
+    "calibration_bins": 10,
+    "use": "reused-unblinded-development-only"
+  },
+  "gate": {
+    "minimum_development_episodes_favoring_object_or_action": 4,
+    "maximum_development_assignment_randomization_p": 0.1,
+    "maximum_calibration_in_the_large_absolute": 0.005,
+    "maximum_expected_calibration_error": 0.01,
+    "maximum_saturated_fraction": 0.001,
+    "fresh_complete_episode_confirmation_required": true,
+    "online_wine_admitted": false,
+    "value_learning_admitted": false
+  },
+  "representation_contract": {
+    "history": "Exactly the L2p 16-root unpadded causal sequence of 15 portable scalar/action-relative facts preceding the current assignment.",
+    "current_scalar": "Exactly the L2p six portable state fields and same-root alternative-action surfaces.",
+    "current_objects": "At the factual group-start root only, deterministic recorder-provided four-frame projections of already-instantiated physical AABBs and lasers, expressed relative to the player and capped at 72 tokens.",
+    "object_encoder": "One action-independent shared MLP followed by masked mean, masked max, and normalized log retained-count pooling. The pooled context is combined with each current admissible action before exact action centering.",
+    "ablation": "history_scalar_centered uses the identical parameterized architecture with a zero object context; history_object_state_only removes the action branch; current_object_centered zeros history context; history_object_uncentered removes only mean centering.",
+    "causal_cut": "History roots precede the current randomized assignment. Current objects and alternative action features come from that same paused root. No next root is an input.",
+    "forbidden": "future births, alternate successors or outcomes, HIT/lifecycle/override/dead-end offsets, propensity, assignment metadata, absolute frame, stage, boss, spell, ECL, RNG, source, run identity, and future facts"
+  },
+  "prototype_evidence": {
+    "synthetic_recoverability": "A held-out complete-episode test passes when only one current object token exposes a phase that interacts with factual action direction and scalar/history features are phase-ablated.",
+    "real_loader_probe": {
+      "episode_id": "20260822T150732Z-871187900",
+      "source_rows": 2150,
+      "history_object_rows": 2095,
+      "positives": 15,
+      "tensor_shape": [
+        2095,
+        48,
+        13
+      ],
+      "maximum_observed_tokens": 38,
+      "truncated_tokens": 0,
+      "first_start_sequence": 24,
+      "first_source_row_index": 2
+    },
+    "v1_pre_fit_guard": {
+      "experiment_id": "l2q-history-object-centered-hazard-v1",
+      "repository_commit": "10fc72f",
+      "outcome": "halted-before-fit-because-48-token-cap-truncated-source-facts",
+      "candidate_artifacts": 0,
+      "development_metrics_exposed": false
+    },
+    "all_corpus_root_count_audit": {
+      "scope": "all recorder roots in the exact 18 frozen train/development episodes",
+      "roots": 465320,
+      "maximum_observed_tokens": 68,
+      "roots_above_48": 60,
+      "selected_v2_cap": 72,
+      "learner_labels_or_predictions_read": false
+    },
+    "status": "implementation-sanity-only-not-TH06-development-evidence"
+  },
+  "interpretation": {
+    "joint_gate_pass": "Freeze the lowest-Brier fully specified history-object-centered candidate for separately preregistered fresh complete-episode confirmation. Do not run Wine or value learning yet.",
+    "failure": "The bounded current observed-object set did not recover stable randomized action attribution beyond scalar history. Stop before value learning and preregister one factual target/mediator test informed by lifecycle and hit timing; do not sweep token caps, pooling, object horizons, or arbitrary encoders post hoc.",
+    "alternative_actions": "Only the factual randomized action receives an h12 physical-HIT label. Alternative admissible actions are same-root portable feature evaluations used for centering and exact randomization; no alternate successor or outcome exists."
+  },
+  "online_wine": false,
+  "fits_model": true,
+  "runs_learned_policy": false,
+  "non_goals": [
+    "no Wine run, corpus mutation, online policy, canary, critic, IQL, CQL, OPE, reward shaping, or gameplay claim",
+    "no token-cap, object-horizon, history-length, target-horizon, loss, epoch-budget, optimizer, threshold, pooling, or open-ended architecture sweep",
+    "no counterfactual successor or outcome and no privileged, lifecycle, propensity, assignment, run, source, future-birth, or future feature",
+    "no promotion from the already viewed six development episodes"
+  ],
+  "paths": {
+    "artifact_root": "artifacts/l2q-history-object-centered-hazard-v2",
+    "experiment_plan": "artifacts/l2q-history-object-centered-hazard-v2/experiment-plan.json",
+    "experiment_result": "artifacts/l2q-history-object-centered-hazard-v2/experiment-result.json",
+    "work_log_root": "work_log",
+    "source_l2m_result": "artifacts/l2m-stage4-intention-hazard-v1/experiment-result.json",
+    "source_l2m_collection_ledger": "artifacts/l2m-stage4-intention-hazard-v1/collection-ledger.json",
+    "source_l2l_collection_ledger": "artifacts/l2l-stage4-action-exposure-v1/collection-ledger.json",
+    "source_l2p_result": "artifacts/l2p-fixed-history-centered-hazard-v1/experiment-result.json",
+    "history_dataset_module": "src/th06_rl/action_intention_history.py",
+    "primitive_dataset_module": "src/th06_rl/factual_primitive_dataset.py",
+    "object_intention_dataset_module": "src/th06_rl/action_intention_objects.py",
+    "object_hazard_module": "src/th06_rl/action_centered_object_hazard.py",
+    "experiment_runner": "scripts/run_l2q_history_object_centered_hazard_v2.py"
+  },
+  "sha256_bindings": {
+    "source_l2m_result": "2da49e9ea003e94f4d2c133eaf5e81d5e99748774da0d89525a3a352e2c0b910",
+    "source_l2m_collection_ledger": "ba0692e64c71d6577ba3af4a15e68ecaf7d8c6903abd777706a0a006b39f14af",
+    "source_l2l_collection_ledger": "7de4a3366f3dee253f2017396136076007e07425d58084374252ae79ab429051",
+    "source_l2p_result": "075520f099b1429dc6a3ff23ec5f2b64cad66adb27d5ed2830588590c1f9aea8",
+    "history_dataset_module": "1167db1c5857a69647234cdef1976b444c7aef340f26d19746e36e359ba357a4",
+    "primitive_dataset_module": "9dab93607edd088a1c521484d97435e4fd3627483a28172373e8cba47f29ed57",
+    "object_intention_dataset_module": "85d81fb2cdd52e67da864401a899fab1bb55017f49c55e78411a227a29a9d2ad",
+    "object_hazard_module": "8cec0a13dd4583d1df2e99906c28008316ec3690fa51e32137b7ebffe6ba2d12",
+    "experiment_runner": "6c912d29395c1eaceeb57f122247037f7e3b304e11e529d33d6664e0d496495d"
+  }
+}

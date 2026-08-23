@@ -194,8 +194,11 @@ sweeps.
 L2q freezes that comparison without changing capture or the online shield. It
 uses only the factual group-start root's recorder-provided four-frame
 projections of already-instantiated AABBs and lasers, expressed relative to the
-player. A 48-token cap is accepted only with zero truncation in both immutable
-splits. One action-independent permutation-invariant encoder is paired with
+player. The first 48-token preregistration halted before fitting when its
+zero-truncation guard found omitted source objects. A label-free all-root audit
+over the 18 frozen episodes found a maximum of 68, so the corrected 72-token
+cap is accepted only with zero truncation in both immutable splits. One
+action-independent permutation-invariant encoder is paired with
 the fixed L2p GRU-16 history; same-architecture object-ablated, state-only,
 current-only, and uncentered controls isolate object, action, temporal, and
 centering effects. Only the executed randomized action receives the h12 HIT
