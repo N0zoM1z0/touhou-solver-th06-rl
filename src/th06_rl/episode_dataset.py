@@ -252,6 +252,14 @@ def _episode_contract(
             schemas.get("frame") in LEGACY_FRAME_SCHEMAS
             and schemas.get("transition") not in LEGACY_TRANSITION_SCHEMAS
         )
+        or (
+            metadata.get("input_backend")
+            == "original-replay-manager-passive-v1"
+            and (
+                schemas.get("frame") != FRAME_SCHEMA
+                or schemas.get("transition") != TRANSITION_SCHEMA
+            )
+        )
         or run.get("run_id") != manifest.get("run_id")
         or episode.get("id") != run.get("run_id")
         or episode.get("unit") != unit
