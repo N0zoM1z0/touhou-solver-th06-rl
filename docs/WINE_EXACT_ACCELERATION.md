@@ -25,9 +25,9 @@ speed, not removal of the atomic capture boundary by documentation.
 ## Parallel Wine
 
 An earlier serial/concurrent differential found a scheduler-sensitive
-observation gap. Parallel collection is therefore disabled. Existing parallel
-worker and gate implementations are historical diagnostics, not active
-collection commands.
+observation gap. Parallel collection is therefore disabled. The former worker,
+gate, and collection implementations were removed from the active tree; Git
+history preserves them only as historical diagnostics.
 
 Parallel collection may return only after a new preregistration freezes:
 

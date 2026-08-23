@@ -42,9 +42,9 @@ executable and full-unlock save hashes are documented in
 
 Parallel collection is currently disabled after a failed exact differential.
 The ordinary serial runtime remains the only active environment definition.
-Historical worker preparation and gate code does not authorize concurrent
-collection. See `WINE_EXACT_ACCELERATION.md` for the boundary that would have
-to be reopened; canary and final runs never use the parallel collector.
+The former worker preparation and gate code has been retired. See
+`WINE_EXACT_ACCELERATION.md` for the boundary that would have to be reopened;
+canary and final runs never use a parallel collector.
 
 ## End-to-end verification
 

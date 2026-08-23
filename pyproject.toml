@@ -14,8 +14,6 @@ dev = ["pytest>=8"]
 offline = [
     "numpy>=2",
     "torch>=2.8",
-    "xgboost-cpu>=3; platform_system == 'Linux'",
-    "xgboost>=3; platform_system != 'Linux'",
 ]
 
 [tool.pytest.ini_options]

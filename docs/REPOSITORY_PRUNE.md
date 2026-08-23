@@ -1,39 +1,41 @@
-# Historical repository-prune record
+# Repository retirement map
 
-This file records why a former architecture was removed. It is not an active
-research checkpoint or next-step document. Current authority is `AGENTS.md`,
-`START_HERE.md`, the online/offline safety contract, and `paper/main.tex`.
+The active tree contains the three owned components: original-Wine factual
+capture, the observed-hazard shield, and algorithm-independent offline episode
+loading. It also contains the current replay acquisition/playback boundary.
+Historical preregistrations and conclusions remain, but rejected experiment
+runners are not maintained as a second roadmap.
 
-The active tree intentionally excludes:
+## Removed after the h12 decision
 
-- reconstructed/headless gameplay as training authority;
-- mandatory ECL/source forecasting and source-complete admission;
-- per-stage or per-pattern policy branches;
-- Generation-1 through Generation-7 fitted learners, OPE, candidate wrappers,
-  and native rankers whose action-relative benefit was not established;
-- hand-designed action abstraction before dense episode linkage is validated.
+- L1 collector-imitation and L2 through L2r one-off runners, fitted-model
+  implementations, diagnostics, policy wrappers, and model-specific tests;
+- the h12 fixed-action-exposure policy and configuration;
+- shared-host parallel Wine worker preparation, gate, and collection commands;
+- the offline-RL paper/repository cache and IQL/CQL bootstrap surface;
+- obsolete numerical dependencies used only by those model sweeps.
 
-The architecture discussion also leaves the following proposals inactive:
+The reasons are scientific, not cosmetic. L2r closed the h12 action-ranking
+question; the parallel differential failed; and value learning is not admitted.
+Keeping executable entrypoints would make rejected routes look current and
+would spend test and maintenance time on hypotheses no longer being tested.
 
-- a first-HIT-terminal survival critic as the initial task objective;
-- a recurrent object encoder, ensemble lower-confidence scorer, or simultaneous
-  IQL/CQL sweep before transparent supervised baselines;
-- uncertainty-guided collection before a fixed uniform batch identifies a
-  measured support failure;
-- learned future-birth MPC before factual prediction succeeds while the simpler
-  value baseline fails;
-- SABER-style Wine branch acquisition before serial exact-prefix factual and
-  input-delivery replayability is proven.
+Exact implementations remain recoverable from Git history at the commits that
+produced their preregistrations and results. `experiments/` preserves immutable
+plans, `docs/HISTORICAL_EVIDENCE.md` preserves the compact evidence chain, and
+`docs/decisions/2026-08-23-h12-temporal-mediator.md` owns the final h12
+decision. Do not restore an old runner merely to make a historical JSON
+executable on the current branch.
 
-These are candidate hypotheses recorded in `paper/main.tex`, not hidden active
-architecture. Restore or implement at most one after its named admission gate.
+## Deliberately retained
 
-Git history preserves those experiments. Do not restore them into the runtime
-or training path without a new predeclared experiment showing why the minimal
-system cannot answer the research question.
+- coherent capture, exact-PID input, lifecycle, corpus, digest, and audit code;
+- observed-object geometry and the bounded native shield;
+- generic decision-epoch linkage and randomized-behavior provenance;
+- the simple uniform shield collector as dormant data infrastructure;
+- passive replay source, playback, comparison, and migration tools;
+- runtime smoke and complete-route baseline paths.
 
-At the prune checkpoint, the retained surface was original-Wine setup/control,
-coherent physical capture, observed-hazard geometry, immutable corpus
-storage/audit, a generic episode loader, reactive smoke policy, and uniform
-shield exploration. Later evidence-gated learner modules are recorded in the
-paper and must not be inferred from this historical snapshot.
+The next learner should be a small new module bound to a new preregistration,
+not an extension of the deleted ladder. Delete it too if its falsifiable gate
+fails; preserve the result and decision rather than its active surface.

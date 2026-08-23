@@ -15,6 +15,9 @@ The experiment was committed before fitting. Its preregistration SHA-256 is
 `30112a0ca0309d5965e51682ecc76134bbc245cc5c673070d4c0cef36e29058b`.
 The local hash-bound result SHA-256 is
 `d36a1042d0918c9533140ea8ef194cb4d92138d0475709c765861959ae4ef3e9`.
+The committed implementation is recoverable from Git commit `52f8e3c`; it was
+removed from the active tree after this decision rather than maintained as a
+live experiment route.
 
 ## Decision evidence
 

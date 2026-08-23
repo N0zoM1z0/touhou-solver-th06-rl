@@ -17,6 +17,13 @@ FORBIDDEN_PATH_PATTERNS = (
     "scripts/*risk_consensus*.py",
     "scripts/*retail*cow*.py",
     "scripts/*targeted*.py",
+    "scripts/run_l1*.py",
+    "scripts/run_l2*.py",
+    "scripts/diagnose_l1*.py",
+    "scripts/diagnose_l2*.py",
+    "scripts/*parallel*.py",
+    "src/th06_rl/action_centered_*.py",
+    "src/th06_rl/action_intention_*.py",
 )
 
 FORBIDDEN_PATHS = (
@@ -34,6 +41,15 @@ FORBIDDEN_PATHS = (
     "scripts/sync_hf_corpus.py",
     "scripts/train_offline_cpu.py",
     "scripts/train_offline_fqi.py",
+    "scripts/bootstrap_offline_rl.sh",
+    "scripts/fetch_offline_rl_references.py",
+    "scripts/gate_parallel_wine.py",
+    "scripts/prepare_wine_workers.py",
+    "config/fixed_shield_action_exposure.json",
+    "config/fixed_shield_action_exposure_h12.json",
+    "config/offline_rl_references.json",
+    "docs/OFFLINE_RL_REFERENCES.md",
+    "requirements-cpu-train.txt",
     "scripts/run_autonomous_learning.py",
     "scripts/run_autonomous_learning_v2.py",
     "scripts/run_autonomous_learning_v3.py",
@@ -73,6 +89,12 @@ FORBIDDEN_PATHS = (
     "src/th06_rl/sequential_learning.py",
     "src/th06_rl/wine_risk.py",
     "src/th06_rl/wine_corpus_registry.py",
+    "src/th06_rl/temporal_mediator_hazard.py",
+    "src/th06_rl/wine_workers.py",
+    "src/th06_rl/policies/fixed_shield_action_exposure.py",
+    "src/th06_rl/policies/linear_behavior_clone.py",
+    "src/th06_rl/policies/shared_action_behavior_clone.py",
+    "src/th06_rl/policies/small_mlp_behavior_clone.py",
 )
 
 FORBIDDEN_MODULES = frozenset(
