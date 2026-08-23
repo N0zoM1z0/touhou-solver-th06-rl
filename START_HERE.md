@@ -68,10 +68,11 @@ were confined to raw enemy-source records and remain forbidden actor facts.
 
 Replay supports recurrent behavior cloning and no-hit occupancy. It has no
 randomized propensity and cannot provide counterfactual action effects or
-offline-RL value targets. Serial cross-player/all-shot replay collection and a
-frozen whole-episode recurrent behavior-cloning baseline are now the active
-work. Parallel collection, value learning, export, and Wine control remain
-blocked.
+offline-RL value targets. The minimal whole-episode recurrent behavior-cloning
+gate is frozen in `config/expert_replay_bc_gate_v1.json`; serial acquisition of
+its cross-player/all-shot episodes is now the active work. Its feature artifact
+must be hash-bound to a passing two-playback differential. Parallel collection,
+value learning, export, and Wine control remain blocked.
 
 ## Goal hierarchy
 

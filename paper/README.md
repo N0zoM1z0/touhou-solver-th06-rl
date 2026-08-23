@@ -23,5 +23,5 @@ gate. h12 action ranking is therefore retired. The first v16 replay pair found
 a time-stop completed-root defect, so it is failed development evidence.
 Schema v17 omits those inactive roots as explicit gaps. Its fresh fixed pair
 passed shared portable-physical/action equality, so the next boundary is
-serial cross-player acquisition and a complete-episode recurrent
-behavior-cloning baseline.
+the frozen cross-player, complete-episode recurrent behavior-cloning gate in
+`config/expert_replay_bc_gate_v1.json` and its serial Wine acquisition.

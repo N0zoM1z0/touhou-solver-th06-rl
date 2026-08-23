@@ -286,33 +286,34 @@ enough complete replay episodes for a nondegenerate episode split.
 
 \paragraph{Inputs.}
 The bounded causal vector contains player facts, current witnessed action,
-resources, and the observed-shield surface.  Player-centered bins summarize
-instantiated bullets, lasers, and enemies.  Stable-slot birth, death, age, and
-motion events are derived from past and current roots.  No future event or
-forbidden identity enters the model.
+resources, and the observed-shield surface.  Player-centered sectors summarize
+instantiated bullets, lasers, enemies, and items; causal player and witnessed
+laser motion are derived only across contiguous roots.  No future event or
+forbidden identity enters the model.  The derived artifact is accepted only
+when hash-bound to the earlier run of a passing two-playback differential.
 
 \paragraph{Controls.}
-The experiment includes (i) global action frequency, (ii) persistence
-$\hat u_{t+1}=u_t$, and (iii) an otherwise matched current-root model without
-recurrent history.  These controls expose the two easiest false successes:
-class imbalance and merely copying a held key.
+The experiment includes global action frequency, a smoothed current-action
+transition model, an action-history recurrent model, and a current-physics
+model without history.  These expose class imbalance, key persistence,
+action-lease timing, and current-root information without physical memory.
 
 \paragraph{Candidate.}
-One small recurrent encoder carries causal state across the complete episode
-and predicts the next canonical movement/focus action.  A bounded permutation-
-invariant object summary is acceptable if the fixed scalar/event baseline
-cannot represent current geometry; a larger object architecture is not added
-in parallel.  Deep Sets supplies one standard form for such a bounded
-summary~\citep{zaheer2017deepsets}.
+One small recurrent encoder receives at most 64 contiguous causal roots and
+predicts the next canonical movement/focus action.  Its history resets at every
+observed gap or lifecycle boundary.  The finite split trains on one player's
+four shot types and validates on two complete replays from players absent from
+training; exact sources, seeds, and stopping rule are frozen in the tracked
+machine-readable preregistration.
 
 \paragraph{Evaluation.}
-Primary evidence is held-out complete-episode next-action log loss against all
-controls.  Required diagnostics are episode-wise direction/focus confusion,
-accuracy conditional on an action change, held-run duration error, calibration,
-and results by held-out player and shot type.  A high all-root accuracy with
-poor change-event performance is a persistence failure, not a pass.  A pass
-shows that portable history contains expert-control signal; it does not admit
-online play or claim causal policy improvement.
+On every held-out complete episode, median-seed physical-history log loss and
+action-change-only log loss must both beat every control.  Rows are not pooled
+to rescue an episode.  Direction/focus confusion, change detection, lease
+duration, and calibration remain diagnostics.  A high all-root accuracy with
+poor change-event likelihood is a persistence failure, not a pass.  A pass
+shows only portable expert-control signal; it does not admit online play or
+claim causal policy improvement.
 
 \paragraph{Failure interpretation.}
 If persistence wins, first audit target timing and the action unit.  If the
@@ -417,8 +418,5 @@ cross-player data and a controlled recurrent imitation test are now the next
 fast falsification boundary.  Each added mechanism must earn
 its place by resolving a measured failure; failed routes keep their decisions
 and lose their active code.
-
-\bibliographystyle{plainnat}
-\bibliography{references}
 
 \end{document}

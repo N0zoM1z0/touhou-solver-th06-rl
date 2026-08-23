@@ -671,9 +671,27 @@ def feature_artifact_inventory(paths: Iterable[Path]) -> tuple[dict[str, object]
             or manifest.get("feature_schema") != FEATURE_SCHEMA
             or manifest.get("feature_names") != list(FEATURE_NAMES)
             or manifest.get("evidence_eligible") is not True
-            or not isinstance(manifest.get("paired_admission"), dict)
         ):
             raise ValueError(f"feature artifact contract differs: {path}")
+        admission = manifest.get("paired_admission")
+        if (
+            not isinstance(admission, dict)
+            or admission.get("schema")
+            != "th06-rl-original-wine-replay-differential-v3"
+            or admission.get("canonical_side") != "left"
+            or admission.get("physical_projection")
+            != "portable-instantiated-physical-observation-v1"
+            or any(
+                not isinstance(admission.get(name), str)
+                or len(str(admission[name])) != 64
+                for name in (
+                    "differential_sha256",
+                    "canonical_report_sha256",
+                    "paired_report_sha256",
+                )
+            )
+        ):
+            raise ValueError(f"feature paired admission differs: {path}")
         for name, declaration in (manifest.get("arrays") or {}).items():
             array_path = path / str(name)
             if (

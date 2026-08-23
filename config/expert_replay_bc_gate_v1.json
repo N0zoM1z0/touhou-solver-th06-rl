@@ -1,0 +1,85 @@
+{
+  "schema": "th06-rl-expert-replay-bc-preregistration-v1",
+  "status": "frozen-before-development-validation-capture",
+  "research_question": "Can 64 roots of portable physical history predict the next witnessed expert action on two player-disjoint complete replay episodes?",
+  "implementation_baseline_commit": "bb652ae00473c5f092b1b9ba7366e497d9148f2a",
+  "source_manifest_sha256": "1abdc163688ae54541affde7dd87c88f29e448adcebe77cc0dbac5f9ba34c064",
+  "split": {
+    "train_source_ids": [
+      "silentselene-th06-75505",
+      "silentselene-th06-75508",
+      "silentselene-th06-75506",
+      "silentselene-th06-75507"
+    ],
+    "development_validation_source_ids": [
+      "silentselene-th06-62089",
+      "silentselene-th06-78068"
+    ],
+    "reserved_fresh_confirmation_source_ids": [
+      "silentselene-th06-78561",
+      "silentselene-th06-78699"
+    ],
+    "grouping": "complete replay digest and player",
+    "rationale": "Training uses SOC demonstrations for all four shot types. Validation holds out both replay and player, using Cactu Reimu-B and KPnyanko Marisa-B. The claim is limited to these two player-disjoint combinations."
+  },
+  "episode_admission": {
+    "schema": "th06-rl-authoritative-frame-v17",
+    "differential_schema": "th06-rl-original-wine-replay-differential-v3",
+    "canonical_episode": "left report supplied to the comparator, which must be the earlier of the two serial captures",
+    "minimum_shared_root_fraction": 0.99,
+    "minimum_shared_action_change_fraction": 0.98,
+    "requires_zero_portable_physical_mismatches": true,
+    "requires_zero_action_witness_mismatches": true,
+    "requires_complete_six_stage_zero_hit_zero_bomb": true
+  },
+  "feature_contract": {
+    "artifact_schema": "th06-rl-expert-replay-bc-feature-artifact-v2",
+    "feature_schema": "th06-rl-expert-replay-bc-features-v1",
+    "target": "next-witnessed-executed-action",
+    "history_never_crosses_observation_or_lifecycle_gaps": true,
+    "forbidden_actor_fields": [
+      "stage",
+      "absolute_frame",
+      "boss_or_spell_identity",
+      "ECL_or_source_address",
+      "RNG",
+      "replay_or_run_identity",
+      "future_facts"
+    ]
+  },
+  "training": {
+    "seeds": [17, 29, 43],
+    "history": 64,
+    "loss_chunk": 128,
+    "hidden_size": 64,
+    "epochs": 6,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "control_alpha": 1.0,
+    "torch_threads": 4,
+    "maximum_train_blocks": null,
+    "model_family": [
+      "frequency",
+      "action_markov",
+      "physical_mlp",
+      "action_gru",
+      "physical_gru"
+    ],
+    "stopping_rule": "exactly six epochs; no validation-selected checkpoint and no hyperparameter sweep"
+  },
+  "acceptance": {
+    "criterion_version": "per-episode-dual-nll-v1",
+    "rule": "On each of the two held-out complete episodes, median-seed physical_gru NLL and action-change-only NLL must both be strictly lower than frequency, action_markov, median-seed action_gru, and median-seed physical_mlp.",
+    "episode_pooling_forbidden": true,
+    "pass_claim": "Portable physical history contains expert next-action signal beyond class frequency, key persistence, action-only history, and current-root physics on these held-out players.",
+    "pass_does_not_authorize": [
+      "causal relative action value",
+      "offline policy improvement",
+      "NMNB improvement",
+      "online control or export",
+      "safety against unobserved future births"
+    ],
+    "failure_rule": "A failure on either episode or either NLL ends this representation/history candidate. Markov dominance points to lease/action abstraction; action_gru dominance rejects added physical signal; physical_mlp dominance rejects the 64-root history claim. Do not tune this family on validation."
+  }
+}

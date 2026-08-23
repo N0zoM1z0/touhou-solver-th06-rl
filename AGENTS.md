@@ -124,19 +124,18 @@ frames. The authoritative metric is physical HIT count over complete routes;
 NMNB completion rate is the goal metric. Report infra failures separately from
 gameplay HITs.
 
-The learner ladder remains evidence-gated. The causal decision-row audit,
-serial complete-episode inventories, behavior-cloning controls, randomized
-action exposure, bounded probability models, fixed causal history, and bounded
-observed-object representation have already been tested. The latest L2q result
-improved state-danger representation but did not establish episode-stable
-relative action value. The next unstarted boundary is a preregistered factual
-temporal target/mediator factorization on the immutable corpus. Realized future
-lifecycle may be an auxiliary label but never an actor input. IQL, CQL,
-survival critics, ensembles, active collection, learned dynamics/MPC, and
-real-Wine branch acquisition remain blocked until a preceding supervised gate
-and wholly fresh confirmation justify them. Exact-prefix branching is not
-available unless a serial factual and input-delivery digest gate first proves
-it.
+The learner ladder remains evidence-gated. L2r completed the preregistered
+factual temporal target/mediator factorization: it improved state-danger
+prediction but failed to establish episode-stable relative action value, so
+h12 action ranking is retired. A fresh schema-v17 replay pair subsequently
+passed its fixed portable-physical/action differential. The active boundary is
+the preregistered minimal cross-player expert-replay behavior-cloning gate in
+`config/expert_replay_bc_gate_v1.json`. Realized future lifecycle may be an
+auxiliary label but never an actor input. IQL, CQL, survival critics,
+ensembles, active collection, learned dynamics/MPC, and real-Wine branch
+acquisition remain blocked until a preceding supervised gate and wholly fresh
+confirmation justify them. Exact-prefix branching is not available unless a
+serial factual and input-delivery digest gate first proves it.
 
 ## Repository and attribution
 

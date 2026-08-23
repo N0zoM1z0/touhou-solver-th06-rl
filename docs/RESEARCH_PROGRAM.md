@@ -150,7 +150,10 @@ predict expert actions across complete replay, player, shot-type, and source
 groups. The first baseline uses whole-episode train/validation splits and
 reports held-out action likelihood plus closed-loop relevant confusion and
 lease-duration diagnostics. Replay is demonstration data, not randomized
-action-effect evidence.
+action-effect evidence. The exact first gate is now frozen in
+`config/expert_replay_bc_gate_v1.json`: all four SOC shot types train the
+finite family, while two complete replays from player-disjoint Cactu and
+KPnyanko are development validation.
 
 ### RQ3: What portable history is needed to infer latent pattern phase?
 
@@ -251,13 +254,15 @@ renaming a split.
 1. Acquire replay files only through the hash-pinned source manifest.
 2. Preserve the passed `silentselene-th06-75505` v17 pair and its differential
    as the recorder boundary. Do not use the rejected v16 pair as learner data.
-3. Extend passive capture serially across players and all four shot types.
+3. Extend passive capture serially across the exact preregistered players and
+   all four training shot types.
    Every source must pass its fixed original-Wine replay admission procedure.
    Keep source identity as provenance and split groups, never as an actor
    feature.
-4. Preregister the smallest recurrent behavior-cloning baseline with
-   whole-episode splits. It must beat a declared action-frequency control on
-   held-out expert episodes before any richer sequence model.
+4. Run the committed smallest recurrent behavior-cloning family. On every
+   held-out expert episode, physical history must beat frequency, action
+   transition, action-history, and current-physics controls in both overall and
+   action-change proper loss. Do not tune after viewing validation.
 5. Treat imitation success as representation learnability, not causal action
    value or online safety. A closed-loop Wine canary remains separately gated.
 6. Reformulate the action unit as generic closed-loop options only if the

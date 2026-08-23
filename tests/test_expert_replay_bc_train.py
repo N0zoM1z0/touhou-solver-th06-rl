@@ -15,6 +15,10 @@ from th06_rl.expert_replay_bc_train import (
     sequence_blocks,
     validate_split,
 )
+from th06_rl.expert_replay_bc_prereg import (
+    load_preregistration,
+    validate_preregistration,
+)
 
 
 def _episode(
@@ -114,3 +118,52 @@ def test_gate_requires_every_episode_and_both_nlls() -> None:
     failed = evaluate_gate(results, episodes, evidence_eligible=True)
     assert failed["passed"] is False
     assert failed["episodes"]["b"]["passed"] is False
+
+
+def test_frozen_preregistration_accepts_only_exact_split_and_configuration() -> None:
+    root = Path(__file__).resolve().parents[1]
+    preregistration = load_preregistration(
+        root / "config/expert_replay_bc_gate_v1.json"
+    )
+    split = preregistration["split"]
+    training = preregistration["training"]
+    train = tuple(
+        _episode(source, "SOC", [0], [0], [0])
+        for source in split["train_source_ids"]
+    )
+    validation = tuple(
+        _episode(source, f"held-{index}", [0], [0], [0])
+        for index, source in enumerate(split["development_validation_source_ids"])
+    )
+    configuration = {
+        name: training[name]
+        for name in (
+            "seeds",
+            "history",
+            "loss_chunk",
+            "hidden_size",
+            "epochs",
+            "batch_size",
+            "learning_rate",
+            "weight_decay",
+            "control_alpha",
+            "torch_threads",
+            "maximum_train_blocks",
+        )
+    }
+    validate_preregistration(
+        preregistration,
+        train,
+        validation,
+        configuration,
+        root / "config/th06_expert_replays.json",
+    )
+    configuration["epochs"] = 7
+    with np.testing.assert_raises(ValueError):
+        validate_preregistration(
+            preregistration,
+            train,
+            validation,
+            configuration,
+            root / "config/th06_expert_replays.json",
+        )

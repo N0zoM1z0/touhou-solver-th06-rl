@@ -230,3 +230,71 @@ never an actor feature.
 One replay can demonstrate a route at one embedded RNG realization. It cannot
 measure natural-RNG NMNB probability. Multiple players, routes, shot types, and
 replay seeds are required to distinguish imitation from memorization.
+
+## From an admitted pair to the BC gate
+
+The remaining development sources are fixed before capture. Downloading is
+cheap and reproducible; Wine measurement is serial. Run each listed source
+twice, never concurrently:
+
+```bash
+.venv/bin/python scripts/fetch_th06_replays.py \
+  --source-id silentselene-th06-75508 \
+  --source-id silentselene-th06-75506 \
+  --source-id silentselene-th06-75507 \
+  --source-id silentselene-th06-62089 \
+  --source-id silentselene-th06-78068
+
+for SOURCE_ID in \
+  silentselene-th06-75508 \
+  silentselene-th06-75506 \
+  silentselene-th06-75507 \
+  silentselene-th06-62089 \
+  silentselene-th06-78068
+do
+  .venv/bin/python scripts/run_wine_replay.py "$SOURCE_ID"
+  .venv/bin/python scripts/run_wine_replay.py "$SOURCE_ID"
+done
+```
+
+For each source, pass the earlier report on the left and later report on the
+right to `scripts/compare_wine_replay_runs.py`. A failed pair stops that source;
+do not search for a favorable pair or substitute a reserve validation replay.
+
+The formal feature builder consumes the earlier, left-hand corpus run and the
+passing differential together. It refuses a lone episode. Keep comparator
+arguments in capture order, then run:
+
+```bash
+.venv/bin/python scripts/build_expert_replay_bc_features.py \
+  corpora/expert-replays/<source-id>/<earlier-run-id> \
+  artifacts/expert-replay-bc-v1/features/<source-id>-<earlier-run-id> \
+  --admission-differential artifacts/replay-differential-<provider-id>.json \
+  --canonical-side left
+```
+
+The ignored artifact contains 285 portable current-root features, the current
+witnessed action, the next witnessed and physically executed action, and causal
+segment IDs. It drops links across observation gaps, lifecycle changes, or
+unwitnessed execution. It stores no stage, frame, ECL/source, RNG, replay/run
+identity, or future fact as a model input. The second playback remains paired
+admission evidence and is never added as a duplicate learner episode.
+
+The exact source order, split, finite model family, seeds, stopping rule, and
+acceptance test are tracked in `config/expert_replay_bc_gate_v1.json`. After
+building all six development artifacts, run the formal fit in that order:
+
+```bash
+.venv/bin/python scripts/run_expert_replay_bc.py \
+  --train-feature artifacts/expert-replay-bc-v1/features/silentselene-th06-75505-<run> \
+  --train-feature artifacts/expert-replay-bc-v1/features/silentselene-th06-75508-<run> \
+  --train-feature artifacts/expert-replay-bc-v1/features/silentselene-th06-75506-<run> \
+  --train-feature artifacts/expert-replay-bc-v1/features/silentselene-th06-75507-<run> \
+  --validation-feature artifacts/expert-replay-bc-v1/features/silentselene-th06-62089-<run> \
+  --validation-feature artifacts/expert-replay-bc-v1/features/silentselene-th06-78068-<run> \
+  --output-dir artifacts/expert-replay-bc-v1/development-gate
+```
+
+The runner refuses a dirty repository, an unpaired feature artifact, player or
+replay leakage, a different split, or changed hyperparameters. `--development-smoke`
+permits pipeline debugging but stamps the result ineligible for evidence.

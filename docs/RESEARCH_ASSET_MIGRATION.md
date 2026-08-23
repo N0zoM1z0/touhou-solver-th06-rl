@@ -64,6 +64,12 @@ and `744edef717cbc995f7404790836b6f5eaa2bc81ba0ee5112d00e73a30af10e92`;
 the differential SHA-256 is
 `5b28a66a9372c02fc732cdcddf84f9244dd16193ab32685334b6dd1acbbdb3c1`.
 
+BC feature and fitted-model directories under
+`artifacts/expert-replay-bc-v1/` are derived products. Back them up for
+convenience, but they can be rebuilt only when the canonical corpus, both Wine
+reports, and the differential above are present. The tracked
+`config/expert_replay_bc_gate_v1.json` preserves the exact split and fit.
+
 The stopped h12 line is no longer needed for active learning, but exact
 historical reproducibility additionally requires:
 
@@ -120,6 +126,19 @@ run directories. Preserve the original report bytes: their SHA-256 values are
 inputs to the comparison result and provenance chain. Raw snapshot mismatches
 are retained as forensic diagnostics and do not replace the positive portable
 physical projection.
+
+Rebuild each canonical BC feature by supplying its restored passing
+differential, then run the tracked gate:
+
+```bash
+.venv/bin/python scripts/build_expert_replay_bc_features.py \
+  corpora/expert-replays/<source-id>/<earlier-run-id> \
+  artifacts/expert-replay-bc-v1/features/<source-id>-<earlier-run-id> \
+  --admission-differential artifacts/replay-differential-<provider-id>.json
+
+# Repeat for the six sources, then use the exact ordered command in
+# docs/REPLAY_CORPUS.md.
+```
 
 No restored corpus is admitted merely because its directory exists. Manifest
 shard hashes, episode linkage, passive-capture contract, HIT/Bomb conservation,

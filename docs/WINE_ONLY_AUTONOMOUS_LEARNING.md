@@ -34,9 +34,9 @@ Before fitting, commit:
 Already inspected episodes are development data forever. Promotion sample size
 is planned at the complete-episode cluster level.
 
-## Active temporal gate
+## Retired h12 temporal gate
 
-The current h12 treatment is the randomized intention plus its fixed
+The h12 treatment was the randomized intention plus its fixed
 hold/revalidate/fallback executor. The primary estimand is its marginal
 intention-to-treat HIT outcome.
 
@@ -52,10 +52,10 @@ Realized mediators remain label arrays unavailable at inference. Final-offset
 events are handled as fixed-horizon censoring, not evidence of lifetime safety.
 The action-retained stratum is diagnostic only.
 
-A pass requires both a better marginal proper score than the primary-only
-model and episode-stable centered action increment over state-only. A pass
-freezes one exact candidate for wholly fresh confirmation; it does not directly
-authorize value learning or Wine control. A failure ends h12 action ranking.
+L2r improved marginal state-danger prediction but failed the episode-stable
+relative-action and frozen probability-bound criteria. That result ended h12
+action ranking. This section preserves the causal interpretation; it is not an
+active command or invitation to retune the model.
 
 ## Expert replay gate
 
@@ -73,6 +73,14 @@ priors, and no-hit occupancy. It has no randomized propensity, cannot label
 unexecuted alternatives, and cannot by itself support OPE or value-learning
 claims. Splits group complete replays by player, replay digest, shot type, and
 embedded RNG identity where available.
+
+The active finite gate is frozen in
+`config/expert_replay_bc_gate_v1.json`. A feature artifact is eligible only
+when it is derived from the earlier canonical run of a passing schema-v17/v3
+two-playback pair. The physical-history GRU must beat frequency, action
+transition, action-history, and current-physics controls in both all-root and
+action-change NLL on every player-disjoint validation episode. A pass is a
+supervised representation result only.
 
 ## Promotion order
 
