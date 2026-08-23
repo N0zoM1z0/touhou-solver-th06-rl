@@ -7,26 +7,20 @@
 \usepackage{amssymb}
 \usepackage{array}
 \usepackage{booktabs}
-\usepackage{xcolor}
-\usepackage{float}
-\usepackage{longtable}
 \usepackage[numbers,sort&compress]{natbib}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{
-  pdftitle={Capture-Complete Learning for Transferable Bullet-Hell Control},
+  pdftitle={Capture-Complete Learning for Original-Wine Bullet-Hell Control},
   pdfauthor={Touhou Solver Research Project}
 }
 
-\newcommand{\system}{\textsc{Touhou-Offline}}
-\newcommand{\openstatus}{\textcolor{red!70!black}{Open}}
-\newcommand{\progressstatus}{\textcolor{blue!70!black}{In progress}}
-\newcommand{\completedstatus}{\textcolor{green!45!black}{Completed}}
-\newcommand{\negativestatus}{\textcolor{orange!80!black}{Negative result}}
-\newcommand{\futurestatus}{\textcolor{black!65}{Future work}}
-\newcommand{\notrunstatus}{\textcolor{red!70!black}{Not run}}
+\newcommand{\system}{\textsc{TH06-RL}}
+\newcommand{\hit}{\textsc{hit}}
+\newcommand{\nmnb}{\textsc{nmnb}}
 
-\title{Capture-Complete Learning for Transferable Bullet-Hell Control}
+\title{Capture-Complete Learning for Original-Wine Bullet-Hell Control\\
+       \large An Iterative Research Program}
 \author{Touhou Solver Research Project}
 \date{Working draft --- \today}
 
@@ -34,2481 +28,371 @@
 \maketitle
 
 \begin{abstract}
-We study control of the original Japanese Touhou 6 version 1.02h under Wine,
-with the scientific goal of completing a Lunatic no-miss, no-bomb route and
-eventually transferring the learning protocol to Touhou 8.  The system is
-capture-complete but prediction-incomplete: it records coherent physical facts,
-filters only actions that intersect already-instantiated hazards over a fixed
-short horizon, and leaves action-relative future risk to a learned scorer.  We
-separate the goal metric, no-miss completion probability, from the first
-optimization target, expected undiscounted physical HIT count over complete
-episodes.
-The latter is a dense surrogate and is not claimed to rank policies identically
-to the goal metric.  The initial learner is deliberately limited to a causal
-decision-epoch dataset, a transparent supervised baseline, and immutable Wine
-evaluation.  History encoders, offline value learning, uncertainty, adaptive
-collection, learned dynamics, and exact-prefix branching are admitted one at a
-time only after the preceding preregistered experiment exposes the concrete
-boundary that the added mechanism addresses.
-The paper reports an audited six-stage infrastructure baseline with 108 HITs,
-a completed causal learner-view audit, and a negative shared-host
-serial/parallel equivalence gate.  Serial randomized action-intention
-collection subsequently established broad current-shield action support and a
-learnable factual h12 physical-HIT signal.  Behavior-cloning, direct hazard,
-calibration, action-measure, fixed-history, and observed-object experiments are
-all retained as preregistered positive or negative evidence; none ran as a
-learned Wine policy.
+We study control of the original Japanese Touhou 6 version 1.02h under Wine.
+The engineering milestone is a verified Lunatic no-miss, no-bomb route; the
+scientific goal is its completion probability on fresh natural-RNG complete
+routes.  This is a partially observed sequence-control problem, not merely a
+short-horizon collision-classification problem.
 
-The latest bounded history/object experiment separates state danger from
-mean-zero relative action deviation.  All three candidates improved over an
-exact object-ablated scalar-history control and passed calibration,
-boundedness, centering, saturation, and exact assignment-alignment checks.
-None produced episode-stable action gain over object-state-only.  Most positive
-windows hit after action-end/control-dead-end mediation, and every candidate
-became worse on rows where the assigned action remained executed.  Uncentered
-models were better because their nominal action branch could enrich the state
-score; exact centering prevents that improvement from being mislabeled action
-value.
+The project is capture-complete rather than prediction-complete.  It records
+coherent physical facts and exact input provenance from the original game,
+uses a narrow shield over already-instantiated hazards, and assigns latent
+pattern phase and unknown future births to learning from causal physical
+history.  The shield never certifies an unobserved future hazard, and the
+learner never widens the shield set.
 
-Thus portable state risk is learnable and current instantiated geometry is
-useful, but the current h12 chosen-action target has not established stable
-relative action value.  No model is admitted for fresh confirmation, export,
-Wine evaluation, or value learning.  The next unstarted boundary is one
-preregistered factual temporal-target factorization of action-end,
-control-dead-end, and HIT-offset hazards.  Realized future lifecycle remains an
-offline label only, never an actor input, reward, alternative-action outcome,
-or online safety certificate.
+Earlier experiments established useful state-danger signal but did not
+establish episode-stable relative value for fixed h12 action intentions.  A
+final preregistered temporal factorization strengthened state prediction but
+failed its overall gate, so that action-ranking line is retired.  The current
+boundary is reproducible expert replay: two identical original-Wine playbacks
+must first produce the same factual/action digest, followed by the smallest
+whole-episode recurrent behavior-cloning test.  This paper records the evolving
+problem definition, research questions, decisions, and next falsifiable
+solution rather than a chronology of model sweeps.
 \end{abstract}
 
-\section{Motivation and Scope}
+\section{Problem and Claims}
 
-Bullet-hell control combines dense continuous geometry, discrete input,
-delayed input pickup, partially observed pattern state, long episodes, and
-sparse but unambiguous failure events.  A tempting engineering strategy is to
-combine a large object encoder, recurrent policy, offline value learner,
-ensemble uncertainty estimator, active collector, and learned world model at
-the outset.  Such a stack cannot reveal whether a failure came from factual
-capture, causal action linkage, representation, value learning, exploration,
-or online inference.
-
-\system{} instead adopts a \emph{capture-complete, prediction-incomplete}
-boundary.  The adapter records what physically exists at each coherent root,
-while learning is responsible for regularities not encoded by the minimal
-observed-hazard filter.  The immediate engineering target is a complete Touhou
-6 Lunatic route with HIT continuation and zero Bomb.  The scientific target is
-Lunatic NMNB.  Touhou 8 is reserved as a transfer test rather than a source of
-training-time identifiers.
-
-This is a working protocol, not a result paper.  In particular, we do not yet
-claim that the observed-hazard shield prevents all HITs, that object history is
-sufficient to infer unknown births, that offline RL improves the behavior
-policy, that a fixed corpus is sufficient, that exact-prefix branching is
-possible, that accelerated or parallel Wine is evidence-equivalent, or that
-the method transfers to Touhou 8.
-
-\subsection{Frozen outcome and non-goals}
-
-The required outcome is one immutable policy that reduces physical HIT count
-on complete normal-speed original-Wine routes without Bomb, infrastructure
-failure, forbidden actor input, or widening the observed-hazard action set.
-Every promoted result must also report NMNB completion rate.  The first result
-need not complete NMNB; it must establish a correctly attributed improvement.
-
-The initial baseline does not attempt online ECL interpretation, global safety
-proof, exact future-birth prediction, stage or spell routing, policy updates
-during a run, parallel collection, counterfactual simulation, or a novelty
-claim.  These are non-goals unless a named experiment later earns one of them.
-
-\section{Objective and Causal Unit}
-
-For a complete physical episode $\tau$, define
+Let one physical episode $\tau$ be a declared complete route through Stages
+1--6.  Its task cost is
 \begin{equation}
-  c_t = \mathbf{1}[\text{a physical life loss is observed on transition }t],
-  \qquad
-  C(\tau)=\sum_{t=0}^{T-1} c_t.
+  C(\tau)=\sum_{t=0}^{T-1}
+  \mathbf{1}[\text{original TH06 records a physical life loss at }t].
 \end{equation}
-Bomb is forbidden and infrastructure failures are reported separately rather
-than converted into reward.  Clearance, graze, score, power, rank, route
-progress, stage identity, and source identities are not reward.
+Bomb is forbidden.  Infrastructure failure is reported separately and never
+converted into gameplay cost.  Score, graze, clearance, power, damage, route
+progress, stage identity, and source identity are not reward.
 
-On the declared evaluation population of complete, infrastructure-valid,
-zero-Bomb routes, the scientific goal metric is
+The scientific metric is
 \begin{equation}
-  J_{\mathrm{NMNB}}(\pi)
-  = \Pr_{\pi}[C(\tau)=0].
+  J_{\nmnb}(\pi)=\Pr_{\pi}[C(\tau)=0]
 \end{equation}
-The first optimization target is
+on fresh, predeclared, infrastructure-valid, zero-Bomb natural-RNG routes.
+The first optimization surrogate is
 \begin{equation}
-  J_{\mathrm{HIT}}(\pi)=\mathbb{E}_{\pi}[C(\tau)],
-  \qquad \gamma=1,
+  J_{\hit}(\pi)=\mathbb{E}_{\pi}[C(\tau)], \qquad \gamma=1,
 \end{equation}
-with terminal value zero only at the declared physical episode terminal.  The
-two objectives are not interchangeable: equal expected HIT count can hide very
-different NMNB probabilities.  Nevertheless, because $C$ is a nonnegative
-integer,
-\begin{equation}
-  1-J_{\mathrm{NMNB}}(\pi)
-  = \Pr_{\pi}[C(\tau)\geq 1]
-  \leq \mathbb{E}_{\pi}[C(\tau)]
-\end{equation}
-on that population.  HIT count therefore supplies a dense initial surrogate
-whose claim is exactly ``fewer expected HITs,'' not ``higher NMNB
-probability.''  Incomplete or invalid trials are never removed silently: their
-rates and causes are a separate promotion gate.  A survival or distributional
-objective is a separate candidate experiment and may not be introduced
-silently.
+with terminal value zero only at the complete physical episode terminal.
+Expected \hit{} reduction and \nmnb{} probability are distinct claims.  A
+first-HIT survival view is useful diagnostically but may not silently redefine
+the task episode.
 
-The raw corpus remains frame-linked, but the policy intervention is not every
-raw frame.  A command can remain in an input lease until Wine witnesses its
-pickup.  A derived learner row must therefore join one policy invocation to the
-next or to the physical episode terminal and contain the published command, its
-complete behavior probability, witnessed sampled/executed actions, elapsed game
-frames, accumulated physical HIT cost, the next decision root or terminal, and
-all exclusion reasons.  This
-decision-epoch view is a causal projection of factual Wine rows, not a simulated
-successor or a hand-designed gameplay option.
+The environment authority is original Japanese TH06 1.02h under Wine.  A
+reconstructed source tree and extracted ECL are read-only forensic references;
+they do not generate transitions, rewards, exploration results, or final
+evaluation.  No stage, boss, spell, ECL, RNG, address, run identity, absolute
+frame, or route coordinate is an actor input.
 
-For reward-maximizing implementations the only task reward is
-$r_k=-C_k$, so maximizing $\mathbb{E}[\sum_k r_k]$ is exactly minimizing
-$J_{\mathrm{HIT}}$; a cost-form implementation may minimize $C_k$ directly.
-There is no discount, stage-boundary terminal, first-HIT terminal, or shaped
-progress term hidden in either convention.
+\section{How the Problem Definition Changed}
 
-Post-HIT roots remain in the complete episode and in the primary HIT-count
-view.  Separate pre-first-HIT and time-since-HIT views may measure
-survival-conditioned coverage or train auxiliary factual predictors, but the
-initial task learner may not relabel the first HIT as the episode terminal.
+The research program changed when evidence invalidated assumptions.  Table
+\ref{tab:evolution} records the consequential changes; Git history preserves
+the retired implementations, while the active tree follows the current
+definition.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{p{0.22\linewidth}p{0.31\linewidth}p{0.37\linewidth}}
+\toprule
+Former assumption & Boundary exposed & Current decision \\
+\midrule
+Online safety should predict every pattern & A hazard can be born after a
+paused root and collide before the next completed root & Certify only paths
+against hazards already instantiated at the captured root; learn the remaining
+action-relative risk \\
+Short-horizon HIT classification is the main task & A twelve-root positive is
+almost entirely a future control-dead-end timing event & Treat TH06 as
+partially observed long-horizon control; retain short-horizon danger only as an
+auxiliary fact \\
+The h12 action is a one-frame primitive & The collector randomizes an intention
+whose execution can end or be overridden & The treatment is the complete
+dynamic intention regime; action end and dead end are post-treatment mediators
+\\
+Action-retained rows form the causal gate & Retention is affected by the
+assigned action and future shield state & Use intention-to-treat as the causal
+estimand; retention is diagnostic only \\
+A classifier should automatically lead to IQL or CQL & State danger improved
+without stable relative action value & Retire h12 action ranking and keep value
+learning blocked \\
+More Wine workers mean faster valid data & Serial/concurrent capture changed
+observation gaps & Keep collection serial until a new unchanged-criterion
+differential proves equivalence \\
+\bottomrule
+\end{tabular}
+\caption{Research changes driven by observed boundaries.}
+\label{tab:evolution}
+\end{table}
+
+These corrections do not imply that reinforcement learning or sequence
+learning failed.  They reject one target, action unit, and evidence ladder.
+The recorder, physical geometry, causal linkage, and complete-route objective
+remain useful.
 
 \section{Research Questions}
 
-\paragraph{RQ1: portable representation.}
-After exact decision-epoch reconstruction, do current portable physical facts
-predict factual behavior and future HIT risk on held-out complete episodes, and
-do bounded observed objects, causal history, or factual temporal auxiliary
-targets isolate episode-stable chosen-action risk without privileged identity?
+\paragraph{RQ1: factual authority.}
+Can one exact original-Wine process be paused, captured, linked, and resumed
+without losing lifecycle, input, object, \hit{}, Bomb, storage, or process
+ownership facts?  This is an infrastructure question and must pass before any
+algorithm result is interpretable.
 
-\paragraph{RQ2: minimal policy improvement.}
-On one frozen representation and corpus, does the smallest justified offline
-value learner reduce complete-route expected HIT count relative to the behavior
-and behavior-cloning baselines under original Wine?
+\paragraph{RQ2: online claim boundary.}
+Can bounded observed-object geometry reject actions whose short-horizon player
+paths intersect instantiated bullets, lasers, or enemy bodies?  This question
+does not ask for a proof against unknown future births.
 
-\paragraph{RQ3: coverage and interaction.}
-If the fixed-corpus learner fails, is the demonstrated cause inadequate
-action/state support, survival-conditioned occupancy, representation, or value
-estimation; and does one frozen-policy batch of additional Wine data resolve
-that named failure more efficiently than uniform collection?
+\paragraph{RQ3: causal data unit.}
+Can raw frame-linked facts be transformed into actual intervention epochs while
+preserving proposed, published, sampled, and executed actions, input leases,
+known behavior probabilities, elapsed game frames, and total complete-route
+\hit{} count?  No unexecuted successor may be manufactured.
 
-\paragraph{RQ4: transfer.}
-Can the episode schema, causal learner view, feature contract, objective,
-exporter, and evaluator remain unchanged when only the Touhou 6 environment
-adapter and configuration are replaced by a Touhou 8 adapter?
+\paragraph{RQ4: replay reproducibility.}
+Does one public replay produce the same complete factual and witnessed-action
+stream in two independent normal-speed original-Wine playbacks?  A downloaded
+\texttt{.rpy}, website claim, or parsed header is not a trajectory.
 
-The source-order question is no longer an open architecture choice.  TH06
-permits a hazard born after one paused root to enter collision processing before
-the next completed root.  Linking and predicting this class in Wine remains an
-experiment, but it cannot justify an online birth envelope or ECL interpreter.
+\paragraph{RQ5: expert-control learnability.}
+After RQ4 passes, can portable causal physical history predict an expert's next
+witnessed action on held-out complete replay episodes, especially at action
+changes?  Does recurrence improve over persistence, action-frequency, and
+memory-ablated controls?  This is representation evidence, not causal action
+value.
 
-\section{System Boundary}
+\paragraph{RQ6: action abstraction.}
+If expert actions are not predictable at the current decision rate, is the
+failure caused by representation, missing history, or a mismatch between
+one-step directions and human closed-loop control?  Only evidence of the last
+case admits a small generic option such as relative velocity or waypoint plus
+an observable-event termination rule.
 
-The system has three independently testable components.
+\paragraph{RQ7: policy improvement and transfer.}
+Only after supervised learnability, fresh confirmation, immutable export
+parity, bounded latency, and a shadow gate may a learned scorer control
+shield-admissible actions in Wine.  Complete-route expected \hit{} and
+\nmnb{} probability are then evaluated separately.  A later TH08 port should
+replace only the adapter and configuration, not the episode schema, learning
+protocol, or evaluator.
 
-\begin{enumerate}
-  \item A Wine adapter pauses the exact process and records a coherent physical
-        root, input delivery, behavior probability, outcomes, lifecycle, and
-        provenance.
-  \item A native shield filters actions whose bounded paths overlap hazards
-        already instantiated at that root.
-  \item An offline learner consumes complete generic episodes and exports a
-        frozen scorer.  The scorer may rank the shield set but may never add an
-        action to it.
-\end{enumerate}
+\section{Three Owned Components}
 
-There is no mandatory online ECL interpreter, stage route, spell rule, boss
-rule, frame window, coordinate target, or pattern exception.  Extracted source
-scripts may support forensic analysis of the immediate-birth boundary, but
-source identities are not actor inputs and their successful decoding is not a
-corpus-admission condition.  HIT is an observed cost and does not terminate
-data collection; Bomb is forbidden.
+Every defect must belong to exactly one component before complexity is added.
 
-\section{Minimal Online Shield}
+\subsection{Original-Wine fact recorder}
 
-At decision root $t$, let $x_t$ be player state, $A$ the 18 directional/focus
-actions, and $O_t$ the instantiated bullets, lasers, and enemy collision
-bodies.  The adapter lowers $O_t$ to per-frame hazard primitives for a fixed
-horizon $H=4$.  For each candidate $a\in A$, the native kernel advances the
-player under the measured movement constants and bounded input-delivery paths.
-It returns
+The recorder pauses the exact game process, captures one coherent root,
+records the chosen input and its provenance, publishes only to that PID when
+it owns battle control, resumes, and links the next factual root.  Dense facts
+include player state, instantiated objects with stable slots, items, attacks,
+resources, lifecycle, witnessed input, \hit{} and Bomb events, timing, policy
+identity, probabilities, and provenance.  A \hit{} is an outcome and does not
+end collection.  Bomb input is unrepresentable, and any Bomb observation
+invalidates the run.
+
+\subsection{Observed-hazard shield}
+
+At root $t$, let $O_t$ be instantiated bullets, lasers, and enemy bodies and
+let $A$ be the finite movement/focus action set.  The native kernel computes
 \begin{equation}
-  A_{\mathrm{shield}}(x_t,O_t)
-  = \{a\in A : d(x_{t+k}^{a}, O_{t,k}) > m,
-                \; k=1,\ldots,H\},
+  A_{\mathrm{shield}}(o_t)
+  =\{a\in A:\text{the bounded path under }a
+  \text{ does not intersect the stored projection of }O_t\}.
 \end{equation}
-where $m=0.35$ pixels is the fixed additional collision margin and $d$ uses
-the source collision geometry.
+A learner may rank or sample only this set.  It may remove actions but never
+add one.  Empty sets are factual control dead ends, not permission to widen the
+certificate.  The shield performs fixed bounded work and contains no
+title-specific route logic.
 
-The claim is deliberately narrow: a returned action is clear of the stored
-projection of hazards observed at root $t$.  The shield makes no claim about a
-hazard born after $t$.  The source-order audit at TH06 commit
-\texttt{cc475a0bc3fef38683b0f02224c87ddba0a021d9} establishes this boundary:
-Player update priority 7 precedes EnemyManager priority 9 and BulletManager
-priority 11; enemy execution may instantiate a hazard which BulletManager can
-test for collision in that same update.  The audited definitions are in
-\path{src/ChainPriorities.hpp}, \path{src/EnemyManager.cpp}, and
-\path{src/BulletManager.cpp} of that source revision.  Such births are ordinary
-partially observed learning outcomes, not justification for a title-specific
-online predictor.  Empty shield sets are recorded as control dead ends; they
-are not silently widened.
+\subsection{Offline learner and immutable export}
 
-The online path therefore contains only coherent capture, observed-object
-kinematics, native collision filtering, frozen-policy scoring, and input
-publication.  A retired hand-written long-horizon beam planner is excluded so
-that gameplay changes can be attributed to the learned policy rather than an
-untracked rule system.
+Offline code consumes algorithm-independent episodes and derives versioned
+views and features.  Training may be complex, but exported inference must be
+immutable, bounded, fast, and unable to widen the shield.  Future realized
+lifecycle can be an auxiliary label but never an actor input.  Stage and spell
+may stratify offline error reports but may not enter the actor.
 
-\section{Algorithm-Independent Episode Data}
+\section{Data Programs and Causal Alignment}
 
-An episode is an immutable sequence
+\subsection{Agent-generated episodes}
+
+For a policy invocation at root $t$, the recorder stores the proposed action,
+the full behavior distribution, the published action, and subsequent witnessed
+actions until the next invocation or physical terminal.  A derived decision
+row aggregates factual elapsed frames and \hit{} cost over that interval.  It
+is eligible only when the real input and linkage contracts hold.  The primary
+view continues after every \hit{} and conserves complete-route cost.
+
+The h12 treatment was a randomized intention inside the current shield set,
+followed by a fixed lease/revalidation/override executor.  The appropriate
+estimand is therefore intention-to-treat under that executor.  Conditioning on
+whether the action survived to the label horizon would condition on a
+post-treatment variable.
+
+\subsection{Expert replay episodes}
+
+The tracked source manifest binds a finite set of public Silent Selene replay
+URLs to exact bytes, hashes, version, difficulty, shot type, and six-stage
+container properties.  Original TH06 must then execute each input program
+while a passive recorder observes physical roots.  Menu control is removed
+before the first captured battle root; the controller publishes no battle
+movement.  Admission requires completion, zero \hit{}, zero Bomb, full audit,
+process and replay-slot cleanup, and a second identical factual/action digest.
+
+Replay has no randomized causal propensity.  A raw schema placeholder of one
+must never be interpreted as action support.  Replay supplies expert occupancy
+and factual next actions only.
+
+For consecutive completed roots, define causal history
 \begin{equation}
-  \tau_i = \{(o_t, A_t^{\mathrm{shield}}, a_t, \mu_t,
-              o_{t+1}, c_t, b_t)\}_{t=0}^{T_i-1},
+  H_t=(o_0,u_0,o_1,u_1,\ldots,o_t,u_t),
 \end{equation}
-where $o_t$ contains factual physical state, $a_t$ distinguishes proposed,
-published, sampled, and physically witnessed execution, $\mu_t(a)$ is the
-complete behavior distribution over the admissible actions, $c_t$ is the
-physical HIT cost, and $b_t$ records resource deltas, lifecycle boundaries, and
-infrastructure exclusions.  Frames and transitions are joined by immutable
-references and shard hashes.  A complete episode has exactly one fewer
-transition than frame.
-
-The learner derives decision epochs $k$ without changing the raw episode:
-\begin{equation}
-  d_k=(h_k,u_k,\mu_k,\Delta_k,C_k,h_{k+1},e_k).
-\end{equation}
-Here $h_k$ is a versioned portable history ending at a root where the immutable
-policy was invoked, $u_k$ is the published command or $\bot$ when publication
-did not occur, $\Delta_k$ is elapsed game frames to the next invocation or the
-episode terminal, $C_k$ is the sum of factual HIT indicators over that interval,
-and $e_k$ contains
-publication, pickup, observation-gap, and learning-exclusion evidence.  A
-$\bot$ row is retained for accounting but is not an action-conditioned training
-sample.  Commanded, sampled, and executed actions remain distinct.  The
-decision rows must conserve complete-episode HIT count exactly.
-
-The canonical raw layer retains measured player state; occupied bullet, laser,
-enemy, player-shot, and item records; visual and collision geometry; resource
-counters; input state; clocks; capture retries; and executable, native,
-policy, and schema provenance.  Derived tensors are versioned products rather
-than replacements for raw shards.  This permits multiple feature builders and
-RL algorithms to consume identical episode identities.
-
-The data contract has four distinct planes.  The authoritative Wine plane is a
-dense title-specific capture; the factual-transition plane binds policy and
-input delivery to the next observed root; the portable plane exposes only
-actor-admissible physical observations; and derived features, histories,
-labels, and models are reproducible products.  A recorded field is therefore
-not automatically an actor input, reward, or auxiliary target.
-
-Current control roots retain subpixel player position and hitbox, movement
-constants and witnessed input; raw bullet-pool tails and visual mappings; raw
-laser, enemy, enemy-manager, and spawn-bullet records; decoded physical enemy
-bodies, lasers, items, and player attacks; resource and lifecycle counters; and
-capture integrity.  Decision evidence retains the exact four-frame observed
-hazard primitives, collision margin, complete admissible mask, and each
-action's bounded clearance and final player position.  Transition evidence
-keeps baseline, proposed, published, commanded, sampled, and executed actions
-distinct and stores the complete behavior distribution, factual successor,
-elapsed frames, HIT/Bomb/resource outcomes, and every exclusion reason.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.18\linewidth}
-                    >{\raggedright\arraybackslash}p{0.34\linewidth}
-                    >{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
-\toprule
-Data plane & Representative retained facts & Authority and use \\
-\midrule
-Wine root & Player/hitbox, raw and decoded instantiated objects, attacks,
-items, resources, lifecycle & Physical evidence, shield input, parity replay,
-and later bounded portable representations \\
-Decision and input & Shield primitives and mask, policy identities, all action
-witnesses, complete propensities & Temporal/action alignment, BC targets,
-calibration, support, and later OPE \\
-Transition outcome & Linked successor, elapsed frames, HIT, Bomb, deltas,
-boundaries, exclusions & Factual dynamics/risk labels and undiscounted physical
-HIT cost; never counterfactual successors \\
-Integrity and provenance & Shard hashes, executable/native/policy hashes, schemas,
-latency, gaps, drops, completion and cleanup & Corpus admission and attribution;
-never gameplay features \\
-\bottomrule
-\end{tabular}
-\caption{Separation of recorded facts from actor-visible and derived data.
-Recorder richness supports auditing and future falsifiable projections; it is
-not permission to expose privileged identity to the policy.}
-\label{tab:data-planes}
-\end{table}
-
-The first actor projection is deliberately much smaller: player position,
-power, bullet/laser and admissible-action counts, current action, and for each
-of 18 actions its shield legality, clearance-known bit, clearance, and final
-position.  This gives 114 scalar features.  Dense object facts may support one
-later bounded object-set experiment, but raw addresses, stage/boss/spell/ECL or
-RNG identity, run or absolute-frame identity, and future outcomes are forbidden
-actor inputs.  Score, graze, clearance, and route progress are not reward;
-clearance is retained only as action-conditioned observation and parity
-evidence.
-
-The same admitted episode may expose three non-authoritative derived views:
-
-\begin{enumerate}
-  \item the complete decision-epoch HIT-cost view used by the initial task;
-  \item a pre-first-HIT or time-since-HIT diagnostic view used only to measure
-        survival-conditioned coverage and factual prediction;
-  \item a complete physical view, including post-HIT roots, used for auxiliary
-        representation and dynamics targets.
-\end{enumerate}
-
-Every view names the same episode and raw hashes.  No view may invent a next
-state, turn an unexecuted action into a transition, or admit a diagnostic
-stop-on-HIT run as training evidence.
-
-Deployable features may contain normalized player state, unordered physical
-object primitives, action history, declared portable resources, and the shield
-mask.  They may not contain stage, boss, spell, ECL, RNG, memory address, run
-identifier, future outcome, or post-treatment facts.  Unordered hazard sets
-motivate permutation-invariant encoders such as Deep Sets
-\citep{zaheer2017deepsets}, but this complexity is admitted only after a
-transparent vector baseline passes.
-
-\section{Minimal Learning Architecture}
-
-The strongest simple baseline has exactly three independently changeable parts:
-
-\begin{enumerate}
-  \item a deterministic builder that converts complete factual episodes into
-        audited decision rows and whole-episode splits;
-  \item a transparent current-observation behavior-cloning scorer,
-        \begin{equation}
-          \mathcal{L}_{\mathrm{BC}}(\theta)
-          = -\sum_{i,k}\log \pi_\theta(u_k\mid h_k,
-                                      A_k^{\mathrm{shield}});
-        \end{equation}
-  \item an immutable exporter that reproduces the offline action distribution
-        bit-for-bit, ranks only observed-shield-admissible actions, and is
-        evaluated on complete original-Wine episodes.
-\end{enumerate}
-
-Action frequency and the existing reactive policy are non-fitted controls.
-BC served as a plumbing and representation test, not a policy-improvement
-claim, and no fitted BC was promoted.  Later bounded experiments established
-incremental state-danger value from causal history and current instantiated
-objects, but not episode-stable relative action value.  The first current
-constraint is therefore lifecycle-mediated temporal credit in the h12 target,
-not absence of another generic encoder.  Online policy-context expansion is
-still unearned because no representation/action specification has passed fresh
-confirmation and offline/online parity.
-
-\section{Candidate Ladder and Admission Gates}
-
-Only one rung may change at a time.  Every rung freezes its corpus inventory,
-whole-episode split, feature schema, target schema, seeds, acceptance statistic,
-and artifact hashes before fitting.
-
-This ladder controls attribution, not model sophistication for its own sake.
-After a boundary is measured, the next rung should be the smallest
-representative algorithm that directly addresses it; the study need not exhaust
-every weaker model family first.  Conversely, an unfocused architecture or
-hyperparameter sweep cannot substitute for a named mechanism and a frozen
-decision rule.  A formally negative prototype may therefore select a modified
-member of the same algorithm family when its diagnostics select a falsifiable
-mechanism, as L2f selected the subsequently negative L2g action-measure test.
-
-\paragraph{L0: causal data audit (completed).}
-Build and test decision-epoch rows.  Admission requires exact raw linkage,
-command/sample/execution separation, propensity normalization, interval and
-episode HIT conservation, exclusion replay, forbidden-feature rejection, and
-two materially different feature builders reading the same episode identities.
-No model result is meaningful before L0 passes.  The implementation and E0
-replay evidence described in E2 satisfy this gate.
-
-\paragraph{L1: transparent supervised baseline (completed negative).}
-The initial serial inventory, current-observation BC, convergence follow-ups,
-calibration diagnosis, small MLP, and structured collector scorer all
-completed.  They established exact data-plane and collector reconstruction
-controls, but every fitted candidate failed at least one frozen optimization,
-calibration, or structure gate.  None was exported or run in Wine.  Historical
-settings and results remain in E3; L1 is closed rather than an active request
-for more collector-BC repair.
-
-\paragraph{L2: factual action and risk probes (state signal positive; action
-gate negative).}
-Execution/dynamics probes established exact action alignment, and multiple
-complete-episode experiments established learnable physical-HIT state risk.
-Randomized h12 intentions supplied broad admissible-action support.  Bounded
-current action-centered, fixed-history, and history/object families nevertheless
-failed their episode-stable relative-action gates.  L2q-v2 showed that observed
-objects improve state/history representation while action gain collapses across
-episodes and reverses on action-retained rows.  More generic representation
-sweeps are stopped.  The only unstarted L2 boundary is a preregistered factual
-temporal-target factorization; auxiliary lifecycle heads remain labels separate
-from reward and actor inputs.
-
-\paragraph{L3: one offline value method.}
-Only after L1--L2 establish a usable representation may BC be compared with
-one expected-HIT value learner on the identical data.  IQL is the first
-candidate because its critic avoids directly evaluating unseen actions and its
-actor remains advantage-weighted behavior cloning
-\citep{kostrikov2022iql}.  CQL is not run in parallel; it is admitted only if
-the IQL experiment identifies unsupported-action overestimation that its
-conservatism is designed to address \citep{kumar2020cql}.  Offline metrics can
-reject a candidate but cannot promote it without complete Wine evaluation.
-
-\paragraph{L4: objective alternatives.}
-A bounded survival or distributional HIT model is admitted only when the
-corpus contains enough late no-HIT prefixes or zero-HIT episodes to avoid a
-degenerate all-failure target, or when policies with similar expected HIT count
-show a measured difference in NMNB probability.  Until then, first-HIT
-survival is a diagnostic, not the task terminal or deployment score.
-
-\paragraph{L5: interaction and uncertainty.}
-Frozen-policy batch collection is admitted only after L3 demonstrates either
-policy improvement or a measured support failure.  The first additional batch
-comparison repeats the declared uniform-shield mixture at a fixed interaction
-budget.  Ensemble uncertainty, active collection, OPE, or baseline
-bootstrapping may each be tested later against one named support or calibration
-failure.  A positive action-probability floor does not by itself establish
-state coverage or reliable long-horizon OPE.
-
-\paragraph{L6: learned dynamics and exact-prefix branching.}
-Learned birth models or risk-aware MPC are considered only if model-free value
-learning fails while held-out future-hazard prediction succeeds.  Predictions
-remain scores and never extend the shield certificate.  Real-Wine branching is
-considered only after a serial same-seed, same-policy, exact-action-prefix gate
-reaches a target root with identical factual and input-delivery digests.  The
-negative parallel gate does not establish this ability.  Every training branch
-must still be a complete admitted Wine episode.
-
-Decision Transformer \citep{chen2021decisiontransformer}, large recurrent
-world models, simultaneous IQL/CQL sweeps, and the proposed SABER-RL composite
-(survival critic, recurrent belief, ensemble uncertainty, active collection,
-and Wine branching) are not active candidates.  SABER-RL is decomposed across
-L2 and L4--L6; neither the name nor the combination is a novelty claim.  These
-methods add independent failure modes before the baseline has exposed a
-constraint they solve.
-
-\subsection{Algorithm and policy record}
-
-\small
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\linewidth}
-                       >{\raggedright\arraybackslash}p{0.20\linewidth}
-                       >{\raggedright\arraybackslash}p{0.50\linewidth}@{}}
-\caption{Algorithm record at this checkpoint.  ``Not run'' means no fit and no
-online learned candidate, not an unreported negative result.}
-\label{tab:algorithm-record}\\
-\toprule
-Policy or method & Status & Evidence or admission condition \\
-\midrule
-\endfirsthead
-\toprule
-Policy or method & Status & Evidence or admission condition \\
-\midrule
-\endhead
-\midrule
-\multicolumn{3}{r}{Continued on next page} \\
-\endfoot
-\bottomrule
-\endlastfoot
-Reactive scorer & Executed control & E0 completed one route with 108 HITs; this is infrastructure evidence, not a learned-policy result. \\
-20\% uniform-shield mixture & Executed collection & Twelve new serial Stage 4 episodes completed on attempt 1 with 139 factual HITs; this is a training inventory, not policy-improvement evidence. \\
-Action frequency & Evaluated comparator & Validation NLL 2.286394 and ECE 0.008749 on the frozen four-episode split. \\
-Current-observation BC & Negative held-out gate & Validation NLL 2.014976 beat action frequency, but ECE 0.124251 exceeded the frozen 0.028749 bound; no Wine canary ran. \\
-Current-observation BC convergence follow-up & Inconclusive & Validation NLL improved to 1.720755 and ECE to 0.055148, but 2,000 updates ended at gradient ratio 0.0196 rather than the frozen 0.01 threshold; no canary ran. \\
-Current-observation BC timebox extension & Negative held-out gate & The identical fit converged at update 4,631 and validation NLL improved to 1.691664, but ECE 0.059713 exceeded the unchanged 0.028732 limit; no canary ran. \\
-L1c residual decomposition & Completed & Train-only scaling remained miscalibrated; current features reconstructed the collector exactly while the linear model reproduced only 66--67\% of its reactive choices, selecting one small current-observation MLP. \\
-Small current-observation MLP & Negative held-out gate & The fixed 114--32--18 model converged and improved validation NLL to 1.568672, but ECE 0.076007 exceeded the unchanged 0.028732 limit; no canary ran. \\
-L1d target-contract diagnosis & Completed & All propensities were exact; paired train-only continuations rejected sampled-label noise, stopping, and discarded full propensities as sufficient explanations, selecting one structured current-observation scorer. \\
-Shared action-conditioned BC & Inconclusive & Exhausted 10,000 updates at gradient ratio 0.011684; validation KL 0.986686 and reactive agreement 0.655371 were worse than L1d, with zero final-tie agreement. \\
-Current-observation dynamics and factual risk probes & Positive diagnostic & Published and first executed actions agreed on all 94,162 validation roots; motion MSE ratio was 0.00732. Shield contraction passed at all four horizons and HIT passed at supported 16/64-frame horizons; no history or policy fit. \\
-Incremental action factual-risk ablation & Positive, weak attribution & Full beat state-only HIT Brier at 16 frames by a barely negative episode interval but not at 64; full calibration was worse. Shield contraction improved robustly at all horizons. Reused heldout, not confirmation. \\
-Support/lifecycle decomposition & Completed diagnostic & The old h16 increment was baseline-equal and reversed on known-nonbaseline rows; pre-first-HIT remained favorable.  No fit or policy. \\
-Fresh h16 factual-risk confirmation & Positive signal, not policy-ready & Eight new complete episodes reproduced the full-versus-state Brier increment in all episode directions and passed weak nonbaseline and pre-first-HIT point gates, but failed calibration readiness. \\
-Train-only Platt calibration & Negative probability-surface gate & The two-parameter monotone fit converged and passed calibration limits, but worsened h16 Brier versus both uncalibrated full and state-only and reversed both diagnostic point deltas. \\
-Direct action-conditioned h16 hazard & Negative formal gate; positive algorithm signal & Direct full Brier was 0.00480785 versus 0.00551139 for frozen L2 and 0.00500959 for same-architecture state-only, with both episode-bootstrap intervals wholly favorable.  Calibration passed, but nonbaseline and pre-first-HIT gates did not; no fresh confirmation ran. \\
-Uniform-shield-target weighted h16 hazard & Negative action-measure gate & Exact weights passed, but weighted full Brier 0.00454350 was worse than frozen L2f at 0.00449955; overall, low-propensity, nonbaseline, pre-first-HIT, and candidate-bound gates failed.  No fresh confirmation ran. \\
-Fixed short portable-history h16 hazard & Negative representation gate & Exact 16-root history improved point Brier, but temporal, exploratory-action, pre-first-HIT, and raw-boundedness gates failed.  No fresh confirmation ran. \\
-Observed-primitive-set h16 hazard & Negative representation/surface gate & Object-full Brier 0.00473906 was worse than scalar-only 0.00468783; low-propensity and pre-first-HIT action deltas reversed, and 65.05\% of full probabilities saturated below $10^{-7}$.  No fresh confirmation ran. \\
-Log-score primitive-set h16 hazard & Negative loss/surface gate; positive mechanism diagnosis & Object-full Brier improved from frozen L2i 0.00473906 to 0.00464423, but only five episode directions favored it and scalar-only remained better at 0.00463179.  Exploratory-action, lifecycle, calibration, and raw-saturation gates failed; saturated missed positives nevertheless fell from 89 to one. \\
-Current-action/h16 target audit & Decisive collection-boundary diagnosis & The initial action lasted a median one frame, while 1,079/1,085 h16 positives first hit after it ended; the low-propensity figure was 157/158.  The factual target is behavior-continuation risk, not supported action value. \\
-Four-root randomized action exposure & Passed collection boundary after bounded audit erratum & Two serial complete Stage 4 pilots finished with 18 and 12 HITs and zero Bomb.  The immutable as-run result rejected only because the checker omitted five preregistered control-dead-end interruptions.  A separately hashed read-only erratum changed no facts or thresholds and passed all seven gates: 12,936 eligible groups, 93.68\% complete intended execution, 0.217\% dead ends, and 92 h16-positive starts.  No model or learned policy ran. \\
-Twelve-root randomized intention protocol & Passed collection and support boundary & Two serial complete Stage 4 pilots finished with 19 and 23 HITs and zero Bomb.  All seven gates passed: 4,227 eligible groups, 207--266 assignments per action, 80.65\% complete intended execution, 0.338\% dead ends, and 31/4,262 accepted h12 HIT positives.  All positives followed the declared control-dead-end mediator.  This admits only a separately frozen serial training collection; no model ran. \\
-Randomized-intention direct-Brier h12 hazard & Negative action gate; positive state-risk signal & The 12/6 train/development inventory contained 25,707/12,881 rows and 147/74 positives.  Full beat constant-prevalence Brier with a wholly favorable episode interval, but full minus state-only crossed zero, only 3/6 episodes favored full, and the raw surface clipped 13.94\%. \\
-H12 lifecycle/support diagnosis & Completed diagnostic & Multi-action support covered 12,872/12,881 rows and every positive.  Clipping was immaterial to the action delta; 68/74 positives occurred after the intention ended and 57/74 occurred four or five roots after control dead end. \\
-Bounded current action-centered h12 family & Negative action gate & All eight candidates were calibrated, bounded, and unsaturated, but no candidate jointly passed complete-episode action directions and exact assignment alignment.  Uncentered controls were better through state enrichment. \\
-Fixed-history centered h12 family & Negative temporal/action gate & A 16-root causal prefix produced aggregate GRU-16 temporal and assignment signal, but both temporal and action gains favored only 3/6 episodes and action-retained rows reversed. \\
-Bounded history/object centered h12 family & Negative action gate; positive object representation & All three candidates improved over exact object-ablated scalar history in 4/6 episodes and passed probability/assignment checks.  None passed action gain; every candidate worsened on action-retained rows and uncentered controls remained better. \\
-Factual temporal-target factorization & Not run & Current unstarted L2 boundary: action-end/control-dead-end and HIT-offset hazards may be auxiliary factual labels, while marginal physical-HIT risk remains the deployable output. \\
-IQL & Blocked, not run & First L3 value candidate only after a representation/action specification passes wholly fresh complete episodes. \\
-CQL & Not run & Admitted only after measured IQL unsupported-action overestimation. \\
-Survival/distributional value & Not run & Admitted only by L4 coverage or objective evidence. \\
-Recurrence, ensembles, active collection, learned MPC, branching & Not run & Each requires its distinct L2, L5, or L6 gate; none is active architecture. \\
-SABER-RL composite & Not admitted & Its survival, recurrence, uncertainty, collection, and branching claims must each pass their separate rung before a combined-method experiment exists. \\
-\end{longtable}
-\normalsize
-
-\section{Experimental Protocol}
-
-Every result must name the Git commit, executable hash, policy hash, schema,
-full command, complete episode IDs, and artifact paths.  Splits are by complete
-episode.  Negative results are retained.  Infrastructure failures are reported
-separately and never counted as gameplay improvements.  Before a fit, the
-experiment must additionally freeze its corpus inventory, split-group hashes,
-decision-row schema, feature and target schemas, seeds, comparator, acceptance
-statistic, and stopping rule.  A post-hoc metric may be reported but cannot
-promote the candidate.
-
-\begin{table}[H]
-\centering
-\small
-\begin{tabular}{@{}lll@{}}
-\toprule
-ID & Decisive question & Status \\
-\midrule
-E0 & Does the reset runner complete Practice 4--6 and one full route? & \completedstatus \\
-E1 & Can a post-root birth hit before the next controllable root? & \progressstatus \\
-E2 & Does the causal learner view preserve actions, propensities, and HITs? & \completedstatus \\
-E3 & Do portable supervised baselines generalize by episode? & \negativestatus \\
-E4 & Does one offline value learner reduce complete-route HIT cost? & \notrunstatus \\
-E5 & Does shared-host parallel collection preserve exact facts? & \negativestatus \\
-E6 & Does a new frozen Wine batch resolve a measured coverage failure? & \notrunstatus \\
-E7 & Which surfaces change under a Touhou 8 adapter? & \notrunstatus \\
-\bottomrule
-\end{tabular}
-\caption{Preregistered experiment ledger.  Status changes require immutable artifacts.}
-\label{tab:ledger}
-\end{table}
-
-\subsection{E0: infrastructure baseline}
-
-Run natural Lunatic Practice Stages 4, 5, and 6 and then one natural six-stage
-route on original Wine with unchanged retail update semantics, coherent capture
-suspension, and the frozen baseline policy.  HIT
-continuation and zero Bomb are mandatory.  Accept only if every declared run
-completes, frames equal transitions plus one, no record is dropped, player
-successors and stored shield decisions replay exactly, every HIT has linked
-before/action/after evidence, and cleanup leaves no worker process.  HIT count
-is measured, not gated.
-
-At solver commit
-{\footnotesize\path{af9900524520b72934a4c55e2f44118f88094633}}, all three bounded
-Practice runs completed under isolated four-CPU workers after the atomic-input
-cleanup.  Table~\ref{tab:e0-practice} reports their complete audits.  Every
-declared frame and transition loaded, every Bomb/callback/integrity/scope count
-was zero, all checked player successors were bit-exact, and every stored dense
-shield sample reproduced with no unsafe or conservative divergence.  The
-higher Practice observation-gap rates motivated eight CPUs for the canonical
-route and future evidence collection; gap transitions remain explicit and are
-excluded rather than fabricated.
-
-\begin{table}[ht]
-\centering
-\small
-\begin{tabular}{@{}rrrrrrr@{}}
-\toprule
-Stage & Frames & Transitions & HIT & Gap \% & Successors & Shield \\
-\midrule
-4 & 25,564 & 25,563 & 18 & 0.536 & 24,344 & 58 \\
-5 & 23,129 & 23,128 & 23 & 0.968 & 19,503 & 64 \\
-6 & 30,981 & 30,980 & 34 & 0.507 & 28,763 & 64 \\
-\bottomrule
-\end{tabular}
-\caption{Canonical E0 Practice evidence.  Successor and shield columns are
-checked counts; every mismatch/divergence count is zero.}
-\label{tab:e0-practice}
-\end{table}
-
-The Stage 4--6 run IDs are, respectively,
-\path{20260821T080408Z-471737400},
-\path{20260821T081924Z-372154700}, and
-\path{20260821T080532Z-100425500}; their audit SHA-256 digests are
-\path{c4178c3c9e5b7d88f7a950d8fe18403630a8524320ae72dc0d0ce97c0a26bb2d},
-\path{2677f2b9689c42c5483a2e278d077a6b721623430d89f6c39a41bc92b3c34ebd},
-and
-\path{e34bec2844dc7ce92f572326dd262a1e7f718d6798bc9a6c9dd7124692308c17}.
-
-The natural-RNG full route then reached Ending with run ID
-\path{20260821T083303Z-499458600}: 135,561 frames, 135,560 transitions,
-108 physical HITs, zero Bomb, zero dropped record, and zero capture, corpus,
-policy, trace, or other infrastructure failure.  All six Stages were present.
-The audit classified all 108 HITs as observed-shield-empty, reproduced 64 dense
-shield samples without divergence, and matched 126,939 eligible player
-successors bit-for-bit.  Only 28 links were excluded for observation gaps
-(0.0207\%); capture and solve p99 were 8.044 and 0.918 ms respectively.  The
-independent baseline verifier passed every declared check.  The immutable
-SHA-256 digests for report, audit, run metadata, and manifest are respectively
-\path{f2577d31ca5a51108911b4d60a957a7e2e891edda5ba337fbca1f70386e37686},
-\path{8d13d3196261f4f8710d8187cdec898e364b67f024696a8cca1991aff467baa9},
-\path{9f9fbdd75dbe89651c789dc502dab6a50323a93ca488051720538308079e3396},
-and
-\path{8423bae1ef93decd50605a5e47900ee0ded3a6096d6067fb4c0a8eca944ec1d8}.
-E0 is therefore complete; the 108-HIT value is a baseline measurement, not a
-policy-quality claim.
-
-\subsection{E1: immediate-birth boundary}
-
-Use source update order and adjacent physical roots around every HIT and newly
-observed overlapping object.  Source order already proves that post-root birth
-and same-update collision are possible.  The remaining experiment links this
-class to adjacent Wine roots and measures whether short physical history
-predicts its action-relative cost.  No source/ECL envelope is added to the
-online shield; pattern-specific exceptions are forbidden.
-
-\subsection{E2: causal learner view}
-
-The existing generic loader already admits complete E0 episodes and enforces
-frame/transition linkage.  E2 is not complete until it also removes optional
-source/ECL material, derives decision epochs from policy invocations and input
-leases, reproduces proposed/published/sampled/executed action sequences,
-conserves interval and episode HIT totals, validates complete propensities and
-exclusions, and lets two different feature builders consume the same raw
-episode identities.  A feature-parity fixture must prove that the online
-exporter receives exactly the versioned values produced by offline replay.
-E2 changes no policy and collects no new gameplay evidence.  At commit
-\path{2818861f4079bebfbd8443638ed0cb34236bd5e0}, the decision builder,
-two-path offline/online feature-parity fixture, masked linear BC fixture, and
-immutable export/reload tests passed as part of 176 repository tests.  Read-only
-replay of canonical E0 Practice Stage~4 produced 24,385 decision epochs,
-retained 24,249 as action-conditioned learner rows, and conserved all 18
-physical HITs; 7 HITs remained explicitly attached to excluded intervals.
-The canonical complete route produced 126,468 decision epochs, retained
-126,424, and conserved all 108 HITs; one HIT remained in an excluded interval.
-Raw-frame and compact-context actions and propensities are checked exactly,
-forbidden source facts are absent from the portable root, and offline and
-online feature vectors are bit-exact.  E2 is therefore complete.
-
-\subsection{E3: supervised representation baselines}
-
-After E2, collect the initial inventory serially with unchanged retail
-clock/update semantics, coherent capture suspension, and the frozen 20\%
-uniform observed-shield mixture; its episode count, seeds, and stopping rule are
-declared before the first run.  Then freeze its whole-episode train/validation
-split and compare the per-admissible-mask action-frequency
-control with current-observation BC.  Only if the preregistered held-out
-negative-log-likelihood and calibration gate passes may one short fixed history
-be added.  The same split may then support simple executed-action factual probes
-for HIT within fixed horizons and future observed-shield collapse.  These
-probes test information content; they do not define reward, infer unexecuted
-successors, or constitute policy improvement.
-
-The first E3 inventory is frozen in
-\path{experiments/l1-stage4-bc-v1.json}.  It contains exactly 12 complete
-natural-RNG Lunatic Practice Stage~4 episodes under the 20\% uniform
-observed-shield mixture, with independent preregistered policy RNG streams.
-Episode indices 2, 5, 8, and 11 are validation; the remaining eight are
-training.  Collection uses one isolated eight-CPU Wine worker at a time because
-E5 did not admit parallel Wine.  A physical HIT never causes retry.  Bomb,
-incomplete storage, infrastructure failure, semantic/parity failure, capture
-p99 above 40 ms, solve p99 above 16.7 ms, observation-gap rate above 0.5\%, or
-nonzero stale-retry rate rejects that attempt; each fixed policy slot permits
-at most three infrastructure attempts, after which the experiment stops
-incomplete without fitting.
-
-The current-observation masked linear softmax fit is frozen at 100 full-batch
-epochs, learning rate 0.05, $L_2=10^{-4}$, seed 0, 2,000 episode-bootstrap
-draws, and at most 400,000 rows per split.  BC passes only when the upper end of
-the 95\% episode-bootstrap interval for validation NLL minus the per-mask
-Laplace action-frequency NLL is below zero and ten-bin ECE is no more than
-0.02 worse than the comparator.  No auxiliary target is active in L1.  A
-passing artifact earns one complete natural-RNG Stage~4 online integration
-canary; that canary is excluded from training and makes no HIT-reduction claim.
-
-At solver commit
-\path{559572a8f3699c06eb41080e6061e579a1156c33}, all 12 slots completed and
-passed admission on attempt 1 with no Bomb, rejection, retry, stale input,
-drop, semantic/parity failure, or leftover Wine worker.  The inventory contains
-296,667 authoritative roots, 296,655 transitions, 794 events, 287,545 decision
-epochs, 287,493 eligible rows, 139 conserved HITs, and 643 observed-shield
-control dead ends.  All HITs remained in eligible decision intervals.  Capture
-p99 ranged from 8.018 to 8.421 ms and solve p99 from 0.764 to 0.897 ms.
-
-The manifest-declared corpus occupies 4,583,135,878 compressed bytes for
-36,491,160,547 canonical uncompressed bytes, a 7.962-fold ratio.  A post-hoc,
-non-promotional codec diagnostic streamed one fixed 157,969,806-byte frame
-shard: current gzip-3 used 17,178,795 bytes, gzip-9 14,779,903, zstd-3
-7,327,695, and zstd-9 5,871,707.  No shard was changed.  L1 therefore retains
-the existing format; a future codec migration requires a versioned manifest
-and content-equivalence audit, while a compact derived decision cache is
-admitted only if repeated fitting is measured to be decode-bound.
-
-The fit used 193,331 training rows and 94,162 validation rows.  Validation BC
-NLL was 2.014976 versus 2.286394 for action frequency; the 2,000-draw
-episode-bootstrap interval for their difference was
-$[-0.287520,-0.254559]$, so the likelihood criterion passed.  Validation
-ten-bin ECE was 0.124251, while the frozen comparator-plus-tolerance bound was
-$0.008749+0.02=0.028749$.  Calibration therefore failed and the joint gate
-rejected policy \path{linear-behavior-clone-v1:cdb68b242791738d}.  The result
-artifact decision is \path{stop-l1-bc-learnability}; no Wine canary, HIT
-comparison, or NMNB claim exists.  The collection ledger, model, and result
-SHA-256 digests are respectively
-\path{614e44b1eab047041337a5ebcee01af3ef672d01a265d856d0dd58c530dc4c87},
-\path{7b47fee4c261eb8dbde77e3e13391a49cc5771d27e9c4d3d546f6abb695cd245},
-and
-\path{75810a82c9bf3ec0a1063b0d53e6814243afc08b3319268800a2eaff5ef5bae3}.
-
-The result establishes learnable current-observation signal relative to action
-frequency but not an admissible behavior distribution.  A read-only
-reliability decomposition may diagnose the frozen artifact; any refit,
-temperature calibration, optimizer change, or representation change is a new
-preregistered experiment.  E4 and online learned-policy evaluation remain
-blocked.
-
-That read-only decomposition reproduced the BC metrics and found systematically
-low confidence rather than a validation-only failure.  Validation accuracy was
-0.461290 while mean top confidence was 0.337672; train showed 0.468140 versus
-0.341038.  Each validation episode had ECE between 0.1151 and 0.1362, only
-0.808\% of validation rows used an unseen training shield mask, and the largest
-feature-mean displacement was 0.214 training SD.  The frozen
-train gradient L2 norm was 0.197788, 19.1\% of its initial 1.037370, while the
-train-NLL derivative along a uniform logit-scale increase was $-0.271893$.
-Thus the 100 full-batch updates did not reach a stationary train solution.
-
-The permitted portable facts independently reconstructed the recorded reactive
-baseline on all 94,162 validation rows, excluding missing capture and the
-future-birth boundary as explanations for this action-imitation result.  The
-linear BC reproduced that baseline on only 56.19\% of rows.  This may still
-expose linear expressivity after convergence: 58.3\% of rows tied at maximum
-clearance and 43.4\% had all clearances infinite, so the controller frequently
-used later tie breakers including nonlinear boundary reserve.  That hypothesis
-is not admitted until optimization is resolved.
-
-The decomposition also found that floating ECE edges failed to assign exact
-confidence 0.6 to any bin.  Integer equal-width binning changes the frozen
-action-frequency ECE from 0.008749 to 0.008732 and leaves BC ECE at 0.124251;
-the corrected bound is 0.028732, so the historical L1 decision remains
-negative.  The original result is not rewritten.
-
-The separately frozen L1b protocol is
-\path{experiments/l1b-stage4-bc-convergence-v1.json}.  It reuses the exact
-12-episode inventory and eight/four split, initializes the identical masked
-linear softmax at zero, retains learning rate 0.05 and $L_2=10^{-4}$, and uses
-the corrected versioned ECE.  After at least 100 updates, training stops when
-gradient L2 is at most 0.01 of its initialization value, or after 2,000 updates.
-The latter outcome is inconclusive and cannot be attributed to representation.
-Validation is evaluated exactly once after the train-only stop.  The likelihood
-and comparator-plus-0.02 calibration conditions are unchanged.  L1b collects
-no data and runs no Wine canary; a joint pass only admits a separately executed
-Stage~4 integration canary.
-
-L1b ran at solver commit
-\path{7285ee76fe36eda1470844b3635eaddd64292d23}.  It exhausted all 2,000
-updates with final train gradient L2 0.020297, or 0.019566 of the initial
-1.037370, and therefore missed the required 0.01 ratio.  The optimization gate
-failed and the preregistered result is
-\path{inconclusive-l1b-optimization-not-converged}; this is not evidence that
-the linear representation failed.
-
-Optimization nevertheless moved every descriptive held-out metric in the
-expected direction.  Validation NLL fell from the L1 value 2.014976 to
-1.720755, Brier from 0.728516 to 0.647767, ECE from 0.124251 to 0.055148, and
-accuracy rose from 0.461290 to 0.528111.  The corrected action-frequency NLL
-and ECE were 2.286394 and 0.008732; the episode-bootstrap NLL-difference
-interval was $[-0.578257,-0.552904]$.  The proper-score gate passed, but ECE
-remained above the corrected 0.028732 bound, so calibration also failed.  Train
-NLL and ECE were 1.707485 and 0.054720, close to validation.  No online canary
-ran and no HIT or NMNB claim exists.  The plan, model, and result SHA-256
-digests are respectively
-\path{d972fbda8b26cf37fe69438fc81423714c92f652652ba1667e5c27830bcdb592},
-\path{22254afd55d97a740889e76c44617fd408d3354566a550abc3f74feb9b497ae5},
-and
-\path{0d814a6f20036175e16a507256e79c3195ce4b48193b73c3fc51b7cc33d1d336}.
-Any convergence-suitable optimizer or larger timebox would be another frozen
-L1 experiment; validation may not select it.
-
-The L1c protocol is frozen in
-\path{experiments/l1c-stage4-bc-timebox-v1.json}.  It reuses the exact L1
-corpus, whole-episode split, code, from-zero initialization, features, target,
-linear model, full-batch optimizer, learning rate, regularization, seed,
-comparators, and acceptance gates.  Its single experimental change is a
-maximum of 10,000 rather than 2,000 updates.  After at least 100 updates it
-still stops immediately when train gradient L2 is at most 0.01 of the same
-initial value; validation is evaluated once only after that train-only stop.
-The ceiling is five times L1b's optimization budget because L1b ended less
-than a factor of two above the frozen gradient threshold.  This is a resource
-bound, not a validation-selected update.  L1c collects no Wine data and runs
-no canary.  If it converges but fails calibration, the transparent linear
-current-observation representation is rejected by the unchanged gate.  If it
-still does not converge, the next smallest experiment is a separately frozen
-deterministic convergence-suitable optimizer, not history or a larger model.
-L1c ran at solver commit
-\path{171d92b95c55331ab23bec73226b6b81de6f64cf}.  The train-only stop fired
-at update 4,631 with final gradient L2 0.010372, or 0.009998 of the initial
-1.037370.  The optimization gate therefore passed.  Validation NLL was
-1.691664 and the episode-bootstrap BC-minus-frequency interval was
-$[-0.607988,-0.581455]$, so the proper-score gate also passed.  Validation
-ECE was 0.059713 against the unchanged comparator-plus-tolerance limit
-$0.008732+0.02=0.028732$; calibration and the joint gate failed.  Validation
-accuracy and Brier were 0.543234 and 0.634249.  Continued optimization from
-L1b improved NLL, Brier, and accuracy but worsened ECE by 0.004565.  The
-preregistered decision is
-\path{stop-l1c-linear-current-observation}; policy
-\path{linear-behavior-clone-v1:368d286c449c3d7d} was not run online.
-
-The immutable plan, model, and result SHA-256 digests are respectively
-\path{f1eef124b1717cac7f582a50964e793ed98a75e34ea41930e66a6f734d4cb8aa},
-\path{b7e350ff86103ee803a6c2a856f5509b1a29b5080c02e78e5825de9a9cca16b9},
-and
-\path{fac6fd06cd57f93ed276a6c5afa5a3c6c8da9bf8dd42935fac6b876ffe3dc1a1}.
-L1c rules out insufficient optimization time as a sufficient explanation for
-the calibration failure.  It rejects the current feature/model/exported-
-probability combination under the declared gate, not BC in general or every
-model using current physical observations.  It also does not distinguish
-nonlinear current-observation expressivity from missing temporal information.
-One read-only residual decomposition and then one separately frozen
-representation ablation are admissible; continued optimization of the same fit,
-an online canary, combined history/architecture changes, and IQL are not.
-
-The residual protocol is frozen in
-\path{experiments/l1c-stage4-residual-diagnosis-v1.json}.  It binds the L1c
-model and result, replays the same eight/four whole-episode split, and first
-reproduces all frozen metrics.  A one-dimensional positive logit scale is fit
-by training NLL only.  Branch selection uses its training NLL and ECE plus an
-exact reconstruction of the reactive baseline from the 114 current features;
-the scaled validation distribution remains unread.  A successful train-only
-scale selects one separately preregistered scalar-calibration validation.
-Otherwise, exact current-feature reconstruction selects one small nonlinear
-current-observation model.  Failure of the reconstruction invariant stops the
-ladder rather than silently selecting history.
-
-The diagnosis ran at solver commit
-\path{a4e8232fbae5e3c4df9ecb8d7a787c5138d54e32}.  The positive train-NLL
-optimum was logit scale 1.032470 (temperature 0.968551) and changed no argmax.
-It improved train NLL only from 1.679447 to 1.678613 and train ECE from
-0.058741 to 0.046387, still above the frozen 0.028732 limit.  The scaled
-validation distribution was not evaluated.  Current features reconstructed
-the reactive baseline on every one of 193,331 train and 94,162 validation
-rows, ruling out temporal ambiguity for the collector target; its remaining
-20\% choice is an independent declared uniform draw.  The linear model agreed
-with the reactive action on only 67.05\% of train and 66.40\% of validation
-rows.  The exact collector oracle had train/validation NLL 1.004524/1.006665
-and validation ECE 0.000756, so this gap is not irreducible exploration noise.
-The preregistered selection is therefore one small current-observation MLP,
-with temperature, history, auxiliary targets, and value learning excluded.
-
-The immutable plan and diagnosis SHA-256 digests are respectively
-\path{a05cd1f70f2e689eb5018cf3393dd30c3681006ae7cf84b834cc5193b8e3bbab}
-and
-\path{e3c25c844c9ec6fdd47388fb3a9690375dcc77c2c7963d30ebfa180eaccce8ce}.
-
-The selected L1d representation ablation is frozen before fitting in
-\path{experiments/l1d-stage4-bc-mlp-v1.json}.  It reuses the immutable 12
-episodes, eight/four whole-episode split, 114 current-observation features,
-shield mask, published executed-action target, learning rate 0.05, L2
-$10^{-4}$, full-batch gradient descent, seed 0, 10,000-update ceiling, and the
-same train-only 0.01 relative-gradient stop.  Its sole representational change
-is a fixed 114--32--18 network with one ReLU hidden layer.  All-zero weights
-would leave the hidden units symmetric, so the one necessary companion change
-is fixed-seed He-normal weights with zero biases; initialization, width, and
-depth are not swept.  There is no history, temperature, auxiliary target,
-privileged collector action, value loss, or new Wine data.
-
-L1d's primary proper-score test is deliberately harder than the original L1
-frequency comparison: the upper endpoint of a 2,000-draw complete-episode
-bootstrap interval for MLP-minus-frozen-L1c validation NLL must be below zero.
-It must also converge under the unchanged train-only criterion and keep
-validation ECE no greater than action-frequency ECE plus 0.02.  Improvement
-over action frequency remains report-only and cannot replace direct evidence
-against the converged linear model.  Validation is evaluated once after the
-train-only stop.  Non-convergence is inconclusive; convergence followed by a
-failed direct-NLL or calibration gate rejects this small current-observation
-MLP.  This offline fit runs no Wine canary and makes no HIT, value-learning, or
-NMNB claim.  Only the joint supervised gate may admit a separately
-preregistered Stage~4 integration canary.
-
-L1d ran at solver commit
-\path{c96845952572f41f4c263706fe76548b6927df7e}.  Its train-only stop fired
-at update 3,121 with final gradient L2 0.020971, or 0.009996 of its fixed-seed
-initial value 2.098068, so optimization passed.  Validation NLL was 1.568672,
-compared with 1.691664 for frozen converged L1c; the complete-episode
-MLP-minus-L1c bootstrap interval was $[-0.127334,-0.115239]$, so the direct
-representation gate passed.  Validation accuracy and Brier also improved from
-0.543234 and 0.634249 to 0.610076 and 0.572805.  The report-only
-MLP-minus-frequency NLL interval was $[-0.734694,-0.700380]$.
-
-Calibration nevertheless failed.  Validation ECE was 0.076007 against the
-unchanged limit $0.008732+0.02=0.028732$; train ECE was similarly high at
-0.080346.  A read-only post-result reliability check found mean validation top
-confidence 0.549501 versus accuracy 0.610076.  Most 0.2--0.7 confidence bins
-were under-confident, while the 0.8--0.9 bins were over-confident; no
-probability transform was fit or evaluated.  The immutable decision is
-\path{stop-l1d-small-current-observation-mlp}.  The plan, model, and result
-SHA-256 digests are respectively
-\path{ef1ae999fe75d434cd60f9126d50a2d7e89210f88e925626174e117a0dc7e8c5},
-\path{3f8d54f2574e4830c0b2cc81c516d70bcc5637967600a8df8941860a8ddaa286},
-and
-\path{aaf62b7e6a696c4d72e7f61a8b68e772d45e6f320b23c7e963b84b15d7657bf2}.
-Thus the nonlinear current-observation hypothesis receives partial support on
-proper score, accuracy, and Brier, but this exact exported probability model
-fails the joint supervised gate.  It runs no Wine canary and admits neither
-history nor value learning.  Any calibration diagnosis or further ablation
-must be separately frozen; this result cannot be repaired post hoc.
-
-The root-cause protocol is frozen in
-\path{experiments/l1d-stage4-target-diagnosis-v1.json}.  It first audits every
-eligible row against the declared $0.8$ reactive plus $0.2$ uniform-shield
-distribution and measures frozen L1d against both sampled actions and the
-recorded full distribution.  It then starts two non-deployable branches from
-the exact frozen L1d state: 500 additional full-batch train-only updates with
-the historical one-hot published-action objective, and 500 with cross-entropy
-to the recorded full propensities.  Both retain learning rate 0.05 and L2
-$10^{-4}$ and report fixed checkpoints 0, 100, 250, and 500.  Branch parameters
-are never serialized and neither branch is evaluated on validation.
-
-The diagnosis attributes a recorder/dataset defect only if a recorded mixture
-differs by more than $10^{-15}$.  Otherwise a final soft-target train KL
-advantage of at least 0.005 nat selects one separately preregistered
-full-propensity target correction.  Failing that, a hard-target KL reduction of
-at least 0.01 nat selects one stopping correction.  If neither occurs while a
-large distribution and reactive-action residual remains, the next candidate
-is one structured current-observation scorer, not history.  This diagnosis
-runs no Wine, fits no deployable model, does not revise the negative L1d result,
-and cannot admit value learning.
-
-The diagnosis ran at solver commit
-\path{b12efebd995832fd68669af163255419cd517dc7}.  All 193,331 train and
-94,162 validation rows matched the declared behavior distribution with maximum
-absolute error exactly zero.  Frozen L1d validation
-$\mathrm{KL}(\mu\Vert\pi)$ was 0.563604 and exact-distribution top-label
-calibration error was 0.077039, close to sampled-action ECE 0.076007; sampling
-noise is therefore not a sufficient explanation.  The current features
-reconstructed the reactive action on every row, whereas L1d agreed on only
-0.754633 of train and 0.748550 of validation rows.  On validation, agreement
-was 0.801009 when boundary reserve was decisive and 0.725546 when clearance
-was decisive, but only 0.003086 for focused and 0.039474 for lexical final tie
-breaks.
-
-After 500 additional hard-target train updates, train
-$\mathrm{KL}(\mu\Vert\pi)$ fell from 0.552480 to 0.542529, a 0.009951
-reduction just below the frozen 0.01 materiality threshold.  The paired
-full-propensity branch ended at 0.541191, only 0.001338 nat better than the hard
-branch and below the frozen 0.005 threshold.  Thus the result does not claim
-that further optimization or exact soft labels have zero effect; it rejects
-either as sufficient for the large residual under the preregistered bounds.
-The selected attribution is a flat-model inductive-bias mismatch for the known
-action-conditioned lexicographic relation.  History remains unsupported.
-The experiment-plan and result SHA-256 digests are
-\path{eabe1743d40bc1cb8d5ab949826658ac46e483ef564ce5e922a4f84739f05738}
-and
-\path{6aaee7631249dc30f0ac60fa76a3e72a2c42ab5bda580340ca6b14722b056e4f},
-respectively.
-
-The diagnosis also exposes two prospective protocol corrections without
-changing any historical decision.  First, reducing a captured full behavior
-distribution to one sampled action discards exact supervision, although its
-measured effect here was only 0.001338 nat.  Second, top-label ECE relative to
-a diffuse action-frequency predictor is not a proper distributional comparison:
-such a predictor can have small ECE despite poor likelihood.  A future
-behavior-model gate should compare episode-bootstrap cross-entropy or
-$\mathrm{KL}(\mu\Vert\pi)$ directly against the recorded full distribution.
-L1d remains negative because it is also poor under that exact target; this is
-not a post-hoc revision of its frozen gate.
-
-The selected L1e test is frozen in
-\path{experiments/l1e-stage4-bc-shared-action-v1.json}.  It retains the same
-12 episodes, eight/four split, published executed-action target, observed-shield
-mask, learning rate 0.05, L2 $10^{-4}$, all-zero initialization, 10,000-update
-ceiling, and train-only 0.01 relative-gradient stop.  Its only learner change
-is one seven-parameter linear score shared across all 18 actions.  For each
-action it reads clearance unknownness and value, boundary reserve derived from
-the already captured final coordinates, equality to the current action,
-stationary and focused action attributes, and fixed lexical action-name rank.
-It receives neither the recorded reactive winner nor any temporal, source, or
-future fact.  The shared score is masked by the unchanged shield and converted
-to a categorical distribution.
-
-The primary gate is now the proper score available from capture: the upper
-endpoint of a 2,000-draw whole-episode bootstrap interval for L1e minus frozen
-L1d cross-entropy to the exact recorded behavior distribution must be below
-zero.  To prevent a tiny relative gain from promoting a poor model, validation
-$\mathrm{KL}(\mu\Vert\pi)$ must also be at most 0.1 nat.  The diagnosed
-structure must be repaired directly: validation argmax agreement with the
-reactive action must be at least 0.95, and pooled agreement on focused- or
-lexical-decisive rows must be at least 0.5.  All thresholds are frozen before
-fitting.  The hard training target remains unchanged so this is one structural
-ablation; exact propensities are used for audit and evaluation only.  L1e runs
-no Wine and can at most admit a separately preregistered integration canary.
-
-L1e ran at solver commit
-\path{ec24e8ad05a6e25513ad0468e22bb53617ebc338}.  It exhausted all 10,000
-updates at final-to-initial train-gradient ratio 0.011684, above the frozen
-0.01 threshold, so its immutable decision is
-\path{inconclusive-l1e-shared-action-optimization-not-converged}.  Validation
-does not override that stopping decision.  Reportable validation evidence was
-also uniformly unfavorable: $\mathrm{KL}(\mu\Vert\pi)$ was 0.986686 versus
-0.563604 for L1d; the complete-episode L1e-minus-L1d exact-target
-cross-entropy interval was $[0.408315,0.437710]$; reactive-action agreement was
-0.655371 versus 0.748550; and focused/lexical final-tie agreement was exactly
-zero.  Train KL 0.978077 and reactive agreement 0.660861 show the same pattern,
-so episode-split overfit is not a sufficient explanation.  The plan, model,
-and result SHA-256 digests are respectively
-\path{c4c2ef915c158544f73ddc779acb2e28697c20e4e587081153d13421bc22b60d},
-\path{8afc439fc6678a088fd0053086450d64f8344dc559382da116404759df5501f9},
-and
-\path{a77b661136e3db85face5661c87919a13cf7966900b7b3fbd6a48cea6e2edce9}.
-No Wine canary ran.
-
-The fitted normalized weights further localize the practical failure.  The
-clearance and boundary-reserve weights were positive, 5.611145 and 8.651481,
-but stationary and focused weights were negative, $-0.288433$ and $-0.633078$,
-and lexical priority was nearly zero and negative.  Those signs oppose the
-collector precisely inside its rare final tie strata.  A global additive score
-cannot turn lower-priority fields off when a higher-priority field differs;
-their correlations over common non-tie rows compete with their conditional
-meaning.  Thus sharing action weights alone does not implement lexicographic,
-non-compensatory semantics.  Because the fit did not converge, L1e does not
-formally reject every shared linear fit; its wide performance deficit does
-reject this frozen run as a candidate and does not justify another post-hoc
-timebox extension.
-
-More fundamentally, exact capture already supplies the behavior distribution,
-and portable current features already reconstruct its reactive winner on every
-row.  Generic-network imitation of that known hand-coded controller is a
-model-class probe, not a necessary global prerequisite for learning factual
-HIT risk.  The next bounded work therefore returns to the original diagnostic
-sequence: current-observation action-conditioned execution/dynamics probes,
-then observed-shield-collapse and fixed-horizon HIT probes.  A fixed short
-history is admitted only if those expose temporal ambiguity.  This reframing
-does not admit IQL or revise any L1--L1e decision.
-
-The resulting L2 pilot is frozen in
-\path{experiments/l2-stage4-factual-probes-v1.json}.  It reuses the immutable
-eight/four complete-episode split and runs no Wine.  The alignment probe joins
-the first contiguous raw transition at each eligible decision root to its
-witnessed executed action and predicts factual $\Delta x,\Delta y$ using
-train-only per-action means.  Its held-out executed-action joint MSE must be at
-most one quarter of the global-mean MSE.  Publication/execution alignment must
-also be shown either by at least 99.9\% direct agreement or, over at least 100
-mismatches, by an executed-action MSE at most 80\% of the published-action
-MSE.  This disjunction distinguishes an exact publication path from a genuine
-pickup-delay population without post-hoc relabeling.
-
-The two risk targets use fixed horizons of 1, 4, 16, and 64 physical game
-frames.  A row exists only when every raw transition in its horizon is
-contiguous and free of observation-gap, Bomb, and infrastructure-failure
-exclusions.  HIT is the disjunction of exact \texttt{life\_lost} facts in that
-window.  ``Observed-shield collapse'' is deliberately narrower than a future
-birth certificate: it is an explicit observed-shield control dead end or a
-strict contraction to a positive admissible-action count below the start
-count.  A zero shield count on a passive or HIT root alone is not relabeled as
-collapse.
-
-Both risk targets use the same 15 current-root/action features: player
-position and power; logarithmic bullet and laser counts; shield-set size; the
-published action's observed clearance knownness/value, projected endpoint and
-boundary reserve; equality to current input; and fixed movement direction and
-focus bits.  A train-standardized ridge linear-probability probe is compared
-with the frozen train-prevalence constant by held-out Brier score.  A horizon
-is eligible only with at least 20 train positives, 10 validation positives,
-and 100 validation negatives, and passes only when the upper endpoint of a
-2,000-draw complete-episode bootstrap interval for candidate-minus-constant
-Brier is below zero.  The pilot proceeds only if the alignment gate and at
-least one eligible horizon for each risk target pass.  It fits no actor,
-defines no reward, and makes no gameplay claim.  Regardless of outcome it does
-not itself admit history: a negative result first requires a separately frozen
-attribution among event scarcity, transparent current-root model
-misspecification, and temporal ambiguity; a positive result leaves history
-unsupported.
-
-The pilot ran at solver commit
-\path{2c2af520b041804cf3a4036adc4d8fd0c3fe4175}.  The train-only fit was
-serialized before the first validation load; the stored result has SHA-256
-\path{4f1bad0d7f6720b4da55dda4927855b88f0249cf7f0ee95ff842255bb3b5ed07},
-and an idempotent rerun reproduced that digest.  The alignment view contained
-193,331 train and 94,162 validation rows.  Published action equaled the first
-witnessed executed action on every validation row.  Executed-action
-$\Delta x,\Delta y$ joint MSE was 0.099123 versus 13.545947 for the global
-mean, a ratio of 0.007318; the decision-root current-action comparator remained
-at 12.486304.  This both passes the frozen gate and rejects a one-frame
-action-label offset as an explanation of the earlier learner results.
-
-The 1-frame HIT target had no positives and the 4-frame target had only 10
-train and 3 validation positives, so both are insufficient rather than failed.
-At 16 frames the 542 validation positives yielded Brier 0.005573 versus
-0.005737 for the train-prevalence constant, with a complete-episode
-candidate-minus-constant 95\% interval of
-$[-0.0002393,-0.0001032]$.  At 64 frames the corresponding 2,748 positives,
-Brier scores, and interval were 0.027221, 0.028629, and
-$[-0.0022318,-0.0008485]$.  Thus both supported HIT horizons pass.  All four
-shield-contraction horizons pass: their candidate-minus-constant interval
-upper endpoints are $-0.012667$, $-0.040741$, $-0.092585$, and $-0.096139$
-at 1, 4, 16, and 64 frames respectively.  The frozen decision is
-\texttt{proceed-current-observation-factual-signal}.
-
-This result rejects only the claim that the portable current root lacks useful
-held-out factual risk signal for this transparent probe.  Window labels
-overlap, so their positive counts are not unique HIT totals.  Prediction under
-the logged action is not a counterfactual action-effect estimate, and the
-joint feature result does not yet isolate incremental action information from
-state information.  The probe is not calibrated for deployment, is not an
-actor or critic, and has not run in Wine.  The next bounded analysis should
-therefore decompose calibration, lifecycle/support, and state-only versus
-incremental action signal before freezing one confirmatory risk model; history
-and IQL remain unadmitted.
-
-The first of those attributions is frozen in
-\path{experiments/l2b-incremental-action-v1.json}.  L2b changes one surface:
-it removes the nine action-relative fields---clearance knownness/value,
-projected endpoint, boundary reserve, current-input equality, direction, and
-focus---while retaining the first six state fields, ridge penalty, labels,
-horizons, corpus, and split.  It serializes the train-only state model before
-loading validation, reproduces the frozen full probe within $10^{-12}$ Brier,
-and asks whether the full-minus-state-only complete-episode Brier interval has
-an upper endpoint below zero at either already-supported 16- or 64-frame HIT
-horizon.  Calibration bins, per-episode deltas, and shield-target comparisons
-are descriptive only.  Because L2 already evaluated these four validation
-episodes, L2b is explicitly reused-heldout attribution rather than independent
-confirmation or promotion evidence.  Either outcome still admits no history,
-value learner, policy, or Wine run.
-
-L2b ran at solver commit
-\path{3e01cfd4c8cc0a255f9ff0209da32c21ae291d14}; its result SHA-256 is
-\path{e4a6e85ef9827a01a3f21aec97a137893defa09b8370b6c25180ca48ca7b1e83}.
-The full L2 Brier values reproduced with zero error.  At 16 frames, full and
-state-only HIT Brier were 0.005572803 and 0.005601079, and the full-minus-state
-episode interval was $[-0.00005950,-0.00000047]$, passing just below zero.
-One of four per-episode deltas nevertheless favored state-only.  At 64 frames,
-full and state-only Brier were 0.027221173 and 0.027271775, but the interval
-$[-0.00048632,0.00031167]$ crossed zero and two episodes favored state-only.
-The full model's 10-bin HIT calibration error was also worse: 0.00204 versus
-0.00096 at 16 frames and 0.00520 versus 0.00111 at 64 frames.
-
-Action-relative geometry contributed much more consistently to the auxiliary
-shield target.  Full-minus-state-only shield-contraction Brier intervals were
-strictly negative at all four horizons, and every individual validation
-episode favored the full representation.  The formal L2b decision is
-\texttt{proceed-action-relative-current-root-signal} because its frozen rule
-required one supported HIT horizon.  The substantive claim is deliberately
-narrower: the result rejects ``all signal is state-only,'' but action-relative
-physical-HIT information is small, horizon-dependent, heterogeneous, and not
-yet calibrated.  Independent confirmation plus support/lifecycle decomposition
-must precede any value learner or online candidate.
-
-That decomposition is frozen in
-\path{experiments/l2c-stage4-boundary-diagnosis-v1.json}.  L2c fits nothing and
-reuses the same four validation episodes only to retain recorder facts beside
-the exact L2 rows: the published action's logged propensity, equality to the
-reactive baseline, shield-set size, and elapsed game frames since the latest
-physical HIT.  These are diagnostic strata, not actor inputs.  In particular,
-an action unequal to baseline proves a nonbaseline draw, whereas equality does
-not identify the latent 80/20 mixture component because uniform exploration
-can sample the baseline action.  HIT never terminates or removes the remainder
-of an episode.  Ten fixed equal-width reliability bins, calibration in the
-large, ECE, and clipping counts diagnose probability scale but do not calibrate
-or select a model.
-
-L2c ran at solver commit
-\path{c5f03db73ba8987d88d54ffff19931779b2fa578}; its result SHA-256 is
-\path{bf2fa3d74b16f13102a25a7f809e56bfb0841b2955f2249b9c62b399dd3276cc}.
-It reproduced every 16/64-frame L2b full and state-only Brier value with zero
-error.  At 16 frames, the overall full-minus-state-only delta remained
-$-2.83\times10^{-5}$, but the 76,216 baseline-equal rows had delta
-$-3.63\times10^{-5}$ while the 17,706 rows known to differ from baseline had
-$+6.38\times10^{-6}$; only two of four episodes favored full in the latter
-stratum.  At 64 frames the corresponding deltas were
-$-7.43\times10^{-5}$ and $+5.17\times10^{-5}$, with only one of four
-nonbaseline episode views favoring full.  Thus the prior increment is
-concentrated in baseline-equal behavior, consistent with reactive tie-breaking
-or route context rather than a supported physical-HIT action value.
-
-The 16-frame pre-first-HIT view still had a negative
-$-2.16\times10^{-5}$ delta and all four episodes favored full, so a purely
-post-HIT lifecycle artifact is not supported.  Calibration remains a separate
-failure: at 16 frames the full versus state-only calibration-in-the-large and
-ECE were 0.00204 versus 0.00096, and 36,406 versus 34,013 of 93,922 predictions
-clipped to zero.  The formal L2c decision is
-\texttt{freeze-fresh-independent-confirmation}.  That confirmation must use
-untouched models and wholly new complete episodes, and report overall
-replication, nonbaseline support, pre-first-HIT lifecycle, and calibration as
-separate gates.  L2c identifies no causal effect and admits neither history nor
-value learning.
-
-The independent confirmation is frozen in
-\path{experiments/l2d-stage4-fresh-confirmation-v1.json}.  It collected eight
-new serial natural-RNG Stage~4 episodes under eight new policy RNG seeds and
-the unchanged reactive plus 20\% uniform observed-shield mixture.  Collection
-could not peek or stop sequentially, physical HIT could not cause a retry, and
-the untouched L2/L2b fits were evaluated only after all eight slots completed.
-The primary gate required 16-frame event support, at least six of eight episode
-directions favoring full, and a 2,000-draw complete-episode bootstrap upper
-endpoint below zero.  Separate point gates required known-nonbaseline and
-pre-first-HIT rows from every episode with frozen positive-count minima.
-Calibration readiness required absolute calibration-in-the-large at most
-0.002 and full ECE no more than 0.001 above state-only.  Passing predictive
-gates could not admit causal action value, a learned policy, or gameplay claims.
-
-L2d ran at solver commit
-\path{c17839cbaed0643e567193ee8dc2e630931b70cf}.  All eight episodes were
-accepted on attempt one, with 91 physical HITs total, zero Bomb, and no rejected
-infrastructure attempt.  The collection ledger and result SHA-256 values are
-\path{5c9625b5ea82e2ef033b663e9a68535df13e6e7793673d6c326b0b7463bfb50c}
-and
-\path{ee240dc3a8bfa5a02eaa146f7a37ef9cbf281c39edf7712b7f79046911e0ad2f}.
-The primary view contained 188,791 rows and 1,085 positive windows.  Full versus
-state-only Brier was 0.0055114 versus 0.0055610; all eight episode directions
-favored full, and the full-minus-state interval was
-$[-7.14\times10^{-5},-2.75\times10^{-5}]$.  Thus independent signal
-replication passed.
-
-The known-nonbaseline view contained 35,272 rows and 172 positives from all
-eight episodes.  Its point delta changed from the old positive value to a weak
-$-2.10\times10^{-6}$ and therefore passed the frozen point/support boundary,
-but only three of eight episode directions favored full.  In contrast, the
-baseline-equal delta was $-6.05\times10^{-5}$ and favored full in every
-episode.  The pre-first-HIT delta was $-2.00\times10^{-5}$ with all eight
-directions favorable, independently rejecting a purely post-HIT explanation.
-At 64 frames the descriptive overall and nonbaseline deltas were
-$-4.56\times10^{-4}$ and $-2.39\times10^{-4}$, with seven and six favorable
-episode directions respectively.
-
-Calibration readiness failed.  At 16 frames, full calibration-in-the-large
-was 0.00193 and met its ceiling, but full ECE 0.001976 exceeded state-only ECE
-0.000960 by 0.001016, just above the frozen allowance; 73,334 full predictions
-clipped to zero.  At 64 frames the ECE gap was much larger, 0.005139 versus
-0.000253.  The formal decision is
-\texttt{confirm-predictive-signal-calibration-not-ready}.  Fresh data therefore
-confirm incremental logged-action predictive information, not a stable
-nonbaseline ranking, causal action effect, calibrated action value, or online
-candidate.  The next bounded experiment remains offline and may change only
-the train-only probability/calibration surface.
-
-That experiment is frozen in
-\path{experiments/l2e-train-only-calibration-v1.json}.  L2e changes only the
-probability surface: a two-parameter affine-logistic Platt mapping is fit on the
-original eight L2 train episodes over the frozen, unclipped h16 full ridge
-score.  The mapping has no actor inputs of its own and cannot change the
-ordering of that scalar score.  The fit was serialized before the already
-inspected L2d episodes were loaded.  Those eight episodes provide a one-time
-selection evaluation, not independent confirmation.  The primary gates
-require complete-episode Brier improvement over both uncalibrated full and
-state-only, preservation of the known-nonbaseline and pre-first-HIT point
-boundaries, and the unchanged L2d calibration limits.
-
-L2e ran at solver commit
-\path{9004e387249f1a1b3a2c2c92e3da05333a470733}.  The fit and result SHA-256
-values are
-\path{ae3e25a2b440b5afc8aa83dacf5f71f8c260c88898694ee0bd651d7c405e7720}
-and
-\path{dbe9d9bb58f442ec14c3e0ea2e2416ab68e4e3d7affec2c052c9ae7fadb0a9d8}.
-The damped-Newton fit converged in five accepted steps with final gradient
-infinity norm $5.73\times10^{-11}$; its raw-score slope was positive.  Source
-reproduction was exact.
-
-On the 188,791 reused L2d rows, calibrated-full Brier was 0.0056111, worse
-than uncalibrated full at 0.0055114 and state-only at 0.0055610.  The
-calibrated-minus-uncalibrated interval was
-$[-2.62\times10^{-5},2.21\times10^{-4}]$, and the calibrated-minus-state
-interval was $[-8.07\times10^{-5},1.78\times10^{-4}]$; both point estimates
-were positive.  Known-nonbaseline and pre-first-HIT calibrated-minus-state
-point deltas were likewise positive, and only two and three of eight episode
-directions favored calibrated full.  In contrast, calibration-in-the-large
-improved from 0.001931 to $-0.000185$ and ECE improved from 0.001976 to
-0.001553, so the unchanged calibration-readiness limits passed.
-
-The formal decision is \texttt{reject-train-only-platt-calibration}.  The
-surface slightly improved reused-evaluation logistic NLL while regressing the
-preregistered Brier target.  It removed clipped zeros but expanded the number
-of predictions at least 0.1 from 26 to 1,404; most populated higher bins
-overpredicted factual event rates.  Thus a global logistic remapping of this
-linear-probability score is not sufficient.  No post-hoc calibration family,
-fresh confirmation, history, value learner, or online policy is admitted.  A
-future direct train-only probability model would be a new experiment and must
-align its training proper score with its selection proper score.
-
-That direct model is preregistered in
-\path{experiments/l2f-action-conditioned-hazard-v1.json}.  L2f is not behavior
-cloning and does not transform a frozen ridge score.  It fits one shared
-gradient-boosted regressor to the factual indicator of physical HIT within 16
-game frames under logged behavior continuation.  Each row contains the same
-15 portable current-root/action facts used by L2; the only target action is the
-one Wine actually executed.  The comparison fit removes exactly the nine
-action-relative fields while retaining the identical model family.  Neither
-fit uses propensity, baseline identity, lifecycle, source facts, future facts,
-or a counterfactual successor as input.
-
-The capacity and optimizer are fixed before fitting: 64 depth-3 CPU histogram
-trees, learning rate 0.05, minimum child weight 64, unit row/column sampling,
-single-thread execution, fixed seed, and no validation early stopping or
-parameter sweep.  Squared-error training is the unweighted row-level Brier
-score used for selection.  Predictions are bounded to $[0,1]$, with a frozen
-0.001 maximum raw clipping fraction so clipping cannot silently become the
-probability model.  This tabular conditional model is the smallest active
-architecture that can express state--action interactions already suggested by
-the factual geometry; it is not claimed to be a long-horizon value function.
-
-The model is fit on the original eight L2 train episodes and serialized before
-the eight already inspected L2d episodes are loaded.  Those L2d episodes can
-only select a fresh confirmation.  Selection jointly requires complete-episode
-Brier improvement over frozen L2 full and over the same-architecture state-only
-fit, at least six of eight favorable overall episode directions, a bootstrapped
-known-nonbaseline increment with at least five favorable directions, a
-bootstrapped pre-first-HIT increment with at least six, sufficient frozen event
-support, and the unchanged L2d calibration limits.  Action and propensity
-strata are reported as diagnostics.  Passing does not establish causal action
-value or admit a policy, history, value learning, or Wine; it freezes this
-scorer for wholly new complete-episode confirmation.
-
-L2f was executed once at commit
-\path{7289949466c4ce38b3f1b43d853fa4bd72e3d02d}.  The plan, train-only fit,
-and final result SHA-256 hashes were respectively
-\texttt{13060ab55c2095f96587d894efba57f11d599de3120a07462739417ad0946960},
-\texttt{fdc6f47843fc55defaf0989d2aac9dd613c1ce270c29fe48d1dd87a1dc85eb64},
-and
-\texttt{58667fa7e535c30522aedde1f2f8ae3d2c9e403611f3fc663bafe34d95b63f24}.
-The fit artifact recorded that evaluation had not been loaded before either
-model was serialized.  Frozen L2 source scores were reproduced exactly.
-
-On 188,791 reused-L2d rows with 1,085 positive windows, direct full Brier was
-0.00480785, versus 0.00551139 for frozen L2 full and 0.00500959 for the direct
-state-only ablation.  Direct full minus frozen full had a complete-episode
-bootstrap interval of
-$[-9.13\times10^{-4},-4.98\times10^{-4}]$; direct full minus direct state-only
-had $[-2.54\times10^{-4},-1.52\times10^{-4}]$.  Average precision rose to
-0.2816 from frozen L2's 0.0772, ROC AUC rose to 0.9661 from 0.9276, and both
-calibration-in-the-large at $-0.000248$ and ECE at 0.001368 passed.  Thus direct
-nonlinear Brier fitting, overall incremental action signal, support, and
-calibration all passed.  This is positive evidence for the model family, not
-for an online policy.
-
-The immutable decision was nevertheless
-\texttt{reject-action-conditioned-h16-hazard}.  The full candidate itself
-clipped only 0.0773\% of raw evaluation predictions, below the 0.1\% limit, but
-the frozen joint bounded-surface gate also required the state-only comparator,
-which clipped 16.70\%.  On 35,272 known-nonbaseline rows, full minus state-only
-was favorable at $-2.19\times10^{-5}$ in six of eight episodes, but its
-interval narrowly crossed zero at
-$[-4.79\times10^{-5},4.66\times10^{-6}]$.  On 34,154 pre-first-HIT rows the
-point delta was $-3.59\times10^{-5}$, but only four of eight episode directions
-favored full and the interval also crossed zero.  No fresh confirmation, Wine
-canary, history model, or value learner was run.
-
-The action names themselves were supported: all 18 occurred with positive
-windows in all eight episodes.  The sharper boundary was their logged
-probability.  Below propensity 0.025, 34,792 rows and 158 positives had a
-full-minus-state point delta of $+1.12\times10^{-6}$; at propensity at least
-0.5, 153,519 rows and 913 positives had $-2.43\times10^{-4}$ with all eight
-episode directions favorable.  The unweighted objective is therefore dominated
-by the reactive baseline measure, whereas deployment would rank the entire
-observed-shield set.  This selected action-measure mismatch as the next
-falsifiable explanation; it was not yet evidence that current-root observations
-require history, and L2g subsequently rejected it as the primary cause.
-
-The research decision is to modify the objective measure while retaining the
-architecture.  L2g is preregistered in
-\path{experiments/l2g-uniform-shield-weighted-hazard-v1.json} and uses the exact
-one-step ratio
-$w=(1/|\mathcal A_{\mathrm{shield}}|)/\mu(a\mid s)$ in both fitting and its
-primary Brier comparisons.  Under the frozen 80\% baseline plus 20\% uniform
-collector, a nonbaseline action has weight exactly five, so this is bounded
-action-distribution correction rather than long-horizon OPE.  Propensity and
-baseline identity remain offline-only.  Shield-set size retains its existing
-portable current-root feature role and also defines the target probability, so
-the feature schema is unchanged.  All weights must be
-finite, positive, at most five, and reproduce the declared collector formula;
-the full train and reused-L2d inventories remain unchanged.
-
-A pre-fit read-only contract audit reconstructed all weights without fitting a
-model.  The 192,791 train rows had range $[0.068493,5]$, mean 1.00113, and
-effective sample size 41,048; the 188,791 reused-L2d rows had the same range,
-mean 0.99486, and effective sample size 39,960.  Maximum absolute error against
-the declared collector probability was $6.94\times10^{-18}$ and every known-
-nonbaseline weight equaled five within $8.88\times10^{-16}$.  This validates
-the bounded one-step weighting contract but also records its roughly 40,000-row
-effective support; it is not a model result or independent evidence.
-
-L2g retains L2f's 64 depth-3 trees, learning rate, regularization, h16 factual
-target, portable 15-field current-root/action vector, and state-only ablation.
-It serializes both weighted fits before loading reused L2d.  Its primary
-uniform-target episode bootstrap must put the upper endpoint below zero for
-weighted full versus both frozen unweighted L2f full and weighted state-only,
-with at least six of eight state-ablation episode directions favorable.  The
-known-nonbaseline and below-0.025 propensity views must each have sufficient
-factual positives, all eight episodes, an upper endpoint below zero, and at
-least six favorable episode directions.  The unchanged pre-first-HIT support
-must also have an upper endpoint below zero and at least six favorable
-directions.  Target-weighted calibration-in-the-large must be within 0.002 and
-target-weighted ECE may exceed weighted state-only by at most 0.001; logged-
-measure calibration-in-the-large retains the same 0.002 guardrail.
-
-L2f showed that applying a clipping gate to a noncandidate comparator can
-reject an otherwise bounded full candidate.  L2g prospectively corrects that
-gate: only the selected full model must keep raw clipping at or below 0.001;
-comparator clipping remains fully reported.  Passing selects the immutable
-scorer for wholly fresh confirmation only.  If this corrected current-root
-experiment still fails the low-propensity/nonbaseline and pre-first-HIT gates,
-one fixed short history becomes the next representation test.  Tree sweeps,
-scalar calibration, collector BC, IQL, and online evaluation are not responses
-to the L2f result.
-
-L2g was executed once at commit
-\path{adb355875a0c008fc057881bad2c7f99e08e4302}.  The preregistration, plan,
-train-only fit, and final result SHA-256 hashes were respectively
-\texttt{e893a608276d26d8dbc75dbf73da0373e1c8d1206f5dfe959cc1b8398779cad6},
-\texttt{64d4a8e46844a590fb8c8f3524ce9e1eec64d21219a934a0270b955d6eeadb52},
-\texttt{e49143359a17e440221964a9977cc81461bc174e43e3c81f5dc1068e513b34e8},
-and
-\texttt{81dc532d094199133f72918f1c23931c614ae478c05770197c921ce4c523b9c7}.
-The weighted fits were serialized at 10:52:43 UTC before the reused-L2d load.
-Frozen L2f Brier and NLL reproduced with absolute error zero.
-
-On train, target-weighted full Brier was 0.00447703, versus 0.00459510 for
-weighted state-only and 0.00541167 for constant prevalence.  The intervention
-therefore learned a train action increment.  Its unconstrained surface was
-already defective: 13.38\% of full predictions and 12.23\% of state-only
-predictions required clipping below zero before evaluation data loaded.
-
-On reused L2d, target-weighted full Brier was 0.00454350, versus 0.00455238 for
-weighted state-only and 0.00449955 for frozen unweighted L2f full.  Weighted
-full minus frozen L2f full had point $+4.40\times10^{-5}$, interval
-$[-3.48\times10^{-5},1.28\times10^{-4}]$, and four of eight favorable episode
-directions.  Weighted full minus weighted state-only had point
-$-8.87\times10^{-6}$, interval
-$[-5.54\times10^{-5},3.64\times10^{-5}]$, and four favorable directions.  Under
-the logged measure, weighted full Brier worsened from L2f's 0.00480785 to
-0.00493361 with a wholly positive interval.  Thus the exact weighting change
-failed both its primary target-measure comparator and the overall action
-increment.
-
-The bulk below propensity 0.025 had 34,792 rows, 158 positives, a
-full-minus-state point of $+2.11\times10^{-5}$, interval
-$[-2.56\times10^{-5},6.39\times10^{-5}]$, and only three favorable episodes.
-Known-nonbaseline had 35,272 rows, 172 positives, point
-$+3.96\times10^{-6}$, and four favorable episodes.  Pre-first-HIT retained a
-favorable point of $-4.78\times10^{-5}$ but its interval crossed zero and only
-five episodes favored full.  In contrast, baseline-equal rows retained a
-$-2.06\times10^{-4}$ point increment with seven favorable directions.  Exact
-action-measure correction therefore did not remove the baseline-equal pattern.
-
-The full evaluation surface clipped 13.53\% of raw predictions and failed its
-candidate-bound gate.  Target-weighted calibration-in-the-large at
-$1.76\times10^{-5}$, target-weighted ECE at 0.000823, and logged calibration-
-in-the-large at $-4.87\times10^{-5}$ all passed.  Aggregate calibration after
-clipping does not repair the invalid raw surface or failed proper-score gates.
-The immutable decision is \texttt{reject-weighted-h16-hazard}; no fresh
-confirmation, Wine canary, history fit, or value learner ran.
-
-At the research level, importance weighting as the sole repair is stopped.
-Action-measure mismatch may contribute variance, but is not the primary L2f
-root cause because the exact correction failed its own target score and
-exploration-action views.  A bounded link could remove clipping but cannot by
-itself explain those failures.  Following the frozen L2g boundary and the TH06
-update-order partial observability result, the next separately preregistered
-experiment adds one fixed short portable history under the unweighted L2f
-measure.  It must preserve causal root order and the same low-propensity,
-nonbaseline, and pre-first-HIT views.  If history fails, the next boundary is
-the information discarded by the bounded current-root object summary, not a
-weight sweep or immediate value learner.
-
-L2h is preregistered in
-\path{experiments/l2h-fixed-history-hazard-v1.json}.  A history-ready row has
-exactly 16 immediately preceding, consecutive, learning-eligible policy roots.
-Every one of those prior root intervals must span exactly one game frame; a
-non-unit interval resets the history rather than bridging a HIT, respawn, or
-capture gap.
-Each past root contributes the unchanged 15 portable L2 fields evaluated for
-the action actually published at that past root; fields are ordered oldest to
-newest before the current 15-field action-conditioned root.  A row without the
-full prefix is excluded rather than padded.  No prior outcome, HIT/lifecycle
-indicator, behavior propensity, baseline identity, absolute frame, source
-fact, or future fact is present.  At online inference the same ring buffer can
-be updated only after a published action, so the representation has an exact
-causal export contract.
-
-All three L2h fits retain L2f's 64 depth-3 trees, learning rate,
-regularization, deterministic 16-thread CPU execution, unweighted h16 Brier
-objective, and train/evaluation episode identities.  The history-full fit uses all 255
-fields.  The current-only comparator uses the final 15 fields on exactly the
-same history-ready rows.  The current-action-ablated-history comparator retains
-all 240 past fields plus the six current state fields and removes exactly the
-nine current action-relative fields.  Thus the first comparison tests temporal
-information and the second tests current-action discrimination conditional on
-that history, without changing model family or row support.
-
-The train-only artifact is serialized before reused L2d loads.  Selection
-requires complete-episode Brier intervals below zero for history-full minus
-current-only and history-full minus current-action-ablated history, each with at
-least six favorable episode directions.  The latter action comparison must
-also pass below-propensity-0.025, known-nonbaseline, and pre-first-HIT support
-views with intervals below zero and at least six favorable directions.  The
-full candidate alone must satisfy the 0.001 raw-clipping limit; calibration-in-
-the-large must be within 0.002 and its ECE may exceed the action-ablated
-comparator by at most 0.001.  Passing selects wholly fresh complete-episode
-confirmation only.  If temporal gain and exploratory action signal remain
-absent, a bounded current-root object-set representation becomes the next
-candidate; history length, tree, weighting, and value-method sweeps remain
-unadmitted.
-
-A read-only pre-fit audit was completed before freezing or evaluating any L2h
-model.  The eight train episodes contain 192,791 factual h16 current rows;
-190,469 retain a valid history, with 1,105 positives.  The eight reused L2d
-episodes contain 188,791 current rows; 186,615 retain a valid history, with
-1,075 positives.  Hence the reset rule drops only 2,322 train rows and 2,176
-evaluation rows.  On evaluation history-ready rows there remain 156 positives
-below behavior propensity 0.025, 170 known-nonbaseline positives, and 96
-pre-first-HIT positives, all above their frozen support thresholds.  The
-history elapsed-game-frame minimum, median, and maximum are all exactly 16 in
-both splits.  The all-current frozen-L2f evaluation Brier also reproduces at
-0.004807849266974402.  A repeated 16-thread fixture fit serialized identically;
-thread count is frozen for runtime only and is not an algorithmic ablation.
-
-L2h ran once from commit
-\texttt{bbf6e81a3203fb00443060a215949a37fdb13352}.  The immutable result
-SHA-256 is
-\texttt{b91e44250b3c5a8551a861d978b1d8558b050422f5e596a3280568d35a2af37b};
-the frozen L2f Brier and NLL reproduced with zero error.  History-full
-evaluation Brier was 0.00479407, versus 0.00483026 for same-row current-only,
-0.00488334 for history with current action fields ablated, and 0.00482784 for
-frozen L2f on the same rows.  Its full-minus-current-only point delta was
-$-3.62\times10^{-5}$, but the complete-episode 95\% interval
-$[-1.44\times10^{-4},1.02\times10^{-4}]$ crossed zero and only five of eight
-episodes favored history.  The temporal-gain gate failed.
-
-Current action fields did add an aggregate increment conditional on history:
-full minus action-ablated Brier was $-8.93\times10^{-5}$ with interval
-$[-1.05\times10^{-4},-7.03\times10^{-5}]$ and all eight favorable episode
-directions.  This increment was again baseline-heavy.  All eight baseline-
-equal episode directions favored full, with point delta
-$-1.08\times10^{-4}$.  Below propensity 0.025 the point was
-$-5.18\times10^{-7}$ with interval
-$[-4.10\times10^{-5},3.97\times10^{-5}]$ and three favorable episodes;
-known-nonbaseline was $-7.95\times10^{-6}$ with
-$[-4.51\times10^{-5},2.74\times10^{-5}]$ and four; pre-first-HIT was
-$-2.49\times10^{-5}$ with
-$[-5.36\times10^{-5},1.40\times10^{-6}]$ and five.  All three frozen boundary
-gates failed despite sufficient support.
-
-The history-full raw surface clipped 4,543 of 186,615 rows (2.434\%), failing
-the 0.001 candidate limit.  Calibration-in-the-large was -0.000135 and ECE was
-0.001735, so aggregate calibration passed and does not explain away the
-unbounded surface or heterogeneous boundaries.  Post-hoc feature-gain
-accounting assigns 37.78\% to prior roots, ruling out a silently unused history,
-but most history gain is sparse player-position, power, and shield-count
-context rather than retained hazard geometry.  The formal decision is
-\texttt{reject-fixed-history-h16-hazard}; no fresh confirmation, Wine run,
-policy, or value fit occurred.
-
-L2h therefore rejects this fixed scalar history, not all temporal information.
-A bounded link could repair range violations but cannot make the temporal or
-exploration-action intervals negative.  The next high-information boundary is
-a separately preregistered bounded current-root set encoder over captured
-instantiated bullets, lasers, and enemy bodies.  It must freeze its cap, order,
-mask, portable action-relative geometry, scalar-only and current-action-
-ablated comparators, and immutable inference-cost bound before fitting.  It may
-not use future births, source identity, an invented successor, value learning,
-or Wine evaluation.
-
-L2i asks whether the information missing from the scalar root is the individual
-geometry of already-instantiated hazards.  A read-only audit preceded the
-preregistration.  Exhaustive occupied-bullet counts have median 193/195,
-99th percentile 630/631, and maximum 640 on train/reused-L2d rows, so flattening
-the raw pool is rejected.  In contrast, the exact four-frame primitives already
-recorded for the observed shield yield spatiotemporal-token median 1, 90th
-percentile 6, 95th percentile 16, 99th percentile 27, and maxima 41/42.  All
-192,791 train and 188,791 reused-L2d h16 rows have the expected contract,
-four-frame shape, finite geometry, and zero malformed tokens.  A cap of 48
-therefore causes zero truncation in both audited splits.  Positive rows contain
-5.307/4.994 tokens on average versus 2.564/2.577 for negatives; this is support
-for testing the representation, not a learner result or reward.
-
-The L2i token is deliberately source-free and correspondence-free.  Each AABB
-or laser primitive at each of the four shield frames becomes one token with a
-two-way type indicator, four-way frame indicator, anchor or center relative to
-the current player, and normalized physical geometry.  AABB geometry contains
-half width and height; laser geometry contains cosine and sine of angle, its two
-recorded extent values, and width.  Fixed divisors derived from the portable
-playfield/geometry contract are used instead of train-fitted normalization.
-No bullet state, EX flag, sprite, slot, enemy program, ECL, RNG, address, source
-identity, future birth, or object correspondence is read.  The set is
-action-independent; the factual published action conditions the encoder through
-the same current portable action fields used by L2f.  If a future root exceeds
-48 tokens, one frozen frame/type/geometry ordering truncates it and the event is
-counted; no audited train or evaluation row exercises that fallback.
-
-L2i is preregistered as
-\path{experiments/l2i-observed-primitive-set-hazard-v1.json}.  It fits three
-identical cap-48 sigmoid DeepSets from one shared initialization and identical
-minibatch order: object-full, scalar-only with the set mask removed, and object
-set with exactly the nine current action-relative scalar fields removed.  The
-shared token MLP has two width-32 ReLU layers; masked mean and maximum pooling,
-normalized log token count, and the 15 scalar slots feed width-64 and width-32
-ReLU head layers.  The ablations retain the same tensor shapes and parameter
-count by zero masking.  Training uses float32, direct unweighted row Brier,
-AdamW at 0.001 with weight decay 0.0001, batch size 4096, 40 fixed epochs, seed
-20260846, eight order-preserving episode-loader workers, 32 deterministic CPU
-fit threads, and no validation early stopping,
-weighting, calibration fit, or model sweep.  A train-only artifact is frozen
-before the already inspected L2d episodes load.
-
-Selection requires zero primitive-contract failures and truncations, a
-complete-episode Brier interval below zero for object-full minus scalar-only,
-and another below zero for object-full minus current-action-ablated object set,
-each with at least six favorable episode directions.  The current-action
-comparison must separately pass the unchanged below-propensity-0.025,
-known-nonbaseline, and pre-first-HIT support/interval/direction gates.  Sigmoid
-probabilities must be finite with saturation fraction at most 0.001;
-calibration-in-the-large must be within 0.002 and full ECE may exceed the
-action-ablated comparator by at most 0.001.  The immutable scorer must remain
-below 10,000 parameters and batch-18 one-thread CPU p99 inference below 5 ms.
-Frozen L2f all-row scores must reproduce exactly.  Passing selects a wholly
-fresh confirmation experiment only; it does not establish causal action value,
-authorize exhaustive objects or history, fit a policy/value, or run Wine.
-
-L2i ran once from commit
-\path{b8344f60e3d0d654e1bc23b2108cf4ea7231cd9a}.  The immutable decision is
-\texttt{reject-observed-primitive-set-h16-hazard}.  The 188,791 evaluation rows
-contained 1,085 positives, maximum 42 tokens, zero truncation, and exact frozen
-L2f Brier/NLL reproduction.  The 8,929-parameter scorer met its export bound
-with batch-18 one-thread p99 0.388 ms.  Object-full Brier was 0.00473906 versus
-0.00468783 for scalar-only.  Their difference was $+5.1231\times10^{-5}$,
-episode-bootstrap 95\% interval
-$[-9.6905\times10^{-5},+2.3328\times10^{-4}]$, with five of eight favorable
-directions; object information therefore failed its gate.  Object-full versus
-frozen L2f was $-6.8787\times10^{-5}$, but its interval also crossed zero.
-
-The aggregate current-action comparison did pass: full minus action-ablated
-Brier was $-1.2621\times10^{-4}$, interval
-$[-1.9912\times10^{-4},-6.1912\times10^{-5}]$, with all eight episodes
-favorable.  It again localized to baseline-equal behavior.  Below propensity
-0.025 the delta reversed to $+2.2964\times10^{-4}$ with a wholly positive
-interval and two favorable episodes; known-nonbaseline was
-$+1.6414\times10^{-4}$ with an interval crossing zero and two favorable
-episodes; pre-first-HIT was $+2.2714\times10^{-4}$ with a wholly positive
-interval and two favorable episodes.  These are not supported action-value
-effects.
-
-The fitted probability surface supplies a separate algorithmic diagnosis.
-Object-full assigned 122,814 rows (65.05\%) probability at most $10^{-7}$ and
-reached logit $-38.09$.  Its mean prediction was 0.002653 against event rate
-0.005747, so calibration-in-the-large was $-0.003094$ and failed the 0.002
-bound.  Yet its average precision 0.31373 exceeded scalar-only 0.29665,
-consistent with geometric ranking information but a bad probability surface.
-For sigmoid probability $p$ and logit $z$, direct Brier has derivative
-$2(p-y)p(1-p)$; its correction on a rare missed positive vanishes as $p$ tends
-to zero.  Unweighted Bernoulli log score instead has derivative $p-y$ and the
-same population probability target.  The next separately frozen experiment
-therefore changes only L2i training loss to BCE-with-logits.  It retains every
-row, token, architecture, optimizer, epoch, comparator, and evaluation gate;
-it is not scalar calibration, class weighting, a loss sweep, or admission of
-object sets, value learning, fresh confirmation, or Wine.
-
-L2j is preregistered in
-\path{experiments/l2j-logscore-primitive-hazard-v1.json}.  Its unweighted
-\texttt{BCEWithLogitsLoss} uses positive and negative class weights exactly
-one.  The L2i initialization, minibatch permutations, AdamW settings, 40
-epochs, batch size 4096, seed 20260846, 8,929-parameter architecture, cap-48
-tokens, eight loader workers, and 32 fit threads remain exact.  All L2i
-object-information, action, support, lifecycle, calibration, saturation, and
-export gates remain.  One additional complete-episode bootstrap compares L2j
-object-full against frozen L2i object-full using seed 20260853; its upper 95\%
-endpoint must be below zero with at least six of eight episode directions
-favorable.  Frozen L2f and L2i Brier/NLL must reproduce within $10^{-12}$.
-The train artifact is serialized before reused L2d loads.  Passing every gate
-can select wholly fresh confirmation only; no validation checkpoint selection,
-new Wine data, policy, value model, or online run is admitted.
-
-L2j ran once from commit
-\path{90d3988f565c9d3972b433a392f4f0b7ca17e11a}.  The immutable decision is
-\texttt{reject-logscore-observed-primitive-h16-hazard}.  Frozen L2f and L2i
-Brier/NLL reproduced with zero absolute error.  The preregistration, frozen
-plan, train-only fit, and result SHA-256 digests were respectively
-\texttt{d14db15d9bdc316c}, \texttt{3cd5544fda8ca808},
-\texttt{fcc1e63a6f8721af}, and \texttt{2d6006178d01f526}; the full digests are
-retained in the per-experiment research log.  Object-full Brier was
-0.00464423, NLL 0.01973721, average precision 0.33083, and AUC 0.97269;
-scalar-only Brier was 0.00463179.  Full minus frozen L2i Brier was
-$-9.4838\times10^{-5}$, complete-episode interval
-$[-2.0763\times10^{-4},-9.3637\times10^{-6}]$, but only five of eight episode
-directions were favorable.  Full minus scalar-only was
-$+1.2431\times10^{-5}$ with an interval crossing zero and four favorable
-episodes.  Overall full minus action-ablated was
-$-3.5818\times10^{-4}$, interval
-$[-4.6076\times10^{-4},-2.5569\times10^{-4}]$, with all eight favorable.
-Low-propensity, known-nonbaseline, and pre-first-HIT intervals crossed zero
-with only two, four, and five favorable episodes respectively; baseline-equal
-again passed in all eight.
-
-BCE reduced full probabilities at most $10^{-7}$ from 65.05\% to 37.07\%, NLL
-from 0.02866 to 0.01974, and calibration-in-the-large magnitude from 0.003094
-to 0.002401.  The frozen row-fraction saturation and 0.002 calibration limits
-still failed.  A read-only outcome audit gives the mechanism a sharper
-interpretation: L2i's saturated rows contained 89 positives, whereas L2j's
-contained one.  BCE repaired almost all confident missed positives, so its
-rare-positive gradient hypothesis was real but insufficient.  This post-hoc
-fact does not revise the formal rejection; future probability gates should
-distinguish saturated easy negatives from saturated positives.
-
-The more fundamental failure was target attribution.  On all 188,791 reused
-evaluation rows, the initial action had median run length one frame, changed on
-the second frame in 74.46\%, and the median first-HIT offset was 11.  Of 1,085
-h16 positives, 1,079 (99.45\%) first hit after that action run ended.  For
-low-propensity rows the action changed on frame two in 91.97\% and 157/158
-positives hit afterward; known-nonbaseline was 91.71\% and 170/172.  Only six
-overall positive rows hit during their initial action.  Thus aggregate action
-ablation primarily identifies correlation between collector mode/action and a
-later factual behavior continuation.  It cannot support a claim about the
-effect or value of the usually one-frame current action.
-
-Further loss, width, pooling, attention, history, calibration, or weighting
-sweeps on this action-conditioned h16 target are stopped.  The next separately
-preregistered feasibility experiment must create measurable factual exposure:
-hold a randomized observed-shield-admissible action intention for one fixed
-short duration, recheck the observed shield at every coherent root, and record
-all conditional propensities and overrides.  It must preserve zero Bomb,
-lifecycle, exact PID/input delivery, root linkage, normal clock, and complete
-episodes.  Passing that collection contract can define an exposure-conditional
-physical-HIT target; it does not invent a counterfactual successor, widen the
-shield, admit an object encoder or value learner, or authorize a Wine policy
-canary.
-
-L2k freezes this boundary in
-\path{experiments/l2k-stage4-action-exposure-v1.json}, SHA-256
-\path{9e2b2adc540b7e9d8493850ec43948d62c193b66d8f7e57e14403affbdaba94b}.
-A read-only sizing
-audit over the eight immutable L2d episodes measured the fraction of a
-uniformly selected initial action that remained in every later factual shield
-set.  Action-weighted persistence was 97.57\%, 93.62\%, and 87.43\% for two,
-four, and eight policy roots.  These are behavior-continuation mask facts, not
-counterfactual successors or safety evidence.  Four roots is the smallest
-tested exposure that materially changes the old median-one-frame action while
-retaining high observed-mask persistence; duration is not swept online.
-
-The boundary ownership is explicit.  The policy owns a run-local random group
-assignment and its four-step intention.  The controller remains authoritative
-for a freshly recomputed observed shield, exact publication, input pickup, and
-lifecycle interruption at every root.  The recorder stores group ID, step,
-intended action, initial assignment probability and full distribution, and any
-shield override independently of learner features.  The episode loader checks
-raw/transition agreement and reads both immutable v13 episodes and new v14
-exposure episodes.  These identifiers and propensities are provenance, not
-actor inputs.
-
-At step zero the assignment distribution is exactly uniform over the current
-observed-shield set.  At steps one through three, the conditional published
-distribution is a point mass on the intention if it remains admissible, or on
-the current reactive baseline with an explicit override reason otherwise.
-The shield is still replayed after policy work.  A target already inside the
-bounded input-pickup lease that loses admission is released and remains the
-existing fail-closed control-dead-end; L2k does not manufacture a successful
-override after partial delivery.  Physical HIT, passive control, inactive
-player state, and control dead-end interrupt an unfinished assignment without
-entering the actor observation.
-
-The first experiment fixes two serial normal-speed natural-RNG complete
-Lunatic Stage 4 episodes, both pilot-train-only.  Each must contain at least
-4,000 eligible complete groups; all 18 actions need at least 100 aggregate
-assignments; at least 80\% of eligible complete groups must have no override
-and at least four witnessed intended-action executions; control dead-end rate
-must be at most 0.5\%; and metadata, Bomb, infrastructure, linkage, and
-complete-episode gates must pass exactly.  H16-positive group starts have a
-64-example readiness diagnostic, but it is deliberately not a retry or
-contract gate: good play or natural low HIT support cannot be converted into
-selection by recollection.  Passing with support selects only a separate
-stateful serial-versus-parallel differential and scaled train collection.
-No fit, learned online policy, fresh evaluation, or policy-improvement claim is
-admitted.
-
-Both fixed pilots completed on their first attempt.  Episode
-\path{20260822T135910Z-643218400} recorded 26,855 transitions, 18 physical
-HITs, and zero Bomb; episode \path{20260822T141219Z-215760100} recorded
-26,976 transitions, 12 physical HITs, and zero Bomb.  Both passed complete
-dataset admission, dense native shield parity, bit-exact player-successor
-replay, zero policy callback failures, and their frozen latency limits.  The
-aggregate exposure audit measured 12,936 eligible complete groups, 645--815
-assignments for every action, no-override and four-intended-execution fractions
-of 0.93677, a control-dead-end rate of 0.00217, and 92 h16-positive group
-starts.  All numeric, Bomb, and infrastructure gates passed.
-
-The immutable as-run result nevertheless recorded
-\texttt{reject-action-exposure-collection-contract}.  Its exact-contract
-checker classified five partial groups as unexplained interruptions.  A
-read-only transition-level diagnosis found that every case contained a factual
-\texttt{outcome.control\_dead\_end} transition followed by a new step-zero
-group.  Control dead-end was already one of the frozen lifecycle interruptions;
-the checker had accepted only HIT, non-learning-eligible, or terminal collapsed
-epochs and therefore missed the case where an earlier published action was
-witnessed before the dead end.  This is an audit implementation defect, not a
-collector exception.
-
-The original result is retained unchanged at SHA-256
-\path{f40ec816faff8340ba029f500c6de239239215695e02113909bda481733891fb}.
-A bounded erratum adds only the factual control-dead-end transition condition,
-changes no episode, metric, threshold, assignment, or label, and reproduces all
-other audit fields exactly.  Its separate artifact,
-\path{artifacts/l2k-stage4-action-exposure-v1/audit-erratum-v1.json}, has
-SHA-256
-\path{97c51277f35c234c2673b750ad040b359760b82f0b30a2cae4fcf89a3124b446}
-and the corrected decision
-\texttt{proceed-action-exposure-training-collection}.  This admits the two
-episodes only as pilot-train data and selects a separately frozen stateful
-serial-versus-parallel differential.  It does not admit scaled parallel
-collection, hazard fitting, value learning, a Wine canary, or a gameplay claim.
-
-L2k passing the recorder contract did not by itself make its target useful.
-A strict four-unit-frame view requiring witnessed intended-action execution had
-zero HIT positives among 12,985 group starts.  Treating the randomized
-intention as the intervention and retaining the controller's deterministic
-dead-end/input-release response admitted only four positives among 12,948
-examples; all four followed a control dead-end.  Scaling the same protocol
-would therefore produce an almost entirely negative action target.
-
-A train-only, read-only duration audit measured nonoverlapping factual
-behavior-continuation support at 4, 8, 12, and 16 roots.  The corresponding
-start/positive counts were 12,971/4, 6,479/17, 4,315/21, and 3,233/22.  These
-are event-support upper bounds, not action effects, because the immutable L2k
-continuation reassigns every four roots.  A separate eight-episode L2d mask
-audit measured action-weighted persistence of 82.42\% at 12 roots and 78.13\%
-at 16.  Twelve roots is therefore the shortest measured horizon near event
-saturation: extending to 16 adds one upper-bound positive while losing about a
-quarter of group starts and reducing mask persistence.
-
-L2l freezes this one change in
-\path{experiments/l2l-stage4-action-exposure-v1.json}.  Its decision unit is a
-uniform group-start assignment to the complete shield-bounded intention
-protocol.  Physical HIT within 12 contiguous unit-frame transitions and before
-another randomized assignment is positive; an exact step-zero through
-step-eleven no-HIT group is negative.  Observation gaps, initial
-non-execution, reassignment before outcome, incomplete no-HIT groups, and
-episode-end truncation are censored.  Shield override and fail-closed input
-release remain recorded mediators; neither is relabeled as intended-action
-execution.  This is an intention-to-treat factual estimand, not an invented
-successor.
-
-The L2l pilot fixes two serial normal-speed natural-RNG complete Stage 4
-episodes, both pilot-train-only.  Each needs at least 1,800 eligible complete
-groups; every action needs 100 aggregate assignments; no-override and full
-12-execution fractions must each be at least 70\%; control dead ends remain at
-most 0.5\%; and the exact metadata, zero-Bomb, infrastructure, linkage, and
-complete-episode gates remain unchanged.  Sixteen accepted HIT-positive group
-starts is a readiness diagnostic, not a retry or contract gate.  Passing with
-support selects only a separately frozen serial training collection.  It does
-not admit a fit, parallel Wine, value learning, a canary, or a gameplay claim.
-
-Both frozen L2l episodes completed on attempt one with 19 and 23 physical HITs
-and zero Bomb.  Their episode IDs are
-\path{20260822T150732Z-871187900} and
-\path{20260822T152040Z-789721600}.  Both passed complete dataset admission,
-dense observed-shield parity, callback conservation, and bit-exact player
-successor replay; five total observation-gap transitions remained below the
-unchanged per-episode rate bound.  The collection ledger SHA-256 is
-\path{7de4a3366f3dee253f2017396136076007e07425d58084374252ae79ab429051}
-and the immutable result SHA-256 is
-\path{b58f1f249e0800832a1abf16f7b3e57749432584f61f2fdc7bda6df9fb793d78}.
-
-All seven L2l gates passed.  The audit found 4,227 eligible complete groups,
-207--266 assignments per action, no-override and full 12-execution fractions
-of 80.65\%, a 0.338\% control-dead-end rate, and no exposure-contract,
-infrastructure, or Bomb violation.  The target view admitted 4,231 negatives
-and 31 positives, split 15/16 by complete episode, above the frozen aggregate
-support diagnostic of 16.  Positive support covered 14 of 18 actions; no
-positive was observed for \texttt{right}, \texttt{up\_left},
-\texttt{up\_left\_fast}, or \texttt{up\_right} in this pilot.
-
-Every accepted positive was classified
-\texttt{positive-after-control-dead-end}.  This is consistent with the frozen
-intention-to-treat protocol: the assignment executed initially, per-root
-shield revalidation later released input, and HIT occurred before a new
-assignment.  It does not show that the intended action executed at the HIT
-root, nor does it establish learned action-value discrimination.  The formal
-decision is
-\texttt{proceed-serial-action-exposure-training-collection}: freeze a larger
-serial complete-episode split and test held-out proper score, calibration, and
-action ablation before any Wine canary or value learner.
-
-L2m freezes that experiment in
-\path{experiments/l2m-stage4-intention-hazard-v1.json}.  It reuses the two L2l
-episodes as pilot-train-only and collects 16 new serial normal-speed natural-RNG
-complete Stage 4 episodes: indices 0--9 are train and 10--15 are untouched
-validation.  All slots, policy seeds, and the no-HIT-retry stopping rule are
-fixed before collection.  At the pilot rate, the resulting 12/6 episode split
-is expected to contain approximately 186/93 positives and occupy about 6 GiB;
-the frozen support floors are 128/64 positives.  Every validation episode must
-contain a positive, validation must contain at least 10,000 negatives, and each
-action needs at least 800/400 accepted train/validation rows.  These are
-admission gates, never adaptive collection or retry criteria.
-
-The only learner is a paired depth-3, 64-round gradient-boosted direct-Brier
-regressor.  The full model receives the 15 portable current-root and randomized
-intended-action features already used by the factual probes; its same-
-architecture state-only control receives exactly the first six features.  Both
-use unweighted group rows, one CPU thread, fixed seed and hyperparameters, no
-early stopping, no class weighting, and no sweep.  The train fit is serialized
-before the six validation learner datasets are loaded.  Group identity,
-propensity, mediator labels, hit offset, split identity, and future facts are
-not inputs.
-
-The decisive action gate requires the complete-episode bootstrap upper 95\%
-endpoint of full-minus-state-only Brier below zero and at least five of six
-episode directions favorable.  Full-minus-frozen-train-prevalence-constant
-Brier must independently have an upper endpoint below zero.  The full model's
-absolute calibration-in-the-large is at most 0.0025, equal-width ECE is at most
-0.005 and no more than 0.001 worse than state-only, and both raw prediction
-surfaces clip at most 0.1\% of rows.  All collection, support, proper-score,
-calibration, and raw-bound gates must pass jointly.  Passing selects only
-export/inference-parity work and a separately preregistered bounded original-
-Wine canary; it does not itself admit online inference, history, a value
-learner, or a gameplay claim.
-
-All 16 new L2m episodes completed on their first attempt with 293 total
-physical HITs, zero Bomb, and zero infrastructure failure.  The collection
-ledger SHA-256 is
-\path{ba0692e64c71d6577ba3af4a15e68ecaf7d8c6903abd777706a0a006b39f14af}.
-The action-exposure audit admitted 34,101 eligible complete groups,
-1,732--2,088 assignments per action, 80.34\% no-override and full-intention
-execution, a 0.292\% control-dead-end rate, 34,136 accepted negatives, and 190
-accepted h12 positives.  Every collection and split-support gate passed.  With
-the two L2l pilots included in train only, the frozen learner inventories were
-25,707 train rows with 147 positives over 12 episodes and 12,881 untouched
-validation rows with 74 positives over six episodes.  Every positive remained
-after the explicit control-dead-end mediator.
-
-On untouched validation, the train-prevalence constant, state-only, and full
-models obtained Brier scores 0.00571189, 0.00547780, and 0.00542769.  Full
-minus constant was $-0.00028420$ with complete-episode bootstrap 95\% interval
-$[-0.00045904,-0.00011629]$, independently confirming learnable factual h12
-HIT risk.  Full-model calibration-in-the-large and equal-width ECE were both
-within the frozen gates at $-0.00026472$ and 0.00026472.
-
-The decisive incremental-action result did not pass.  Full minus state-only
-Brier was $-0.00005011$, but its complete-episode interval was
-$[-0.00012341,+0.00001216]$ and only three of six episodes favored full rather
-than the required five.  Full improved average precision from 0.08795 to
-0.10333, but worsened NLL from 0.02762 to 0.03051 and ROC AUC from 0.8834 to
-0.8623.  The raw full direct-Brier surface also required clipping on 13.94\%
-of validation rows, versus the frozen 0.1\% maximum; its violations were small
-negative predictions, while its maximum remained below one.  Post-clipping
-calibration cannot waive this bounded-surface failure.
-
-The result SHA-256 is
-\path{2da49e9ea003e94f4d2c133eaf5e81d5e99748774da0d89525a3a352e2c0b910}
-and the formal decision is
-\texttt{reject-h12-action-intention-hazard}.  The recorder, target linkage,
-split support, and factual hazard learner cross their boundaries successfully;
-the first unsupported claim is reproducible incremental randomized-action
-value, with an additional local learner defect at the unbounded probability
-surface.  No export, canary, history, value learner, or gameplay claim is
-admitted.  The next experiment-selection input is a read-only conditional
-action-support, hit-offset, control-dead-end timing, and loss decomposition on
-this immutable inventory.
-
-L2n freezes that post-hoc diagnosis in
-\path{experiments/l2n-intention-boundary-diagnosis-v1.json}.  It reuses the
-immutable L2m fit and 12/6 complete-episode inventories without fitting a model
-or running Wine.  The design has exactly three moving parts.  First, it reports
-the exact recorded admissible-set identity, size, uniform propensity, assigned
-action counts, positives, and frozen full-minus-state loss.  Second, it traces
-the assigned action through its first nonintended execution, override,
-control-dead-end, HIT offset, and dead-end-to-HIT lag while decomposing raw and
-clipped Brier loss.  Third, with the held-out outcomes and frozen scorer fixed,
-it performs 5,000 assignments drawn uniformly from every validation row's
-exact recorded observed-shield set and locates the realized action-loss delta
-within that distribution.
-
-Alternative actions in the third check produce only portable current-root
-action geometry for the frozen scorer.  They produce no successor or outcome
-and cannot widen the shield.  Exact source Brier reproduction within
-$10^{-12}$ is mandatory.  L2n validation has already been viewed through L2m,
-so all decomposition and randomization statistics are explicitly descriptive:
-no threshold promotes a learner, and no fit, history, IQL, export, canary, or
-gameplay claim is admitted.  The result may select at most one separately
-frozen probability-model, representation, or target hypothesis.
-
-L2n completed at commit
-\path{e4e099c9ecd33149dd131c0af509f3cc1f5ef014}.  Its result SHA-256 is
-\path{54fec047707b649495f6a592b237eeef7720da01e857e7544c0057d9dc616737},
-and every frozen train and validation Brier quantity reproduced L2m with zero
-absolute error.  Conditional choice was not the aggregate failure: 12,872 of
-12,881 validation rows and all 74 positives had more than one admissible
-action.  Removing nine singleton rows changed the action delta only from
-$-0.00005011$ to $-0.00005168$, whose complete-episode interval still crossed
-zero.  Exact set identities were nevertheless fragmented: 1,129 sets were
-observed, 674 only once, and only 48 at least 18 times.  The complete 18-action
-set held 7,647 rows but only seven positives; reduced sets held 67 positives,
-making the state-only \texttt{shield\_action\_count} a strong danger marker.
-
-The failure localized to rare lifecycle-mediated outcomes.  The full model
-improved positive-row Brier by 0.02051 while losing 0.0000681 per negative.
-All 74 validation positives followed a control dead end, 68 occurred after the
-intended action ended, and 57 occurred four or five roots after the first dead
-end.  Full improved the 2,578 action-ended rows by 0.0004686 Brier but was worse
-by 0.0000546 on the 10,303 rows retaining the action through outcome.  Thus the
-valid h12 intention target is dominated by a path into later shield release,
-control dead end, and HIT rather than a stable immediate-action hazard.
-
-Raw full-minus-state Brier was $-0.00004977$ versus clipped $-0.00005011$;
-clipping changed the result by only $-3.33\times10^{-7}$, so it is an export
-defect but not the action-signal cause.  Under 5,000 exact per-row uniform
-shield-set reassignments, the null mean delta was $-0.00001250$ and its 95\%
-range was $[-0.00006005,+0.00003745]$.  The realized delta's descriptive
-lower-tail probability was 0.06179.  The weak alignment is episode-
-heterogeneous, while the negative null mean proves that action-relative
-geometry also supplies state-risk information independently of realized
-assignment.  L2m's full-versus-state comparison therefore conflates richer
-state geometry with a much weaker action-specific deviation.
-
-The formal L2n decision is
-\texttt{descriptive-l2n-complete-no-promotion}.  The smallest selected next
-hypothesis is an intrinsically bounded model of the form
-$\sigma(v(s)+u(s,a)-\operatorname{mean}_{a'\in A(s)}u(s,a'))$, paired with the
-same bounded uncentered architecture.  Only the factual chosen action receives
-the HIT label; alternate admissible actions provide current-root features for
-centering and never successors.  This directly tests action attribution before
-history or value learning.  Already viewed L2m validation may guide development
-but cannot promote the result; fresh complete episodes remain mandatory.
-
-L2o freezes that development hypothesis before fitting.  For a recorded root
-$s$, exact observed-shield set $A(s)$, and factual randomized intention $a$, its
-three paired logits are
-\begin{align}
-  z_{\mathrm{state}}(s) &= v(s),\\
-  z_{\mathrm{uncentered}}(s,a) &= v(s)+u(s,a),\\
-  z_{\mathrm{centered}}(s,a) &=
-    v(s)+u(s,a)-\frac{1}{|A(s)|}\sum_{a'\in A(s)}u(s,a'),
-\end{align}
-and every probability is obtained through a sigmoid.  The centered action
-component is therefore mean zero by construction at each captured root; it
-cannot improve merely by reproducing an action-independent danger feature.
-Only the factual assigned action contributes an h12 physical-HIT label.  The
-other admissible actions contribute portable current-root geometry to the
-centering operation but have no outcome or successor.
-
-Because the six L2m validation episodes have already been inspected, L2o calls
-them development episodes and forbids promotion from them.  Its finite family
-is declared in
-\path{experiments/l2o-bounded-action-centered-hazard-v1.json}: one linear and
-small width-16/32 ReLU branches, unweighted Bernoulli log score or bounded
-sigmoid Brier, and two fixed optimization seeds where declared, for eight
-candidate specifications total.  Every candidate uses the identical centered,
-uncentered, and state-only controls with shared initialization and minibatch
-order, 40 fixed epochs, no development early stopping, and at most 802
-parameters.  This deliberately permits faster architectural development while
-bounding researcher degrees of freedom.
-
-A development candidate must improve centered Brier over state-only, favor the
-centered model in at least four of six whole episodes, place the factual
-assignment in the lower 10\% tail of exact within-root uniform reassignments,
-pass fixed calibration limits, and avoid probability saturation.  The paired
-uncentered result is always reported.  The lowest centered Brier among joint
-passes may only freeze one architecture, loss, seed, normalization, and budget
-for fresh complete-episode confirmation.  If action alignment passes but only
-probability gates fail, current-observation probability fitting remains the
-boundary.  If no candidate has action evidence, one fixed portable history
-experiment becomes admissible.  In neither case does L2o admit Wine inference,
-IQL, value learning, or a gameplay claim.
-
-L2o completed at commit
-\path{a5f5d2eff858802dbe40cdb6be7cd2636c412fa7}.  All eight centered
-probability surfaces were intrinsically bounded, had zero saturated development
-rows, and passed the frozen calibration limits.  None passed the joint action-
-evidence gate.  The closest width-16 log-score candidate at seed 20260831 had
-centered-minus-state Brier $-4.42\times10^{-6}$ with whole-episode interval
-$[-1.95\times10^{-5},+9.68\times10^{-6}]$ and exact reassignment
-$p=0.07796$, but only three of six episode directions favored centered.  The
-width-32 seed-20260831 candidate reached four of six favorable directions and a
-similar $-4.44\times10^{-6}$ point delta, but its reassignment probability was
-0.13343.  The other six candidates failed the centered point or assignment
-boundary, with four favoring centered in only two episodes.
-
-Every uncentered comparator beat its centered pair by between
-$6.04\times10^{-5}$ and $1.18\times10^{-4}$ Brier.  This does not promote the
-uncentered score as action value: L2n showed that its current-action geometry
-also encodes action-independent state danger.  The lifecycle split is more
-diagnostic.  For the closest width-16 candidate, centering improved state-only
-by $-6.00\times10^{-5}$ on 2,578 action-ended rows containing 68 of 74
-positives, but worsened by $+9.49\times10^{-6}$ on 10,303 action-retained rows.
-All nonlinear candidates were worse on the action-retained stratum.  Thus
-boundedness, calibration, and a single weak architecture are no longer
-sufficient explanations; stable current-observation action attribution remains
-absent across the finite family.  The formal decision is
-\texttt{current-observation-centered-family-failed-admit-fixed-history-development}.
-One fixed portable causal-history development experiment is admitted; Wine
-inference, a value learner, and gameplay claims remain blocked.
-
-L2p freezes that history experiment in
-\path{experiments/l2p-fixed-history-centered-hazard-v1.json}.  Every retained
-row receives exactly 16 portable decision roots before its randomized group-
-start assignment, ordered oldest to newest.  Each past interval must be one
-game frame, learning-eligible, HIT-free, causally linked to its successor, and
-have published input equal to witnessed execution.  A row crossing any missing,
-ineligible, non-unit, HIT, or execution-disagreement boundary is dropped rather
-than padded.  Past roots contain only the same 15 portable scalar and action-
-relative fields used by L2o; outcomes, lifecycle/override offsets, propensity,
-assignment metadata, absolute frame, and privileged source facts remain
-forbidden.
-
-The finite family contains a transparent flattened width-32 history encoder,
-a GRU-16, and a GRU-32 at two fixed seeds.  All use unweighted Bernoulli log
-score, 40 epochs, at most 12,000 parameters, and paired
-history-centered, history-uncentered, history-state-only, current-centered, and
-current-state-only controls.  L2o's uniformly weaker bounded sigmoid-Brier
-variants are not repeated.  A candidate must improve history-centered Brier
-over the same rows' current-centered control and over history-state-only, favor
-history in at least four of six complete episodes for both comparisons, place
-the factual assignment in the lower 10\% exact-reassignment tail, and pass the
-unchanged calibration and saturation limits.  The reused split remains
-development-only.  A pass freezes one full candidate for fresh episodes; a
-failure blocks value learning and does not admit a post-hoc history-length
+where $o_t$ contains physical facts observed by the end of root $t$ and $u_t$
+is TH06's witnessed action at that root.  The first supervised target is
+$u_{t+1}$, not $u_t$: using current post-movement geometry to predict the
+current action would leak its physical consequence.  Derived command-change
+epochs also retain the maximal factual hold duration.  Splits are by complete
+replay and player, never by adjacent frames.
+
+\section{Next Falsifiable Solution}
+
+The next experiment is deliberately small.  It starts only after the two-run
+playback differential passes and enough complete replay episodes exist for a
+nondegenerate episode split.
+
+\paragraph{Inputs.}
+The bounded causal vector contains player facts, current witnessed action,
+resources, and the observed-shield surface.  Player-centered bins summarize
+instantiated bullets, lasers, and enemies.  Stable-slot birth, death, age, and
+motion events are derived from past and current roots.  No future event or
+forbidden identity enters the model.
+
+\paragraph{Controls.}
+The experiment includes (i) global action frequency, (ii) persistence
+$\hat u_{t+1}=u_t$, and (iii) an otherwise matched current-root model without
+recurrent history.  These controls expose the two easiest false successes:
+class imbalance and merely copying a held key.
+
+\paragraph{Candidate.}
+One small recurrent encoder carries causal state across the complete episode
+and predicts the next canonical movement/focus action.  A bounded permutation-
+invariant object summary is acceptable if the fixed scalar/event baseline
+cannot represent current geometry; a larger object architecture is not added
+in parallel.  Deep Sets supplies one standard form for such a bounded
+summary~\citep{zaheer2017deepsets}.
+
+\paragraph{Evaluation.}
+Primary evidence is held-out complete-episode next-action log loss against all
+controls.  Required diagnostics are episode-wise direction/focus confusion,
+accuracy conditional on an action change, held-run duration error, calibration,
+and results by held-out player and shot type.  A high all-root accuracy with
+poor change-event performance is a persistence failure, not a pass.  A pass
+shows that portable history contains expert-control signal; it does not admit
+online play or claim causal policy improvement.
+
+\paragraph{Failure interpretation.}
+If persistence wins, first audit target timing and the action unit.  If the
+recurrent model cannot beat its memory ablation, reject the claimed need for
+history at this representation.  If training episodes fit but held-out players
+fail, reject source memorization and expand behavioral diversity only under a
+new finite collection plan.  If strong expert prediction still fails at
+changes while physical-event prediction succeeds, test one generic
+closed-loop option representation.  Do not respond with an unbounded model
 sweep.
 
-L2p completed at commit
-\path{40324444598102bd2f6b9b17c170838e37767a86}.  Its unpadded prefix
-retained 25,036/25,707 train rows and 141/147 positives, plus
-12,571/12,881 development rows and 71/74 positives; every episode retained
-events.  The flat encoder overfit, worsening temporal Brier by
-$7.22\times10^{-4}$ in all six episodes and saturating 21.33\% of rows.
-Neither GRU-32 seed passed.
+\section{Evidence and Decisions}
 
-GRU-16 was informative but insufficient.  History-centered minus same-row
-current-centered Brier was $-3.79\times10^{-5}$ with interval
-$[-1.36\times10^{-4},+6.10\times10^{-5}]$; history-centered minus
-history-state-only was $-1.49\times10^{-5}$ with interval
-$[-6.72\times10^{-5},+3.28\times10^{-5}]$.  Exact assignment
-reassignment gave $p=0.01999$, and the surface was bounded and calibrated, but
-both comparisons favored history in only three of six episodes.  Lifecycle
-localization was exact: history action gain was $-2.80\times10^{-4}$ on 2,556
-action-ended rows containing 66/71 positives and favored history in all six
-episodes, while it reversed to $+5.28\times10^{-5}$ on 10,015 action-retained
-rows and favored history in none.
-
-The formal L2p decision is
-\texttt{fixed-history-centered-family-failed-no-value-learning}.  Ordered
-scalar history carries aggregate information about the later override/release/
-dead-end/HIT path but still does not establish episode-stable action deviation
-while the intention remains executable.  More scalar history lengths, seeds,
-losses, or generic recurrent encoders are stopped.  The next justified single
-representation addition is the recorder's bounded current-root four-frame
-observed AABB/laser primitive set, paired with the fixed GRU-16 history and an
-exact object-ablated comparator.  This remains observed-hazard representation,
-not a future-birth envelope; value learning remains blocked.
-
-L2q preregisters that comparison in
-\path{experiments/l2q-history-object-centered-hazard-v2.json}.  It retains the
-same h12 factual chosen-action label, complete-episode split, 16-root unpadded
-GRU-16 history, train-only scalar normalization, Bernoulli log score, and exact
-centering rule.  The only new learner input is the current group-start root's
-recorder-provided four-frame projection of already-instantiated AABBs and
-lasers.  Each 13-field token identifies AABB versus laser, projection offset,
-player-relative location, and bounded shape or orientation fields.  The
-representation is therefore denser than scalar counts but still contains no
-future birth, object correspondence, source identity, or alternate successor.
-The first preregistration used a 48-token cap and correctly halted in its
-pre-fit loader guard: no candidate artifact was written and no development
-metric was exposed.  A subsequent label- and prediction-free scan of all
-465,320 recorder roots in the exact 18 frozen episodes found 60 roots above 48
-and a maximum set size of 68.  L2q-v2 therefore changes only the cap to 72; the
-family, seeds, target, loss, split, and gates are unchanged, and the corrected
-cap must truncate zero rows in both immutable splits.
-
-One action-independent shared two-layer ReLU MLP encodes each token.  Masked
-mean, masked maximum, and normalized log count form a permutation-invariant
-current-object context.  This context and the GRU history enter state and
-action heads, after which the action head is centered over the exact recorded
-admissible set:
-\[
- \hat p(HIT_{12}\mid s,h,O,a)=\sigma\!\left(
- v(h,O,s)+u(h,O,s,a)-\frac{1}{|A(s)|}\sum_{a'\in A(s)}u(h,O,s,a')
- \right).
-\]
-Only the factual randomized action is evaluated against a physical-HIT label;
-the sum supplies same-root scores, not counterfactual outcomes.
-
-The finite family uses object widths 16 and 32, with one additional seed at
-width 32, fixed 32-wide heads, 40 epochs, and at most 20,000 parameters.  For
-each candidate, shared initialization and minibatch order pair five variants:
-history--object centered, the identical architecture with object context
-zeroed, history--object state-only, current-object centered with history
-zeroed, and history--object uncentered.  This single family consequently
-measures object increment, randomized-action increment, temporal increment,
-and the effect of centering without a post-hoc architecture sweep.
-
-Selection requires history--object centered Brier to improve over both the
-object-ablated history model and history--object state-only, with at least four
-of six complete development episodes favorable for each.  Exact within-root
-assignment randomization must give $p\leq0.10$; calibration-in-the-large,
-expected calibration error, saturation, and numerical centering retain L2o's
-limits.  Temporal and uncentered comparisons are diagnostic rather than gates.
-The already inspected six episodes remain unblinded development: a joint pass
-only freezes one full specification for separately preregistered fresh
-complete episodes.
-
-Before freezing L2q, a held-out synthetic recoverability test made the object
-token the sole carrier of a phase that interacted with action direction; the
-centered object model recovered it while scalar history and object-state-only
-could not.  A read-only original-Wine episode loader probe then retained
-2,095/2,150 history-ready rows and 15 positives in a
-$2,095\times48\times13$ tensor, observed at most 38 tokens, and truncated none.
-These are implementation and alignment checks, not TH06 development evidence.
-If the frozen real family fails, arbitrary token caps, pooling rules, histories,
-or encoders remain blocked; the next experiment must instead state one factual
-target or mediator hypothesis motivated by lifecycle and HIT timing.  L2q does
-not run Wine and cannot admit value learning by itself.
-
-L2q-v2 completed from preregistration commit
-\path{519b3b1f6ad80cc879f65bafa566020a285c052b}.  The zero-truncation loader
-retained 25,036/25,707 train rows and 141/147 positives, plus
-12,571/12,881 development rows and 71/74 positives.  Maximum learning-row set
-sizes were 48 and 52, respectively.  The immutable result has SHA-256
-\texttt{9f02b9f2aac9518e9460b0d4fd731095722c75658815623992d27bfd764b280c}.
-
-Zero of three candidates passed the joint gate.  Nevertheless, the object
-representation result is positive and stable within this development split.
-All three history--object centered models beat their exact object-ablated
-history controls in four of six complete episodes, with Brier deltas
-$-4.00\times10^{-5}$, $-3.81\times10^{-5}$, and
-$-2.27\times10^{-5}$.  All passed calibration, boundedness, zero saturation,
-numerical centering, and exact assignment randomization with
-$p=0.00750$, $0.03148$, and $0.09845$.  Thus current instantiated geometry is
-incremental state/history information; the scalar summary was not sufficient.
-
-The missing gate is identified relative action value.  History--object
-centered minus history--object state-only Brier was
-$-2.97\times10^{-5}$, $-5.13\times10^{-6}$, and
-$+7.86\times10^{-6}$, with only 3/6, 2/6, and 3/6 episode directions
-favorable.  The same action deltas on train were approximately
-$-2.35\times10^{-4}$, $-2.59\times10^{-4}$, and
-$-2.67\times10^{-4}$, so action-head fit did not transfer like the object
-ablation did.  Every uncentered comparator also beat its centered pair by
-$1.63\times10^{-5}$ to $7.69\times10^{-5}$.  This is evidence that an
-unidentified action branch can improve state-danger fit, not a reason to call
-that improvement action value; exact centering exposed the distinction.
-
-Lifecycle decomposition again supplies the boundary.  The width-16 action
-delta was $-4.94\times10^{-4}$ on 2,556 action-ended rows containing 66/71
-positives and favored full in all six episodes.  It reversed to
-$+8.89\times10^{-5}$ on 10,015 action-retained rows containing five positives
-and favored full in only one episode.  Both width-32 seeds repeated the
-retained-row reversal: $+4.40\times10^{-5}$ and
-$+5.71\times10^{-5}$, again one of six favorable.  The earlier immutable
-factual diagnosis independently found that all 74 original development
-positives followed a control dead end and that HIT offsets span roots 3--11.
-The aggregate exact-assignment signal is therefore concentrated in a later
-action-end/dead-end/HIT mediator path rather than a stable current-action
-effect while the intention remains executable.
-
-The formal decision is
-\texttt{history-object-centered-family-failed-no-value-learning}.  No fresh
-confirmation or Wine policy is admitted.  More widths, seeds, token caps,
-pooling rules, histories, or generic object encoders are stopped.  A later
-experiment, if preregistered, should factor the factual discrete-time action-
-end/control-dead-end and HIT-offset hazards, using realized future lifecycle
-only as auxiliary training labels while keeping marginal physical-HIT risk as
-the deployable output.  Such facts remain forbidden actor inputs, rewards, and
-online safety certificates.  That experiment has not started.
-
-\subsection{E4: minimal offline policy improvement}
-
-E4 begins only after E3 identifies one frozen portable representation.  It
-compares BC with one offline expected-HIT method, initially IQL, on the same
-decision rows.  Offline validation reports proper cost-prediction scores,
-calibration, action support, and episode-bootstrap intervals.  Promotion then
-requires normal-speed original-Wine complete routes, zero Bomb, passing
-infrastructure contracts, lower HIT count under a preregistered serial
-comparison, and reported NMNB rate.  Exact paired claims are allowed only if a
-separate exact-prefix replay gate passes; otherwise independent complete-route
-episode intervals are used.  No offline estimate alone can promote a scorer.
-
-\subsection{E5: collection equivalence}
-
-Parallel workers are enabled only after E0.  Serial and parallel fixed-seed
-runs must first agree on factual/action traces before independent natural-RNG
-collection begins.  The first declared collection policy is an immutable
-20\% mixture of uniform exploration over the observed-shield set and the
-generic reactive baseline, with complete propensities and independent policy
-RNG streams per episode.  Clock acceleration is a distinct hypothesis and cannot
-produce evidence until it passes an unchanged-retail-clock differential contract.
-
-At commit
-\path{76782a4f37e0d12a9a2384561b53e68ceaf998ae}, the first declared shared-host
-test used two workers with eight logical CPUs each, disjoint game/controller
-partitions, retail frame multiplier 1.0 with coherent capture suspension, fixed
-retail seed \texttt{0x1234}, and
-the immutable 20\% uniform-shield policy.  The outer process tree used
-\texttt{SCHED\_OTHER} nice 19 and idle I/O priority so normal-priority
-background proof jobs retained scheduling precedence.  The exact command was:
-
-\begin{verbatim}
-ionice -c 3 nice -n 19 taskset -c 32-47 \
-  .venv/bin/python scripts/gate_parallel_wine.py \
-  --pool reference/wine-workers-v2-zklean-safe/pool.json \
-  --policy-plugin src/th06_rl/policies/uniform_shield_exploration.py \
-  --policy-state config/uniform_shield_exploration.json \
-  --practice-stage 4 --diagnostic-rng-seed 0x1234 \
-  --artifact-root artifacts/parallel-gate-exp02-76782a4-zklean-safe-nice19 \
-  --corpus-root corpora/parallel-gate-exp02-76782a4-zklean-safe-nice19 \
-  --output artifacts/parallel-gate-exp02-76782a4-zklean-safe-nice19/gate.json
-\end{verbatim}
-
-The retail executable, native kernel, policy plugin, policy state, and worker
-pool SHA-256 digests were respectively
-\path{9f76483c46256804792399296619c1274363c31cd8f1775fafb55106fb852245},
-\path{d26439f01400121a99137ff7d411b4bb6a2ff480daaaf1195e85a1b6cb671673},
-\path{c70a2ad0a03bb189a01baabb62f6f404f6c4c91aa0e16c86645bfc0925f3e805},
-\path{a63fbbb0b6d5886d327eb28b4b3d683cc13c6c759bffde8f9b2f554649068ef1},
-and
-\path{76fe8c634855a2a9f11f4a5b83ab0c3498eb914df384ed40f206f199750447ad}.
-The pool and audit schemas were \path{th06-rl-normal-speed-wine-pool-v2} and
-\path{th06-rl-infra-audit-v2}.
+Table~\ref{tab:evidence} contains only evidence that changes the active
+program.  Exact numeric results and hashes live in immutable artifacts and the
+decision index rather than in this paper.
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular}{p{0.25\linewidth}p{0.29\linewidth}p{0.36\linewidth}}
 \toprule
-Run & Frames & Transitions & HIT & Gaps (\%) & Successors & Shield \\
+Question & Evidence & Decision \\
 \midrule
-Serial 0 & 25,106 & 25,105 & 16 & 0.0159 & 24,125 & 62 \\
-Concurrent 0 & 23,154 & 23,153 & 10 & 0.0346 & 22,535 & 64 \\
-Concurrent 1 & 25,455 & 25,454 & 13 & 0.1729 & 24,617 & 64 \\
+Can original Wine produce coherent complete episodes? & Practice and six-stage
+routes passed lifecycle, Bomb, storage, and linkage audits & Retain recorder
+and complete-route accounting \\
+Can adjacent frame data become causal learner rows? & Proposal, publication,
+witnessed execution, propensity, successor, and \hit{} conservation passed &
+Retain generic decision epochs \\
+Can shared-host workers create equivalent evidence? & The serial/concurrent
+differential exposed scheduler-sensitive observation gaps & Keep collection
+serial \\
+Is portable state danger learnable? & Multiple supervised families and the
+final temporal factorization improved factual danger representation & Retain
+danger and lifecycle as auxiliary targets \\
+Is h12 relative action value established? & The final factorization's
+relative-action uncertainty crossed zero and a frozen output-bound gate failed
+& Stop h12 action ranking; no export or value learner \\
+Can expert replay become factual training data? & Source and format hashes are
+verified; original-Wine repeated playback is the current open gate & Do not
+train until the playback differential passes \\
 \bottomrule
 \end{tabular}
-\caption{E5 fixed-seed differential.  Every row individually completed with
-zero Bomb, successor mismatch, unsafe divergence, conservative divergence,
-drop, callback failure, integrity error, or leftover process.}
-\label{tab:e5}
+\caption{Compact evidence that constrains current work.}
+\label{tab:evidence}
 \end{table}
 
-The run IDs were \path{20260821T101125Z-298490100},
-\path{20260821T102110Z-520526700}, and
-\path{20260821T102110Z-450384400}; their audit SHA-256 digests were
-\path{5393077138d1a769e12a703e35e3cae11201e79859529acfcf52b40231153366},
-\path{8a07cabb6ca93b897853c79ede1fc7cd24151f0a356b8390981cb2d498ba8aaf},
-and
-\path{8bfaff06bc25ec808f258cc0e5d1b576627741e5b53928461b639fdd43035e4d}.
-Capture p99 was 8.420, 8.340, and 8.692 ms; solve p99 was 0.815, 0.784,
-and 0.895 ms.  Thus every run passed its individual latency and semantic
-checks, but both HIT count and normalized factual digest failed exact equality.
-The gate rejected \path{concurrent-worker-0} and emitted no admission ledger.
-This is a negative E5 result, not permission to weaken equality: parallel
-collection remains disabled.
+No learned policy has run online.  Consequently the evidence does not show
+that offline RL, online RL, or recurrent control is impossible.  It shows that
+value learning is premature when a stable relative-action signal and a
+learnable action interface have not yet been demonstrated.
 
-A later read-only, record-level diagnosis separated digest noise from the
-first gameplay boundary.  The historical normalizer omitted the run-local
-\texttt{snapshot\_id}, and its first transition mismatch was only a coherent
-capture-attempt count.  After ignoring only those diagnostic fields, the two
-concurrent traces matched the serial reference through 1,011 and 1,017
-transitions.  Each then advanced two retail frames where the reference advanced
-one.  The resulting observation gap removed the one-frame execution witness
-and changed player position by 4 pixels; later trajectory and HIT differences
-are downstream.  RNG, policy distribution, shield, action, and physical facts
-matched before that point.
+\section{Promotion and Evaluation}
 
-The controller polls the game-frame counter before calling
-\texttt{NtSuspendProcess}; there is no in-process completed-root handshake.
-Scheduler delay in that window can admit another retail update.  Normal-
-priority serial L2k episodes still contained nine and three rare observation
-gaps, so changing \texttt{nice} alone is not a proof-quality repair.  Exact
-parallel collection remains rejected.  L2l deliberately uses one serial worker
-rather than adding a native handshake before action-target feasibility is
-established.
+A supervised development pass is followed by an exact frozen specification
+and wholly fresh complete episodes.  Reused development episodes never become
+confirmation by renaming a split.  Sample-size reasoning and uncertainty use
+the complete physical episode as the independent unit.
 
-An earlier \texttt{SCHED\_IDLE} attempt is retained as a scheduling negative:
-its serial run completed with zero semantic mismatch but 883 observation gaps
-(3.62\%), above the unchanged 0.5\% limit.  Its audit digest is
-\path{00a5a1f8fab26fac909c4f0d421ba9ece13c418b25bc81ccdefdfc9c2a68da12}.
+Before any candidate controls Wine, offline and exported features and action
+probabilities must match, inference must meet a bounded normal-speed deadline,
+and a shadow run must prove it cannot widen the shield.  A canary is a complete
+serial original-Wine route that continues after \hit{} and rejects Bomb or
+infrastructure failure.  The first policy claim can be lower expected complete-
+route \hit{} count.  \nmnb{} probability is reported separately and requires
+fresh predeclared routes with episode-level uncertainty.
 
-\subsection{E6: frozen-batch interaction}
+IQL, CQL, OPE, ensembles, active collection, learned dynamics, MPC, and
+exact-prefix branching are not parallel options in the current experiment.
+They require a preceding result that names the specific support, value,
+uncertainty, prediction, or replayability problem each mechanism would solve.
 
-E6 is admitted only if E4 records a specific coverage failure or an improved
-candidate whose remaining error is support-limited.  One immutable policy is
-used for each complete Wine run; parameters never update or reload within a
-run.  The first additional collection comparator is the declared 20\% uniform
-observed-shield mixture.  Any uncertainty- or novelty-guided collector is a
-separate later arm with a minimum action-probability floor and the identical
-Wine interaction budget.  All episodes remain complete, immutable, and linked
-to their behavior distributions.  E6 was not run.
+\section{Limitations and Transfer}
 
-\subsection{E7: transfer}
+A public replay contains one embedded RNG realization and one expert route.  It
+cannot estimate natural-RNG \nmnb{} probability or identify counterfactual
+action effects.  Public expertise may also be heterogeneous, and a policy can
+memorize a player or replay unless complete-source groups are held out.
 
-E7 replaces only the environment adapter and configuration and reports
-unchanged versus changed code/schema surfaces, zero-shot behavior, and
-fine-tuning sample cost.  It was not run.
+The observed-hazard shield is intentionally incomplete with respect to future
+births.  A recurrent policy may learn correlations with those risks but cannot
+turn a statistical score into a safety certificate.  Exact original-Wine
+capture is slower and less scalable than simulation; this cost is accepted
+until equivalence of another environment is demonstrated rather than assumed.
 
-This documentation checkpoint follows passing E0 and E2 infrastructure gates,
-negative E3 collector-cloning gates, and the completed L2 factual-risk sequence.
-The latter established exact action/time alignment, learnable held-out state
-danger, and feasible serial randomized intentions.  L2l and L2m supplied the
-action-exposure corpus; L2n separated support, lifecycle, and loss effects; L2o
-tested bounded state/action factorization; L2p tested fixed causal history; and
-L2q added bounded observed-object sets.  No L2q candidate passed the joint
-episode-level action-evidence gate.  Object and history inputs improved state
-danger prediction, but relative action gain remained heterogeneous, reversed
-on action-retained rows, and was concentrated after control dead end.  These
-results stop further learner sweeps on the unchanged h12 label.  The next
-unstarted experiment must instead preregister factual temporal action-end,
-control-dead-end, and HIT-offset targets, use lifecycle facts only as auxiliary
-labels, and keep them out of actor inputs.  No learned candidate, fresh
-confirmation, export, Wine canary, or value learner is admitted at this
-checkpoint.
-
-\section{Threats to Validity}
-
-The shield horizon may be too short, and unknown births may violate its narrow
-claim.  Expected HIT count is only a surrogate for NMNB probability and may
-rank nonzero-HIT policies differently.  HIT continuation changes later
-physical occupancy through lifecycle, resources, rank, bullet clearing, and
-invulnerability; complete-route training and survival-conditioned diagnostics
-must therefore be reported separately.  Behavior action support does not
-guarantee support for histories reached by a stronger no-HIT policy, and a
-positive propensity floor does not prevent long-horizon OPE variance.
-
-Complete-route episodes may be too few for stable episode-level intervals,
-future-HIT prediction, or uncertainty estimates.  Wine scheduling may
-introduce observation gaps; command pickup may be mistaken for a new policy
-decision; and Touhou 6--specific memory facts may leak through an apparently
-generic feature builder.  E0 and E2 are therefore prerequisites, not
-housekeeping.  The transfer claim is falsified if downstream learner, corpus,
-objective, or evaluator semantics require title-specific branches.
-
-\section{Artifact and Reproducibility Contract}
-
-The implementation uses repository-relative scripts.  The LaTeX artifact is
-built by \path{scripts/check_paper.sh}.  Runtime setup, native compilation,
-Wine execution, corpus validation, and route verification have distinct entry
-points.  The canonical compiled paper is tracked at \path{paper/main.pdf};
-intermediate LaTeX files stay in the ignored \path{paper/build/} directory.
-Wine prefixes, corpora, and fitted models remain untracked outputs.  Committed
-experiment claims must point to immutable hashes rather than mutable filenames.
+Transfer to TH08 is a test of interface discipline.  Success means retaining
+the physical episode schema, causal history contract, objective, learner
+protocol, exporter, and evaluator while replacing game-specific addresses and
+geometry in the environment adapter.  A solution that requires TH06 stage,
+spell, coordinate, RNG, or ECL identities has failed that transfer criterion
+even if it completes one route.
 
 \section{Conclusion}
 
-The project asks how much complete-route HIT reduction can be learned from
-portable physical history when exact Wine interaction is costly, input pickup
-is delayed, future births are partially observed, and the online filter covers
-only instantiated hazards.  The goal is NMNB; the first optimization claim is
-strictly expected undiscounted HIT reduction.
-
-The infrastructure boundary is established: serial Wine records coherent
-complete episodes, the causal learner projection conserves actions and HITs,
-and the observed-hazard shield retains its deliberately narrow certificate.
-The exact shared-host parallel gate failed and remains disabled.  The learning
-sequence then established three distinct facts.  First, portable observations
-contain learnable physical-HIT state signal.  Second, randomized 12-root
-intentions provide broad observed-shield action support.  Third, neither
-bounded current action centering, fixed causal history, nor bounded current
-objects produced episode-stable relative action gain under the present h12
-chosen-action target.
-
-L2q is therefore a representation-positive but action-gate-negative result.
-Observed objects improve state/history danger prediction; they do not repair
-the fact that most positive windows pass through action end or control dead end
-before HIT.  Exact centering prevents state enrichment in the action branch
-from being mislabeled relative action value.  This is a target and temporal
-credit boundary, not evidence that the recorder failed or that larger generic
-networks should be swept.
-
-The next unstarted experiment is one preregistered factual temporal-target
-factorization of action-end, control-dead-end, and HIT-offset hazards on the
-existing immutable corpus.  Future lifecycle facts remain auxiliary labels
-only; the deployable output remains marginal physical-HIT risk from portable
-current observations and causal history.  No learned policy has run online,
-no value learner or exact-prefix brancher is admitted, and this checkpoint
-makes no gameplay-improvement, NMNB, or transfer claim.
+The project now asks a narrower and more useful question: can exact original-
+Wine facts and portable causal history support expert-action learnability and,
+later, complete-route policy improvement without inflating the online safety
+claim?  The h12 fixed-intention route has answered ``not established'' and is
+closed.  Repeated expert replay playback and a controlled recurrent imitation
+test are the next fast falsification boundary.  Each added mechanism must earn
+its place by resolving a measured failure; failed routes keep their decisions
+and lose their active code.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
