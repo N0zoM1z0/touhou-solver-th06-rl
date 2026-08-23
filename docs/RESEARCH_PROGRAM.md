@@ -101,26 +101,39 @@ The six repeatedly viewed development episodes are not confirmation evidence.
 Rows within an episode are correlated; uncertainty and sample-size planning
 operate on complete episodes.
 
-## Active research questions
+## Resolved boundary and active research questions
 
-### RQ1: Can factual temporal mediation improve the marginal action outcome?
+### Resolved: factual temporal mediation
 
-On the existing immutable corpus, does a frozen bounded model with auxiliary
-action-end, control-dead-end, and fixed-offset HIT hazards improve both:
+L2r tested a frozen bounded model with auxiliary action-end,
+control-dead-end, and fixed-offset HIT hazards. It improved marginal HIT proper
+score over an otherwise identical primary-only model, confirming useful
+temporal state-danger structure. Its relative-action improvement over the
+action-ablated model was weak across episodes, its bootstrap interval crossed
+zero, and its frozen probability-saturation gate failed. The reused
+development episodes were not confirmation evidence.
 
-- marginal h12 HIT proper score over an otherwise identical primary-only
-  model; and
-- episode-stable centered action increment over an action-ablated state model?
+The resulting decision is to retire h12 action ranking and prohibit a
+post-result sweep. Factual lifecycle targets remain valid diagnostics or
+auxiliary labels. The concise evidence and immutable hashes are in
+`decisions/2026-08-23-h12-temporal-mediator.md`.
 
-Future mediator values are labels only. Auxiliary-head accuracy alone is not a
-pass. This is the only active learner experiment until it resolves.
+### RQ1: Is replay playback a repeatable factual observation process?
+
+Before learning from a public replay, can two independent normal-speed
+playbacks in original Japanese TH06 1.02h under Wine complete with zero HIT and
+Bomb, pass the passive-capture audit, and produce the same normalized factual
+and witnessed-action digest? A downloaded `.rpy` or metadata page alone is not
+gameplay evidence.
 
 ### RQ2: Is expert control predictable from portable factual history?
 
-After RQ1 resolves, replay verified in original Wine supplies a distinct
-supervised baseline. The question is whether a recurrent physical-event model
-can predict expert actions across complete replay, player, shot-type, and RNG
-groups. Replay is demonstration data, not randomized action-effect evidence.
+After RQ1 passes, the question is whether a recurrent physical-event model can
+predict expert actions across complete replay, player, shot-type, and source
+groups. The first baseline uses whole-episode train/validation splits and
+reports held-out action likelihood plus closed-loop relevant confusion and
+lease-duration diagnostics. Replay is demonstration data, not randomized
+action-effect evidence.
 
 ### RQ3: What portable history is needed to infer latent pattern phase?
 
@@ -218,19 +231,23 @@ renaming a split.
 
 ## Current sequence and stop rules
 
-1. Freeze and run exactly one temporal mediator-factorization family on the
-   existing h12 corpus.
-2. If it finds only state danger, retire h12 action ranking completely.
-3. If it finds stable action increment, freeze the exact candidate and collect
-   a power-sized fresh serial confirmation set before export.
-4. After the temporal decision, build and verify the original-Wine expert
-   replay corpus and run recurrent behavior cloning as the next broad
-   learnability test.
-5. Reformulate the action unit as generic closed-loop options only if the
-   temporal/expert evidence isolates an action-horizon mismatch.
-6. Admit future-event prediction only after held-out factual event prediction;
+1. Acquire replay files only through the hash-pinned source manifest.
+2. Run one source twice at normal speed in original Wine. Stop and repair the
+   recorder/playback boundary if either route is incomplete, contains HIT or
+   Bomb, fails audit, or the normalized digests disagree.
+3. Extend passive capture across players and all four shot types only after the
+   two-run differential passes. Keep source identity as provenance and split
+   groups, never as an actor feature.
+4. Preregister the smallest recurrent behavior-cloning baseline with
+   whole-episode splits. It must beat a declared action-frequency control on
+   held-out expert episodes before any richer sequence model.
+5. Treat imitation success as representation learnability, not causal action
+   value or online safety. A closed-loop Wine canary remains separately gated.
+6. Reformulate the action unit as generic closed-loop options only if the
+   expert evidence isolates an action-horizon mismatch.
+7. Admit future-event prediction only after held-out factual event prediction;
    predictions remain policy scores and never safety certificates.
-7. Admit value learning only after representation, action unit, support, and
+8. Admit value learning only after representation, action unit, support, and
    fresh confirmation are adequate for its stated estimand.
 
 This file is revised when the problem definition changes. Numeric experiment

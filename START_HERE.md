@@ -36,36 +36,31 @@ The h12 assignment is a randomized dynamic intention regime, not a one-frame
 primitive. Action end, override, and dead end are post-assignment mediators.
 The action-retained stratum is diagnostic and not a causal veto.
 
-## Active research boundary
+## Current research boundary
 
-Exactly one learner experiment is active: a preregistered factual temporal
-mediator factorization on the existing immutable h12 corpus.
+The preregistered factual temporal mediator experiment is complete and failed
+its overall gate. Factorization improved marginal state-danger prediction, but
+the relative-action comparison was not episode-stable and the probability
+surface violated its frozen saturation bound. The accepted decision is to stop
+h12 action ranking, not to retune it. See
+`docs/decisions/2026-08-23-h12-temporal-mediator.md`.
 
-It compares:
-
-- an identical-encoder marginal HIT-only model;
-- a model with auxiliary action-end, control-dead-end, and offset-HIT hazards;
-- an action-ablated state-only control.
-
-Future realized mediators are labels only. A pass requires improved marginal
-HIT proper score and episode-stable centered action increment. Auxiliary
-accuracy alone is not a pass. Failure retires h12 action ranking rather than
-starting another generic model sweep.
-
-No new randomized collection, export, Wine canary, IQL, CQL, OPE, ensemble,
-MPC, learned dynamics, or branching is admitted by this experiment alone.
+No learned export, Wine canary, IQL, CQL, OPE, ensemble, MPC, learned dynamics,
+new randomized collection, or branching is admitted by that result.
 
 ## Next data program
 
-After the temporal decision, verified expert replay is the next broad
-learnability baseline. Public `.rpy` files are downloaded reproducibly but are
-not trusted as trajectories until original Japanese TH06 1.02h under Wine
-plays each file to completion while the passive recorder verifies version,
-HIT, Bomb, lifecycle, and digest.
+Verified expert replay is now the active data boundary. Public `.rpy` files are
+downloaded reproducibly but are not trusted as trajectories until original
+Japanese TH06 1.02h under Wine plays each file to completion while the passive
+recorder verifies version, HIT, Bomb, lifecycle, and digest. Two independent
+playbacks of one source must first produce identical normalized factual and
+witnessed-action digests.
 
 Replay supports recurrent behavior cloning and no-hit occupancy. It has no
 randomized propensity and cannot provide counterfactual action effects or
-offline-RL value targets.
+offline-RL value targets. Only after the playback differential passes may a
+frozen whole-episode recurrent behavior-cloning baseline be preregistered.
 
 ## Goal hierarchy
 

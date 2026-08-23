@@ -20,18 +20,20 @@ forbidden actor inputs.
 - Serial Wine capture, complete-route accounting, and action/propensity
   linkage pass their gates. Parallel collection does not.
 - Portable physical observations contain short-horizon state-danger signal.
-- The h12 randomized-intention target is almost entirely mediated by future
-  control dead end on the frozen corpus. It has not established stable relative
-  action value.
+- The preregistered h12 temporal factorization improved state-danger
+  prediction but failed its overall bound and did not establish
+  episode-stable relative action value. h12 action ranking is retired.
 - No learned policy has run online. Export, Wine canary, and value learning are
   blocked.
-- The active experiment is one finite temporal mediator-factorization test.
-- The next data program is reproducible acquisition and original-Wine
-  verification of public expert NMNB replays for recurrent behavior cloning.
+- The active data boundary is reproducible acquisition and repeated
+  original-Wine verification of public expert NMNB replays. Recurrent behavior
+  cloning begins only after playback equivalence passes.
 
 Read [START_HERE.md](START_HERE.md), then
 [docs/RESEARCH_PROGRAM.md](docs/RESEARCH_PROGRAM.md). Replay acquisition and
 use are documented in [docs/REPLAY_CORPUS.md](docs/REPLAY_CORPUS.md).
+The h12 stop decision is recorded in
+[docs/decisions/2026-08-23-h12-temporal-mediator.md](docs/decisions/2026-08-23-h12-temporal-mediator.md).
 
 Run repository checks with:
 

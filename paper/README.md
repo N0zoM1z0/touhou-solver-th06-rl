@@ -20,12 +20,9 @@ algorithm, objective, and collection mechanism an explicit admission gate.
 Speculative candidates are not active implementation merely because they are
 listed in the paper.
 
-L2o's bounded current-root family and L2p's fixed scalar-history family both
-completed without an episode-stable joint action-evidence pass. L2q-v2 froze
-the bounded observed-primitive addition to the fixed GRU-16 history,
-including exact object-, action-, history-, and centering-ablation controls.
-V1 halted before fitting when its zero-truncation guard rejected a 48-token
-cap; v2 changes only that cap to 72 after a label-free all-root count audit.
-It completed with object-representation gain but no episode-stable action gain.
-The next unstarted boundary is a factual temporal target/mediator factorization;
-online inference and value learning remain blocked.
+The final h12 experiment, L2r, tested a factual temporal mediator
+factorization. It strengthened state-danger prediction but did not establish
+episode-stable relative action value and failed its frozen probability-bound
+gate. h12 action ranking is therefore retired. The active boundary is repeated
+original-Wine verification of public expert replays, followed only on success
+by a preregistered complete-episode recurrent behavior-cloning baseline.

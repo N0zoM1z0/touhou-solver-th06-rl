@@ -14,7 +14,10 @@ active roadmap.
 | Is factual short-horizon danger predictable? | L2 families established current-state, short-history, and observed-object signal. | State-danger prediction is possible. |
 | Is relative action value established by h12 intentions? | L2m--L2q found broad randomized support but no episode-stable centered action increment. | No learned export or value learner is admitted. |
 | What does the h12 label represent on the frozen corpus? | All 221 positives follow control dead end before the last offset; rows without dead end have zero positives. | Test temporal mediation once, then stop or change the action question. |
+| Can temporal factorization rescue h12 action ranking? | L2r improved marginal state-danger Brier score, but relative-action uncertainty crossed zero and the frozen saturation bound failed. | Stop h12 action ranking; retain lifecycle targets only as diagnostics or auxiliaries. |
 
 The exact current interpretation and next questions are owned by
 `RESEARCH_PROGRAM.md`. In particular, action-retained results remain useful
 diagnostics but are no longer treated as a causal admission veto.
+The exact L2r decision is recorded in
+`decisions/2026-08-23-h12-temporal-mediator.md`.
