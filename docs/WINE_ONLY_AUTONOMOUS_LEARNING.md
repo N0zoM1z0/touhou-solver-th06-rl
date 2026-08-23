@@ -131,8 +131,8 @@ versioned factual exposure recorder/auditor. It fits no learner. The online
 actor observation is unchanged; exposure identifiers and propensities remain
 recorder provenance only. Parallel Wine is explicitly excluded.
 
-L2m is the active end-to-end supervised gate. It keeps the identical 12-root
-collector and adds only a versioned group loader plus one paired probability
+L2m is the completed end-to-end supervised gate. It kept the identical 12-root
+collector and added only a versioned group loader plus one paired probability
 model. Sixteen new fixed serial episodes are split ten train and six validation;
 the two L2l pilots are train-only. A depth-3, 64-round direct-Brier regressor
 uses the 15 portable current-root/action features, while its paired state-only
@@ -209,14 +209,20 @@ learner rows are loaded. No history, primitive set, IQL, or online policy runs.
   HIT positives. The positives covered 14/18 actions and all occurred after a
   recorded control dead end. This admits a separately preregistered serial
   training collection, not a fitted model or policy claim.
-- L2m is preregistered with sixteen new serial episodes: ten train and six
-  untouched validation, plus the two L2l pilots in train only. At the pilot
-  rate this sizes to roughly 186 train and 93 validation positives. Frozen
-  support floors are 128/64. Its decisive gate is whole-episode Brier for the
-  full randomized-intention model minus the same-architecture state-only model,
-  with the upper 95% endpoint below zero and at least five of six validation
-  episode directions favorable. Calibration, constant-baseline, raw-bound,
-  and exact collection gates must also pass jointly.
+- L2m completed all sixteen new serial episodes on attempt one with 293 total
+  physical HITs, zero Bomb, and zero infrastructure failure. Collection and all
+  support gates passed. The 12/6 train/validation inventory contained
+  25,707/12,881 rows and 147/74 positives. The full model's held-out Brier was
+  0.00542769 versus 0.00571189 for the frozen train-prevalence constant; its
+  complete-episode bootstrap delta interval was
+  `[-0.00045904, -0.00011629]`, and calibration passed. Against paired
+  state-only Brier 0.00547780, however, the full delta interval was
+  `[-0.00012341, +0.00001216]` and only three of six episode directions were
+  favorable. The unconstrained direct-Brier surface also clipped 13.94% of
+  validation rows against the frozen 0.1% limit. The immutable decision is
+  `reject-h12-action-intention-hazard`. This confirms factual h12 hazard
+  learnability, not reproducible incremental action value; no canary, export,
+  or value learning is admitted.
 
 Auxiliary next-object, birth/death, occupancy, or HIT-horizon predictions may
 test representation information, but they are never reward shaping. Final
@@ -232,3 +238,9 @@ collection must remain serial and receive its own frozen episode count, seeds,
 split, gates, and stopping rule. Failed or partial waves remain quarantined. A
 future native root handshake is a separate infrastructure hypothesis, not a
 prerequisite for serial learner feasibility.
+
+The immediate offline boundary is now read-only conditional action-support,
+hit-offset, control-dead-end timing, and loss attribution on the immutable L2m
+inventory. A later learner must use a bounded probability surface, but its
+representation and objective are not selected until that decomposition
+distinguishes weak action effect from representation or estimation failure.

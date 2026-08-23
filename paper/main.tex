@@ -2014,6 +2014,48 @@ export/inference-parity work and a separately preregistered bounded original-
 Wine canary; it does not itself admit online inference, history, a value
 learner, or a gameplay claim.
 
+All 16 new L2m episodes completed on their first attempt with 293 total
+physical HITs, zero Bomb, and zero infrastructure failure.  The collection
+ledger SHA-256 is
+\path{ba0692e64c71d6577ba3af4a15e68ecaf7d8c6903abd777706a0a006b39f14af}.
+The action-exposure audit admitted 34,101 eligible complete groups,
+1,732--2,088 assignments per action, 80.34\% no-override and full-intention
+execution, a 0.292\% control-dead-end rate, 34,136 accepted negatives, and 190
+accepted h12 positives.  Every collection and split-support gate passed.  With
+the two L2l pilots included in train only, the frozen learner inventories were
+25,707 train rows with 147 positives over 12 episodes and 12,881 untouched
+validation rows with 74 positives over six episodes.  Every positive remained
+after the explicit control-dead-end mediator.
+
+On untouched validation, the train-prevalence constant, state-only, and full
+models obtained Brier scores 0.00571189, 0.00547780, and 0.00542769.  Full
+minus constant was $-0.00028420$ with complete-episode bootstrap 95\% interval
+$[-0.00045904,-0.00011629]$, independently confirming learnable factual h12
+HIT risk.  Full-model calibration-in-the-large and equal-width ECE were both
+within the frozen gates at $-0.00026472$ and 0.00026472.
+
+The decisive incremental-action result did not pass.  Full minus state-only
+Brier was $-0.00005011$, but its complete-episode interval was
+$[-0.00012341,+0.00001216]$ and only three of six episodes favored full rather
+than the required five.  Full improved average precision from 0.08795 to
+0.10333, but worsened NLL from 0.02762 to 0.03051 and ROC AUC from 0.8834 to
+0.8623.  The raw full direct-Brier surface also required clipping on 13.94\%
+of validation rows, versus the frozen 0.1\% maximum; its violations were small
+negative predictions, while its maximum remained below one.  Post-clipping
+calibration cannot waive this bounded-surface failure.
+
+The result SHA-256 is
+\path{2da49e9ea003e94f4d2c133eaf5e81d5e99748774da0d89525a3a352e2c0b910}
+and the formal decision is
+\texttt{reject-h12-action-intention-hazard}.  The recorder, target linkage,
+split support, and factual hazard learner cross their boundaries successfully;
+the first unsupported claim is reproducible incremental randomized-action
+value, with an additional local learner defect at the unbounded probability
+surface.  No export, canary, history, value learner, or gameplay claim is
+admitted.  The next experiment-selection input is a read-only conditional
+action-support, hit-offset, control-dead-end timing, and loss decomposition on
+this immutable inventory.
+
 \subsection{E4: minimal offline policy improvement}
 
 E4 begins only after E3 identifies one frozen portable representation.  It
@@ -2294,10 +2336,14 @@ completed on attempt one and all seven gates passed, including 31 accepted h12
 positives among 4,262 labels.  All positives followed the explicit
 control-dead-end mediator, so the result establishes feasible randomized
 intention data but not learned action value.  A separately frozen serial
-training collection is now admitted.  L2m freezes that next step as 16 new
-serial episodes, a 12/6 train/validation inventory after adding the two pilots
-to train, and one paired direct-Brier full-versus-state-only fit.  No learner
-has yet run and value learning remains later.
+training collection is now admitted.  L2m completed that next step with 16
+new serial episodes and the frozen 12/6 train/validation inventory after adding
+the two pilots to train.  Collection and support passed, and the full learner
+reliably beat the frozen prevalence constant, confirming factual h12 HIT-risk
+learnability.  Its incremental action Brier interval crossed zero with only
+three of six favorable episodes, and its raw surface clipped 13.94\% of
+validation rows.  The formal decision is reject; read-only conditional
+support/lifecycle/loss decomposition is next, and value learning remains later.
 No learned policy has run online, exact-prefix branching is not established,
 and this checkpoint makes no policy-improvement, NMNB, or transfer claim.
 

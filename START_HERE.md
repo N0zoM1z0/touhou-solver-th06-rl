@@ -224,7 +224,7 @@ Current checkpoint:
     this is valid intention-to-treat support, not proof of direct action-value
     discrimination. No model ran. The result selects only a separately frozen
     serial training collection with a complete-episode split.
-24. run only the frozen L2m collection/fit in
+24. retain the completed frozen L2m collection/fit in
     `experiments/l2m-stage4-intention-hazard-v1.json`. It collects sixteen new
     serial complete Stage 4 episodes with ten train and six untouched
     validation slots; the two L2l pilots join train only. The sole learner is a
@@ -237,8 +237,19 @@ Current checkpoint:
     complete-episode Brier intervals against both state-only and the train-
     prevalence constant, at least five of six favorable action-ablation episode
     directions, fixed calibration/raw-bound gates, and the frozen split support.
-    A pass admits only export/parity work and a separately preregistered Wine
-    canary. Parallel Wine and online learned inference remain prohibited here.
+    All sixteen new episodes completed on attempt one with 293 total physical
+    HITs, zero Bomb, and zero infrastructure failure. Collection and every
+    split-support gate passed: the final 12/6 train/validation inventory has
+    25,707/12,881 rows and 147/74 positives. The full model beat the frozen
+    train-prevalence constant on held-out Brier with episode-bootstrap interval
+    `[-0.00045904, -0.00011629]`, confirming learnable factual h12 HIT risk.
+    It did not establish incremental action value: full-minus-state-only Brier
+    was `-0.00005011` with interval `[-0.00012341, +0.00001216]`, and only
+    three of six episodes favored full. Its raw surface also clipped 13.94% of
+    validation rows against the frozen 0.1% limit. The immutable decision is
+    `reject-h12-action-intention-hazard`; no export, Wine canary, value learner,
+    or gameplay claim is admitted. The next boundary is read-only conditional
+    action-support/lifecycle/loss decomposition on this inventory, not IQL.
 
 Multiple preregistered research fits have completed, but none passed its
 promotion gate or is an authorized learned candidate. No learned policy has
