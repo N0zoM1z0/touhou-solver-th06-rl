@@ -168,6 +168,30 @@ all exclusion reasons.  This
 decision-epoch view is a causal projection of factual Wine rows, not a simulated
 successor or a hand-designed gameplay option.
 
+\paragraph{Randomized-intention h12 estimand.}
+For the existing h12 analyses, let $X$ denote the portable pre-treatment
+history and physical group-start root, $Z$ the intention randomized uniformly
+within the recorded observed-shield set, $M_j$ the post-treatment lifecycle
+facts at offset $j$ (witnessed intention retention, action end, shield override,
+control dead end, and censoring), and $H_j$ the factual physical-HIT event at
+that offset.  On rows accepted by the frozen initial-execution, linkage,
+reassignment, and truncation rules, the binary target is the occurrence of a
+first $H_j$ before the next assignment or the end of the 12-offset window.
+Thus the current target is randomized-intention intention-to-treat (ITT)
+proximal risk conditional on $X$ and $Z$: it includes the controller's factual
+post-assignment shield revalidation and input-release response, and is not the
+risk under a guaranteed sustained action.
+
+Conditioning directly on rows where the assigned action remains executed
+selects on $M_j$, which occurs after randomization and can depend on both $Z$
+and the evolving physical hazard path.  Without additional identification
+assumptions or an intervention on that lifecycle, such conditioning does not
+automatically identify a controlled or natural direct causal effect of the
+action.  The temporal lifecycle projection therefore retains $M_j$ and $H_j$
+only as auxiliary factual targets and diagnostics for a future credit-assignment
+factorization.  They are not rewards, actor inputs, alternative-action
+outcomes, online shield authority, or established action values.
+
 For reward-maximizing implementations the only task reward is
 $r_k=-C_k$, so maximizing $\mathbb{E}[\sum_k r_k]$ is exactly minimizing
 $J_{\mathrm{HIT}}$; a cost-form implementation may minimize $C_k$ directly.
